@@ -2,30 +2,34 @@
   Favicon + web manifest links. Each file is emitted only if it exists
   in static/ (or assets/ for the templated manifest), so sites can ship
   different icon sets without 404s.
+
+  The icons are published once, at the site root, for every language, so the
+  links use relURL. relLangURL would point English pages at /en/favicon.svg,
+  which does not exist.
 */ -}}
 
 {{ if fileExists "static/apple-touch-icon.png" }}
-    <link href="{{ relLangURL `apple-touch-icon.png` }}" rel="apple-touch-icon" sizes="180x180">
+    <link href="{{ relURL `apple-touch-icon.png` }}" rel="apple-touch-icon" sizes="180x180">
 {{ end }}
 
 {{ if fileExists "static/favicon-96x96.png" }}
-    <link href="{{ relLangURL `favicon-96x96.png` }}" rel="icon" sizes="96x96" type="image/png">
+    <link href="{{ relURL `favicon-96x96.png` }}" rel="icon" sizes="96x96" type="image/png">
 {{ end }}
 
 {{ if fileExists "static/favicon.ico" }}
-    <link href="{{ relLangURL `favicon.ico` }}" rel="shortcut icon">
+    <link href="{{ relURL `favicon.ico` }}" rel="shortcut icon">
 {{ end }}
 
 {{ if fileExists "static/favicon.svg" }}
-    <link href="{{ relLangURL `favicon.svg` }}" rel="icon" type="image/svg+xml">
+    <link href="{{ relURL `favicon.svg` }}" rel="icon" type="image/svg+xml">
 {{ end }}
 
 {{ if fileExists "static/web-app-manifest-192x192.png" }}
-    <link href="{{ relLangURL `web-app-manifest-192x192.png` }}" rel="icon" type="image/png">
+    <link href="{{ relURL `web-app-manifest-192x192.png` }}" rel="icon" type="image/png">
 {{ end }}
 
 {{ if fileExists "static/web-app-manifest-512x512.png" }}
-    <link href="{{ relLangURL `web-app-manifest-512x512.png` }}" rel="icon" type="image/png">
+    <link href="{{ relURL `web-app-manifest-512x512.png` }}" rel="icon" type="image/png">
 {{ end }}
 
 {{ if fileExists "assets/site.webmanifest" }}

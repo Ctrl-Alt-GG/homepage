@@ -83,11 +83,14 @@ cod-mw2:
   alt:
     hu: "Kendővel és sisakkal maszkírozott katona puskával áll a poros, narancsos füstben, mellette a Call of Duty Modern Warfare 2 felirat"
     en: "A masked soldier in helmet and scarf holding a rifle in swirling orange dust, next to the Call of Duty Modern Warfare 2 logo"
+# Minecraft: Microsoft Store title art for "Minecraft: Java & Bedrock Edition for PC"
+# (product 9NXP44L49SHJ). The earlier linuxgsm.com copy is gone, and minecraft.net's
+# own CDN resets non-browser clients such as Hugo.
 minecraft:
-  image: "https://linuxgsm.com/wp-content/uploads/2021/02/mcje-header.jpg"
+  image: "https://store-images.s-microsoft.com/image/apps.12171.14492077886571533.da32bb0b-aeec-4028-a235-8a96c1292b6b.7c93ce73-8b7b-47f0-bfda-c7616b9f204f?w=920"
   alt:
-    hu: "Két kockás Minecraft-karakter szerszámmal a kezében rohan kifelé egy sziklás barlangból, felül a Minecraft Java Edition felirat"
-    en: "Two blocky Minecraft characters running out of a stone cave with tools in hand, under the Minecraft Java Edition logo"
+    hu: "Steve csákánnyal, Alex gyémántkarddal fut át egy füves dombtetőn egy rózsaszín cseresznyefa és egy bárány mellett, körülöttük tavakkal és hegyekkel teli, kockás táj"
+    en: "Steve with a pickaxe and Alex with a diamond sword run across a grassy hilltop past a pink cherry tree and a sheep, a blocky landscape of lakes and mountains all around"
 
 # Non-Steam games, official sources verified
 lol:
