@@ -1,7 +1,30 @@
-# Game cover art for the cards on the Games page and the schedule timeline, keyed by
-# slug: the filename stem used in Markdown, as in ![Factorio](factorio.jpg).
+# The games on the Recommended games page and the covers of the schedule timeline,
+# keyed by slug. Both languages render the page from this file through
+# {{< game-cards group="free" >}} and group="paid"; a schedule row names a slug for
+# its cover, as in game="factorio".
 #
-# Each entry has:
+# A game is listed on the page when it has a group. A listed game also has:
+#   name         the title on its card, the same in every language.
+#   group        the grid it sits in: free or paid.
+#   order        its place in that grid, smallest first. Steps of 10 leave room to
+#                slot a game in between; two games in a group cannot share one.
+#   url          where its button goes: the game's Steam store page
+#                (https://store.steampowered.com/app/<id>/...), its page on GOG, or
+#                the game's official site.
+#   steam        optional, for a game whose url is its official site: its Steam
+#                store page, when the publisher runs one. The button goes there, and
+#                url stays on the card as a small text link.
+#   tournament   whether we run a tournament for it at the next LAN, and
+#   lan_server   whether we host a server for it: planned, not_planned or
+#                undecided. A game stays undecided until the organisers confirm.
+#   description  two short sentences per site language. The first says what playing
+#                it is like; when a player needs a particular edition or mod to join
+#                us, the second names it.
+# layouts/partials/func/games.html fails the build on a listed game with no name,
+# order or description, a url or steam address that does not fit the rules above,
+# or a group or status it does not know.
+#
+# Every game also has its cover:
 #   image   where the artwork comes from. The build fetches it every time and fails
 #           if it cannot, so a dead or blocked URL stops the deploy instead of
 #           shipping a broken card. Covers are not kept in the repository; pages
@@ -11,90 +34,234 @@
 #           describes. Every game MUST carry a non-empty alt for every language:
 #           layouts/partials/game-image.html fails the build otherwise, which is what
 #           keeps the site free of undescribed images.
-#   anchor  optional: where the card's 460x215 crop is taken from (Top, Bottom,
-#           Left, Right, Center, and the corners). Defaults to Smart; set it when a
-#           logo near the edge would be cut off.
+#   anchor  optional: where the cover is cropped from (Top, Bottom, Left, Right,
+#           Center, and the corners). Defaults to Smart; set it when a logo near
+#           the edge would be cut off.
 #
 # Prefer permanent URLs on the publisher's own CDN. A source has to answer plain
 # HTTP clients: some sites reset anything that is not a browser.
 
 # Steam store headers: the publisher's own 460x215 store art
 cs2:
+  name: "Counter-Strike 2"
+  group: "free"
+  order: 10
+  url: "https://store.steampowered.com/app/730/CounterStrike_2/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Öt az öt ellen: élesítsd a bombát, vagy hatástalanítsd. Amit egy körben keresel, abból veszed meg a következő kör felszerelését."
+    en: "Plant the bomb or defuse it, five against five. The money you earn in a round buys your gear for the next."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
   alt:
     hu: "Két felfegyverzett kommandós narancs lencséjű szemüvegben, szürke és narancssárga háttér előtt, jobbra a nagy 2-es és a Counter-Strike felirat"
     en: "Two armed operators in orange-lensed goggles against split grey and orange panels, with a large 2 and the Counter-Strike wordmark"
 scp:
+  name: "SCP: Secret Laboratory"
+  group: "free"
+  order: 30
+  url: "https://store.steampowered.com/app/700330/SCP_Secret_Laboratory/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Egy titkos kutatóintézetben elszabadultak a bezárt lények. A szerepeket minden kör elején osztják ki: lehetsz menekülő tudós vagy vadászó SCP is."
+    en: "Survive a containment breach in a secret research facility. Roles are dealt each round, so you might flee as a scientist or hunt as an SCP."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/700330/header.jpg"
   alt:
     hu: "A Secret Lab fehér logója mellett vörös vészfényben úszó földalatti folyosó, ahol egy hatalmas, húsos bőrű szörnyalak lépked el a korlát mentén"
     en: "The Secret Lab logo beside a red-lit underground facility corridor where a hulking pale fleshy creature walks away along the railing"
 alien-swarm:
+  name: "Alien Swarm"
+  group: "free"
+  order: 40
+  url: "https://store.steampowered.com/app/630/Alien_Swarm/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Felülnézetes kooperatív lövölde négy játékosnak. Válassz kasztot, és tartsd életben az osztagot az idegen lények hullámai ellen."
+    en: "A top-down co-op shooter for four players. Pick a class and keep your squad alive against waves of aliens."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/630/header.jpg"
   alt:
     hu: "Nedves fémpadlón heverő repedt űrsisak, rátapadva egy csápos idegen lény, jobbra a világoskék Alien Swarm felirat"
     en: "A cracked space helmet on a wet metal floor with a tentacled alien clamped over it, beside the glowing blue Alien Swarm logo"
 trackmania:
+  name: "TrackMania Nations Forever"
+  group: "free"
+  order: 80
+  url: "https://store.steampowered.com/app/11020/TrackMania_Nations_Forever/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Hajts a legjobb időért hurkokkal és ugratókkal teli stadionpályákon. Az autók áthaladnak egymáson, így csak a saját menetedre kell figyelned."
+    en: "Chase the best time on stadium tracks full of loops and jumps. Cars pass through each other, so only your own run counts."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/11020/header.jpg"
   alt:
     hu: "Fekete, narancssárga csíkos nyitott kerekű versenyautó kockás zászló mintával, mellette a TrackMania Nations Forever logója fehér háttéren"
     en: "Black open-wheel racing car with orange accents and a chequered flag pattern beside the TrackMania Nations Forever logo on white"
 css:
+  name: "Counter-Strike: Source"
+  group: "paid"
+  order: 10
+  url: "https://store.steampowered.com/app/240/CounterStrike_Source/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "A 2004-es Counter-Strike, Source motorral. Régi kedvenc pályák, mint a Dust2 és az Office, körről körre."
+    en: "The 2004 Counter-Strike on the Source engine. Old favourites like Dust2 and Office, round after round."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/240/header.jpg"
   alt:
     hu: "Sisakos, maszkos kommandós gépkarabéllyal céloz szürke betonfal előtt, középen a Counter-Strike Source felirat"
     en: "A helmeted, masked counter-terrorist aiming an assault rifle against a grey concrete wall, with the Counter-Strike Source logo across the middle"
 satisfactory:
+  name: "Satisfactory"
+  group: "paid"
+  order: 30
+  url: "https://store.steampowered.com/app/526870/Satisfactory/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Építs hatalmas gyárat egy idegen bolygón, belső nézetből. Osszátok fel a munkát: valaki bányászik, valaki a futószalagokat húzza."
+    en: "Build a sprawling factory on an alien planet, in first person. Split the work: someone mines, someone lays the belts."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/526870/header.jpg"
   alt:
     hu: "Sisakos munkás ül a kék ládákat szállító futószalagon, mögötte füstölő gyárkémények narancsszín égbolt alatt, jobbra a Satisfactory logó"
     en: "A helmeted worker sits on a conveyor belt of blue crates in front of smoking factory towers under an orange sky, Satisfactory logo at the right"
 garrys-mod:
+  name: "Garry's Mod"
+  group: "paid"
+  order: 40
+  url: "https://store.steampowered.com/app/4000/Garrys_Mod/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Fizikai homokozó, ahol szinte bármit megcsinálhatsz. Prop Huntot játszunk: bújj el tárgynak álcázva, vagy vadászd le a rejtőzőket."
+    en: "A physics sandbox where almost anything goes. We play Prop Hunt: hide as a prop or hunt down the ones hiding."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/4000/header.jpg"
   alt:
     hu: "Élénkkék, egyszínű kép egy megbillent platós autóról, a platón égnek emelt karral ülő alakkal, rajta a garry's mod fehér felirat"
     en: "Monochrome blue scene of a figure with both arms raised on the bed of a tilting pickup truck, garry's mod written across in white lowercase"
 dont-starve-together:
+  name: "Don't Starve Together"
+  group: "paid"
+  order: 50
+  url: "https://store.steampowered.com/app/322330/Dont_Starve_Together/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Élj túl a többiekkel egy furcsa, ellenséges vadonban. Ne hagyd kialudni a tüzet, mert a sötétben halál vár."
+    en: "Survive together in a strange and hostile wilderness. Keep the fire going, because the dark is deadly."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/322330/header.jpg"
   alt:
     hu: "Kézzel rajzolt, szépiás gótikus rajz riadt szemű túlélőkkel, fabábuval és kúszó csáppal, mellettük a Don't Starve Together felirat"
     en: "Hand drawn sepia artwork of wide eyed survivors, a wooden figure and a creeping tentacle beside the scratchy Don't Starve Together logo"
 tempest-rising:
+  name: "Tempest Rising"
+  group: "paid"
+  order: 60
+  url: "https://store.steampowered.com/app/1486920/Tempest_Rising/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Valós idejű stratégia a 90-es évek klasszikusainak stílusában. Gyűjts Tempestet, és küldd a seregedet az ellenség bázisára."
+    en: "Real-time strategy in the style of the 90s classics. Harvest Tempest and send your army at the enemy base."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1486920/header.jpg"
   alt:
     hu: "A Tempest Rising logója alatt kékre és vörösre hasított harci robot, alatta egymásnak feszülő tankok és katonák, az égen rakétacsíkokkal"
     en: "Tempest Rising art with an armoured mech split blue and red down the middle, opposing tanks and troops below and missile trails above"
 vermintide2:
+  name: "Warhammer: Vermintide 2"
+  group: "paid"
+  order: 70
+  url: "https://store.steampowered.com/app/552500/Warhammer_Vermintide_2/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Négy hős patkányemberek hordái ellen, belső nézetes közelharcban. Maradjatok együtt, mert aki lemarad, nem húzza sokáig."
+    en: "Four heroes against hordes of rat-men, in first-person melee. Stick together: a hero left behind does not last long."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/552500/header.jpg"
   alt:
     hu: "Rácsos vassisakot viselő alak, akinek a feje lobogó lánggal ég, mellette a Warhammer Vermintide 2 logója sötét, füstös háttéren"
     en: "Figure in a barred iron helmet whose head burns with flame, beside the Warhammer Vermintide 2 logo on a dark, smoky background"
 left4dead2:
+  name: "Left 4 Dead 2"
+  group: "paid"
+  order: 80
+  url: "https://store.steampowered.com/app/550/Left_4_Dead_2/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Négyfős csapatban verekedjétek át magatokat a zombiapokalipszisen. Versus módban a másik csapat irányítja a különleges fertőzötteket."
+    en: "Fight through the zombie apocalypse as a team of four. In Versus mode, the other team plays the special infected."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/550/header.jpg"
   alt:
     hu: "Négyujjú kéz tapad egy mocskos, zöldes falra a Left 4 Dead 2 felirat mellett, a négyes szám egy vörös vérfoltban"
     en: "A four fingered hand pressed against a grimy green wall beside the Left 4 Dead 2 title, the numeral 4 sitting in a red blood splatter"
 tf2:
+  name: "Team Fortress 2"
+  group: "free"
+  order: 50
+  url: "https://store.steampowered.com/app/440/Team_Fortress_2/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Csapatalapú lövölde kilenc, nagyon különböző kaszttal. Told célba a kocsit, vagy tartsd meg a pontokat a csapatoddal."
+    en: "A team shooter with nine very different classes. Push the payload cart or hold the control points with your team."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/440/header.jpg"
   alt:
     hu: "A Team Fortress 2 felirata alatt rajzfilmes zsoldoscsapat sorakozik fel, jobb szélen egy termetes, gépágyús alak magasodik a többiek fölé"
     en: "The Team Fortress 2 logo above a lineup of cartoon mercenaries, with a burly minigun-wielding figure looming large at the right"
 dod-source:
+  name: "Day of Defeat: Source"
+  group: "paid"
+  order: 100
+  url: "https://store.steampowered.com/app/300/Day_of_Defeat_Source/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Szövetségesek a tengelyhatalmak ellen, második világháborús csatákban. Válassz kasztot, és foglald el a pálya zászlóit."
+    en: "Allies against Axis in Second World War battles. Pick a class and capture the flags across the map."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/300/header.jpg"
   alt:
     hu: "Két második világháborús katona acélsisakban, vörös háttér előtt, csillag és keresztjelvény között a Day of Defeat Source logója"
     en: "Two World War Two soldiers in steel helmets against a red backdrop with star and cross emblems, the Day of Defeat Source logo between them"
 factorio:
+  name: "Factorio"
+  group: "paid"
+  order: 110
+  url: "https://store.steampowered.com/app/427520/Factorio/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Építs gyárat a többiekkel. Úgy vezesd a futószalagokat, hogy a gépek a növekvő termelés mellett is kapjanak alapanyagot."
+    en: "Build a factory together. Lay out belts to keep the machines fed as production grows."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/427520/header.jpg"
   alt:
     hu: "Felülnézetből mutatott, sűrűn telezsúfolt gyár csövekkel, tartályokkal, futószalagokkal és vonatsínekkel, középen a narancssárga Factorio logó"
     en: "Top down view of a densely packed factory of pipes, tanks, conveyor belts and rail wagons, with the orange Factorio logo in the middle"
 cod-mw2:
+  name: "Call of Duty: Modern Warfare 2"
+  group: "paid"
+  order: 120
+  url: "https://store.steampowered.com/app/10180/Call_of_Duty_Modern_Warfare_2_2009/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Pörgős katonai lövöldözés olyan klasszikus pályákon, mint a Rust vagy a Terminal. A 2009-es eredeti kell, nem a 2022-es, azonos nevű játék."
+    en: "Fast military shooter matches on classic maps like Rust and Terminal. Get the 2009 original, not the 2022 game of the same name."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/10180/header.jpg"
   alt:
     hu: "Kendővel és sisakkal maszkírozott katona puskával áll a poros, narancsos füstben, mellette a Call of Duty Modern Warfare 2 felirat"
     en: "A masked soldier in helmet and scarf holding a rifle in swirling orange dust, next to the Call of Duty Modern Warfare 2 logo"
 openttd:
+  name: "OpenTTD"
+  group: "free"
+  order: 110
+  url: "https://store.steampowered.com/app/1536610/OpenTTD/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Építs szállítási birodalmat vonatokkal, közúti járművekkel, hajókkal és repülőkkel. Többjátékos módban vihettek közösen egy céget, vagy versenyezhettek egymással."
+    en: "Build a transport empire of trains, road vehicles, ships and planes. In multiplayer, run one company together or compete as rivals."
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1536610/header.jpg"
   alt:
     hu: "Pixeles, felülnézeti városkép utakkal és piros szerelvényekkel, középen narancssárga rombuszban nagy dollárjel, két oldalán az OpenTTD felirat"
@@ -105,6 +272,15 @@ openttd:
 # (product 9NXP44L49SHJ), at 920 px wide. minecraft.net's own CDN resets non-browser
 # clients, so the build cannot fetch from it.
 minecraft:
+  name: "Minecraft"
+  group: "paid"
+  order: 20
+  url: "https://www.minecraft.net/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Építkezz és élj túl a többiekkel egy kockákból álló világban. A Java Edition kell hozzá, ez a PC-s változat része."
+    en: "Build and survive together in a world made of blocks. You need Java Edition, which comes with the PC version."
   anchor: "Top"
   image: "https://store-images.s-microsoft.com/image/apps.12171.14492077886571533.da32bb0b-aeec-4028-a235-8a96c1292b6b.7c93ce73-8b7b-47f0-bfda-c7616b9f204f?w=920"
   alt:
@@ -112,12 +288,30 @@ minecraft:
     en: "Steve with a pickaxe and Alex with a diamond sword run over a grassy hilltop past a pink cherry tree and a sheep, a wide blocky landscape behind them and the Minecraft Java & Bedrock logo above"
 # Xonotic: official press screenshot from xonotic.org, also used in its Flatpak appstream
 xonotic:
+  name: "Xonotic"
+  group: "free"
+  order: 60
+  url: "https://xonotic.org/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Pörgős arénalövölde a Quake szellemében. Itt a mozgás nyeri meg a harcot, úgyhogy gyakorold a strafe- és a rakétaugrást."
+    en: "A fast arena shooter in the spirit of Quake. Movement wins fights here, so practise your strafe jumps and rocket jumps."
   image: "https://xonotic.org/m/uploads/2012/07/frontpage_005.jpg"
   alt:
     hu: "Fekete-fehér páncélos harcos puskával a Xonotic ipari sci-fi arénájában, a távolban ellenfelek tüzelnek, a fémpadlón töltényhüvelyek"
     en: "Armoured black and white fighter holding a rifle in a Xonotic arena, with distant opponents trading fire across an industrial sci-fi hall"
 # Beyond All Reason: screenshot from the official beyondallreason.info site (its Webflow CDN)
 beyond-all-reason:
+  name: "Beyond All Reason"
+  group: "free"
+  order: 120
+  url: "https://www.beyondallreason.info/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Nagyszabású valós idejű stratégia a Total Annihilation nyomdokain. Irányíts több száz egységet hatalmas térképeken, egyedül vagy csapatban."
+    en: "Large-scale real-time strategy in the footsteps of Total Annihilation. Command hundreds of units on huge maps, alone or in a team."
   anchor: "Bottom"
   image: "https://cdn.prod.website-files.com/5c68622246b367adf6f3041d/674708c97260fe2584e47e11_screen_2024-11-10_16-32-11-635.jpg"
   alt:
@@ -128,30 +322,76 @@ beyond-all-reason:
 # an entry to an official source when one turns up, and rewrite its alt to match.
 # League of Legends: copy on earlygamecdn.com, an esports news site
 lol:
+  name: "League of Legends"
+  group: "free"
+  order: 20
+  url: "https://www.leagueoflegends.com/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Válassz egy hőst, és az ötfős csapatoddal rombold le az ellenfél bázisát. A meccsek a Riot szerverein futnak, tehát online játszol, csak épp a csapatod melletted ül."
+    en: "Pick a champion and destroy the enemy base with your team of five. Matches run on Riot's servers, so you play online, just with your team beside you."
   image: "https://prod.assets.earlygamecdn.com/images/League-of-Legends-Logo.jpg?x=0.5&y=0.5"
   alt:
     hu: "A League of Legends aranyszínű logója sötét, ködös hegyvidék előtt, körülötte kéken izzó energiacsíkok kavarognak"
     en: "The golden League of Legends logo over a dark misty mountain valley swirling with glowing blue energy trails"
 # OpenArena: copy of the logo on a personal blog
 openarena:
+  name: "OpenArena"
+  group: "free"
+  order: 70
+  url: "https://openarena.ws/"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Arénalövölde a Quake III motorjára építve. Klasszikus deathmatch és zászlófoglalás, mint a régi LAN-partikon."
+    en: "An arena shooter built on the Quake III engine. Classic deathmatch and capture the flag, the way LAN parties used to be."
   image: "https://4.bp.blogspot.com/_X56mregoBL4/TIMjeiFkHXI/AAAAAAAAB60/pEG6r8j24To/s1600/openarenalogo.png"
   alt:
     hu: "Az OpenArena fehér felirata és karcsú, A alakú emblémája mélyvörös háttéren, tükröződve, alatta az ingyenes játékot hirdető apró sorral"
     en: "The OpenArena wordmark and slim A shaped emblem on a deep red background, mirrored below, with a small tagline calling it a free game"
 # SuperTuxKart: article image on omgubuntu.co.uk
 supertuxkart:
+  name: "SuperTuxKart"
+  group: "free"
+  order: 90
+  url: "https://supertuxkart.net/Main_Page"
+  tournament: "undecided"
+  lan_server: "planned"
+  description:
+    hu: "Gokartverseny Tuxszal, a Linux pingvinjével a főszerepben. Dobáld meg tárgyakkal az élen haladót, vagy válts csata- vagy focimódra."
+    en: "A kart racer starring Tux, the Linux penguin. Throw items at the leader, or switch to battle or soccer mode."
   image: "https://www.omgubuntu.co.uk/wp-content/uploads/2024/05/supertuxkart-logo-CARRINO.jpg"
   alt:
     hu: "A SuperTuxKart vaskos, narancssárga rajzfilmes felirata egy hullámzó, fekete-fehér kockás célzászló előtt"
     en: "The chunky orange cartoon SuperTuxKart logo set against a rippling black and white chequered racing flag"
 # Warzone 2100: itch.io upload whose uploader is not verified as the project
 wz2100:
+  name: "Warzone 2100"
+  group: "free"
+  order: 100
+  url: "https://wz2100.net/"
+  steam: "https://store.steampowered.com/app/1241950/Warzone_2100/"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Valós idejű stratégia egy atomháború utáni világban. Fejlessz ki alkatrészeket, és tervezd meg belőlük a saját egységeidet."
+    en: "Real-time strategy in a world after nuclear war. Research parts and design your own units from them."
   image: "https://img.itch.zone/aW1nLzM5NTM0MTIucG5n/original/6SwHkl.png"
   alt:
     hu: "Narancsszínű sivatagi dűnék között szétszórt bunkerek és ágyútornyok, jobbra magas radartorony, középen a Warzone 2100 logója"
     en: "Bunkers and gun turrets dotted across orange desert dunes with a tall radar tower at right and the Warzone 2100 logo in the centre"
 # SWAT 4: YouTube video thumbnail
 swat4:
+  name: "SWAT 4"
+  group: "paid"
+  order: 90
+  url: "https://www.gog.com/en/game/swat_4_gold_edition"
+  tournament: "undecided"
+  lan_server: "undecided"
+  description:
+    hu: "Tisztítsatok meg épületeket szobáról szobára rendőrségi SWAT-egységként. A letartóztatás többet ér a lelövésnél, úgyhogy előbb kiabálj, csak aztán lőj."
+    en: "Clear buildings room by room as a police SWAT team. An arrest earns more than a kill, so shout before you shoot."
   image: "https://img.youtube.com/vi/ckoTyKG2ka0/hqdefault.jpg"
   alt:
     hu: "SWAT 4 Gold Edition borító: POLICE feliratú páncélt és sisakot viselő kommandósok nyomulnak előre vállhoz emelt fegyverrel, kékes füstben"

@@ -87,14 +87,6 @@
   --shadow-lb-slide: 0 24px 72px rgb(0 0 0 / 60%);
   --shadow-tournament-card-hover: 0 8px 28px color-mix(in srgb, var(--color-accent-500) 28%, transparent);
 
-  /* ── Animations ── */
-  --animate-shimmer: cag-img-shimmer 1.5s infinite linear;
-
-  @keyframes cag-img-shimmer {
-    0%   { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
-  }
-
   /* Layout: max readable line width; referenced by the container utility */
   --container-max-width: 80rem;
 }

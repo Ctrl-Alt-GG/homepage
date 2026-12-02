@@ -1,0 +1,25 @@
+{{- /*
+  func/link-target.html: how a link opens, shared by the Markdown link hook and
+  the game cards so that `cag.site.external_link_new_tab` means the same thing
+  for every link on the site.
+
+  Params (dict keys):
+    url  (required): the link's destination.
+    page (required): the page the link is on; the flag is read from it, so a
+                     section or page can override the site-wide value.
+
+  Returns a dict:
+    external  true when the URL is absolute and on another host
+    newTab    true when the link opens in a new tab: it is external and the
+              flag is on
+    rel       "external", plus "noopener noreferrer" for a new tab; "" for a
+              link on this site
+*/ -}}
+{{- $destination := urls.Parse .url -}}
+{{- $external := and $destination.IsAbs (ne $destination.Host (urls.Parse site.BaseURL).Host) -}}
+{{- $newTab := and $external (eq (.page.Param "cag.site.external_link_new_tab") true) -}}
+{{- $rel := "" -}}
+{{- if $external -}}
+  {{- $rel = cond $newTab "external noopener noreferrer" "external" -}}
+{{- end -}}
+{{- return dict "external" $external "newTab" $newTab "rel" $rel -}}

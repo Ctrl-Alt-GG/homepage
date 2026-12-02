@@ -1,32 +1,16 @@
 {{- /*
   render-link.html: Markdown link render hook.
 
-  Adds server-badge support: if the link text ends with a literal "*" (used in
-  the game list to mark games that will have a hosted server at the event), the
-  asterisk is stripped from the visible label and a small SVG server icon is
-  injected as an absolutely-positioned badge in the top-right corner of the
-  parent card.
+  Marks links to other sites with rel="external", and opens them in a new tab
+  when `cag.site.external_link_new_tab` is on (layouts/partials/func/link-target.html),
+  telling screen readers so.
 */ -}}
-
-{{- $destURL  := urls.Parse .Destination -}}
-{{- $siteURL  := urls.Parse site.BaseURL -}}
-{{- $external := cond $destURL.IsAbs (ne $destURL.Host $siteURL.Host) false -}}
-{{- $target   := cond (and $external (.Page.Param "cag.site.external_link_new_tab" | not | not)) "_blank" "" -}}
-{{- $plain    := .PlainText -}}
-{{- $hasServer := strings.HasSuffix $plain "*" -}}
-{{- $label    := cond $hasServer (strings.TrimSuffix "*" $plain) $plain -}}
+{{- $link := partial "func/link-target.html" (dict "url" .Destination "page" .Page) -}}
 <a {{ with .Destination }}href="{{ . }}" {{ end -}}
-   {{- if $external }}rel="external{{ with $target }} noopener noreferrer{{ end }}" {{ end -}}
-   {{- with $target }}target="{{ . }}" {{ end -}}
+   {{- with $link.rel }}rel="{{ . }}" {{ end -}}
+   {{- if $link.newTab }}target="_blank" {{ end -}}
    {{- with .Title }}title="{{ . }}" {{ end -}}
-   >{{ $label -}}
-{{- if $hasServer -}}
-<span class="cag-server-badge absolute top-2 right-2 text-brand-500 flex items-center justify-center bg-black/55 backdrop-blur-sm rounded-md p-[5px] z-[3]" role="img" aria-label="{{ i18n "server_badge_aria" }}" title="{{ i18n "server_badge_tooltip" }}">
-  <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <rect x="2" y="2" width="20" height="8" rx="2" ry="2"/>
-    <rect x="2" y="14" width="20" height="8" rx="2" ry="2"/>
-    <line x1="6" y1="6" x2="6.01" y2="6"/>
-    <line x1="6" y1="18" x2="6.01" y2="18"/>
-  </svg>
-</span>
-{{- end -}}</a>
+   >{{ .Text -}}
+{{- if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end -}}
+</a>
+{{- /* Trimmed so the file's final newline does not put a space between the link and the punctuation after it. */ -}}

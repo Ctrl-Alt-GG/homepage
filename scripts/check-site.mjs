@@ -11,20 +11,28 @@
 //   - a draft page, in either language, that reached the artifact;
 //   - a published content page without its own description or summary in
 //     front matter, or whose description, Open Graph and Twitter tags
-//     disagree, run long, look like a placeholder, or lack a share image.
+//     disagree, run long, look like a placeholder, or lack a share image;
+//   - raw HTML (a tag or a comment) in the Markdown source of a page that has
+//     to stay Markdown and shortcode calls, reported with its file and line.
 //
 // On GitHub Actions the findings also become annotations and a job summary.
 
 import { existsSync, readFileSync, readdirSync, statSync, appendFileSync } from 'node:fs';
-import { join, relative, sep, posix } from 'node:path';
+import { join, relative, resolve as resolvePath, sep, posix } from 'node:path';
 
 const ROOT = process.cwd();
-const PUBLIC = join(ROOT, process.argv[2] || 'public');
+const PUBLIC = resolvePath(ROOT, process.argv[2] || 'public');
 const CONTENT = join(ROOT, 'content');
 const MAX_DESCRIPTION = 160;
 
+// Pages whose source must stay Markdown and shortcode calls. The game cards on
+// the Recommended games page, icons and store links included, are rendered by
+// layouts/shortcodes/game-cards.html from data/games.yaml.
+const MARKDOWN_ONLY = ['content/program/_index.md', 'content/program/_index.en.md'];
+
+// `where` is an optional { file, line } in the repository.
 const errors = [];
-const error = (message) => errors.push(message);
+const error = (message, where) => errors.push({ message, where });
 
 // ── Site configuration (only the few keys this script needs) ───────────────
 
@@ -266,20 +274,75 @@ for (const file of walk(CONTENT).filter((path) => path.endsWith('.md')).sort()) 
   if (!meta(tags, 'twitter:card')) error(`${page}: no twitter:card`);
 }
 
+// ── Raw HTML in Markdown-only pages ────────────────────────────────────────
+
+// Spaces out a match but keeps its line breaks, so what is left keeps its line.
+const blank = (text) => text.replace(/[^\n]/g, ' ');
+
+function blankFencedCode(text) {
+  let fence = null; // the opening marker, while inside a fenced block
+  return text.split('\n').map((line) => {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence === null) {
+      if (!marker) return line;
+      fence = marker[1];
+    } else if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) {
+      fence = null;
+    }
+    return blank(line);
+  }).join('\n');
+}
+
+// Finds the lines where CommonMark would pass HTML through: tags, including
+// the start of a block whose attributes run onto the next lines, comments,
+// processing instructions and declarations. Front matter, shortcode calls
+// (Hugo expands them before Markdown is parsed), code, autolinks and escaped
+// `<` are not HTML.
+function rawHtml(source) {
+  let text = source.replace(/^(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(?=\r?\n|$)/, blank);
+  text = blankFencedCode(text);
+  text = text.replace(/\{\{<[\s\S]*?>\}\}|\{\{%[\s\S]*?%\}\}/g, blank);
+  text = text.replace(/(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g, blank);
+  text = text.replace(/\\</g, '  ');
+  text = text.replace(/<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>/g, blank);
+  const lines = source.split('\n');
+  const found = new Set();
+  for (const match of text.matchAll(/<!--|<\?|<![A-Za-z[]|<\/?[A-Za-z][A-Za-z0-9-]*(?=[\s/>]|$)/gm)) {
+    found.add(text.slice(0, match.index).split('\n').length);
+  }
+  return [...found].map((line) => ({ line, excerpt: lines[line - 1].trim() }));
+}
+
+for (const file of MARKDOWN_ONLY) {
+  const path = join(ROOT, file);
+  if (!existsSync(path)) {
+    error(`${file} is missing; check-site.mjs lists it as a Markdown-only page`);
+    continue;
+  }
+  for (const { line, excerpt } of rawHtml(readFileSync(path, 'utf8'))) {
+    const shown = excerpt.length > 80 ? `${excerpt.slice(0, 77)}...` : excerpt;
+    error(`raw HTML in a Markdown-only page; use Markdown, or a shortcode that renders the markup from a template: \`${shown}\``, { file, line });
+  }
+}
+
 // ── Report ─────────────────────────────────────────────────────────────────
 
 const inActions = process.env.GITHUB_ACTIONS === 'true';
 const escapeAnnotation = (text) => text.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+const escapeProperty = (text) => escapeAnnotation(text).replace(/:/g, '%3A').replace(/,/g, '%2C');
+const describe = ({ message, where }) => (where ? `${where.file}:${where.line}: ${message}` : message);
 
-for (const message of errors) {
-  console.error(inActions ? `::error title=Site check::${escapeAnnotation(message)}` : `error: ${message}`);
+for (const finding of errors) {
+  const { message, where } = finding;
+  const location = where ? `file=${escapeProperty(where.file)},line=${where.line},` : '';
+  console.error(inActions ? `::error ${location}title=Site check::${escapeAnnotation(message)}` : `error: ${describe(finding)}`);
 }
 
 if (process.env.GITHUB_STEP_SUMMARY) {
   const lines = ['## Rendered site check', ''];
   lines.push(errors.length ? `${errors.length} error(s).` : 'Passed.');
   if (errors.length) lines.push('');
-  for (const message of errors) lines.push(`- ${message}`);
+  for (const finding of errors) lines.push(`- ${describe(finding)}`);
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n');
 }
 

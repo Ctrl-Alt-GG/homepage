@@ -4,9 +4,9 @@
   Resolution order for the image resource:
     1. Page-bundle resource (local file alongside the content file)
     2. Global asset (assets/ directory)
-    3. Game cover looked up from data/games.yaml by filename stem, fetched at
-       build time by layouts/partials/game-image.html (the build fails when a
-       cover cannot be fetched)
+
+  Game covers are not Markdown images: the game-cards shortcode renders them
+  from data/games.yaml.
 
   Raster images are resized to at most 460 px wide and converted to WebP for
   performance.  The output <img> carries loading="lazy" and decoding="async".
@@ -26,7 +26,6 @@
 {{- $page   := .Page -}}
 
 {{- $resource := "" -}}
-{{- $game := dict -}}
 
 {{- /* 1. Page-bundle resource */ -}}
 {{- with $page.Resources.Get $src -}}
@@ -40,25 +39,8 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* 3. Game cover via data/games.yaml, keyed by the filename stem */ -}}
-{{- if not $resource -}}
-  {{- $slug := path.Base $src | strings.TrimSuffix (path.Ext $src) -}}
-  {{- $game = partial "game-image.html" (dict "slug" $slug) -}}
-  {{- with $game.resource -}}
-    {{- $resource = . -}}
-  {{- end -}}
-{{- end -}}
-
 {{- /* Render */ -}}
-{{- if $game.resource -}}
-  {{- /* Game covers describe the artwork from data/games.yaml rather than reusing the
-         markdown alt, which is only ever the game name that the adjacent link already
-         carries. The description is what a screen reader user actually gains here.
-         Fill to Steam header dimensions (460x215) so nothing is cropped client-side,
-         from the entry's anchor. */ -}}
-  {{- $img := $resource.Fill (printf "460x215 webp %s" $game.anchor) | fingerprint -}}
-<img src="{{ $img.RelPermalink }}" alt="{{ $game.alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async" width="{{ $img.Width }}" height="{{ $img.Height }}">
-{{- else if $resource -}}
+{{- if $resource -}}
   {{- $isSVG := in (lower $resource.MediaType.SubType) "svg" -}}
   {{- if $isSVG -}}
 <img src="{{ $resource.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with $resource.Width }} width="{{ . }}"{{ end }}{{ with $resource.Height }} height="{{ . }}"{{ end }}>

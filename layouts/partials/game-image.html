@@ -1,9 +1,10 @@
 {{- /*
   game-image.html: resolve a data/games.yaml slug to its cover, fetched at
-  build time, plus its accessibility description.
+  build time and cropped to the size asked for, plus its accessibility
+  description.
 
-  Shared by the Markdown image render hook and the schedule timeline so the
-  fetch rules (User-Agent, error handling) and the alt lookup live in exactly
+  Shared by the game cards and the schedule timeline so the fetch rules
+  (User-Agent, error handling), the crop and the alt lookup live in exactly
   one place.
 
   Covers are not kept in the repository. The build fetches each one from its
@@ -14,23 +15,26 @@
 
   Params (dict keys):
     slug (required): key in data/games.yaml.
+    size (required): crop as WIDTHxHEIGHT, e.g. "460x215" for a game card.
 
   Returns a dict:
-    resource  the fetched cover, "" when the slug is unknown
-    alt       description of the artwork in the current site language
-    anchor    where to crop it to a card from (the entry's `anchor`, else
-              Smart), so a logo near the edge survives the crop
+    image  the cover filled to `size` as WebP, cropped from the entry's
+           `anchor` (Smart by default) so a logo near the edge survives;
+           "" when the slug is unknown
+    alt    description of the artwork in the current site language
 
   A known slug with no alt for the current language fails the build on purpose.
   Alt text is the one thing here that cannot be derived or retried later, so a
   new game must arrive with its description or not at all.
 */ -}}
-{{- $resource := "" -}}
+{{- if not (findRE `^[0-9]+x[0-9]+$` .size) -}}
+  {{- errorf "game-image: size must be WIDTHxHEIGHT, such as \"460x215\", not %q (slug %q)" .size .slug -}}
+{{- end -}}
+{{- $image := "" -}}
 {{- $alt := "" -}}
-{{- $anchor := "Smart" -}}
 {{- with index hugo.Data.games .slug -}}
   {{- $url := .image -}}
-  {{- $anchor = .anchor | default $anchor -}}
+  {{- $anchor := .anchor | default "Smart" -}}
   {{- $alt = index .alt site.Language.Lang -}}
   {{- if not $url -}}
     {{- errorf "game-image: data/games.yaml entry %q has no image URL" $.slug -}}
@@ -39,6 +43,7 @@
     {{- errorf "game-image: data/games.yaml entry %q has no alt.%s text. Every image needs a description of what it shows." $.slug site.Language.Lang -}}
   {{- end -}}
   {{- /* GetRemote returns nothing, without an error, for a 404. */ -}}
+  {{- $resource := "" -}}
   {{- $problem := "not found" -}}
   {{- $ua := printf "Mozilla/5.0 (compatible; Hugo; +%s)" site.BaseURL -}}
   {{- with try (resources.GetRemote $url (dict "headers" (dict "User-Agent" $ua))) -}}
@@ -52,8 +57,10 @@
       {{- end -}}
     {{- end -}}
   {{- end -}}
-  {{- if not $resource -}}
+  {{- with $resource -}}
+    {{- $image = .Fill (printf "%s webp %s" $.size $anchor) | fingerprint -}}
+  {{- else -}}
     {{- errorf "game-image: cannot fetch the cover for %q from %s (%s). Fix or replace its image URL in data/games.yaml." $.slug $url $problem -}}
   {{- end -}}
 {{- end -}}
-{{- return dict "resource" $resource "alt" $alt "anchor" $anchor -}}
+{{- return dict "image" $image "alt" $alt -}}

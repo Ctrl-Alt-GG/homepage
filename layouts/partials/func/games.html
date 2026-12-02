@@ -1,0 +1,118 @@
+{{- /*
+  func/games.html: the games data/games.yaml lists in one group of the
+  Recommended games page, in order, checked and resolved for the language
+  being built. The game-cards shortcode renders them.
+
+  An entry is listed when it has a `group`. The build fails on a listed game
+  with an unknown group; no name; an order that is missing, not a whole number
+  or taken by another game in its group; no description in one of the site
+  languages; a url that is not an https address, or a Steam address that is
+  not a store page; a steam address unless the url is the game's official
+  site; or a tournament or lan_server status other than planned, not_planned
+  and undecided. A slip in the data file stops the deploy instead of shipping
+  a card that says nothing, or the wrong thing.
+
+  Params (dict keys):
+    group (required): "free" or "paid".
+
+  Returns the group's games sorted by `order`, each a dict:
+    slug         the data/games.yaml key, which also finds the cover
+    name         the title on the card
+    description  the text in the current language
+    tournament   planned, not_planned or undecided
+    lan_server   planned, not_planned or undecided
+    store        the card's button: a dict of `url` and `via`, which is
+                 "steam", "gog" or "site" (the game's official site)
+    site         the official site when the button goes to Steam instead,
+                 for a small text link; "" otherwise
+*/ -}}
+{{- $groups := slice "free" "paid" -}}
+{{- $statuses := slice "planned" "not_planned" "undecided" -}}
+{{- $https := `^https://[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$` -}}
+{{- $steamStore := `^https://store\.steampowered\.com/app/[0-9]+/` -}}
+{{- $gog := `^https://(www\.)?gog\.com/` -}}
+
+{{- if not (in $groups .group) -}}
+  {{- errorf "func/games: group must be one of %s, not %q" (delimit $groups ", ") .group -}}
+{{- end -}}
+
+{{- $games := slice -}}
+{{- $orders := slice -}}
+{{- range $slug, $game := hugo.Data.games -}}
+  {{- with $game.group -}}
+    {{- if not (in $groups .) -}}
+      {{- errorf "data/games.yaml: %q is in group %q; use one of %s" $slug . (delimit $groups ", ") -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if eq $game.group $.group -}}
+    {{- if not $game.name -}}
+      {{- errorf "data/games.yaml: %q has no name for its card" $slug -}}
+    {{- end -}}
+
+    {{- if not (in (slice "int" "int64" "uint64") (printf "%T" $game.order)) -}}
+      {{- errorf "data/games.yaml: %q needs an order, a whole number that places it in its group" $slug -}}
+    {{- else if in $orders $game.order -}}
+      {{- errorf "data/games.yaml: %q has order %d, which another %s game already has" $slug $game.order $.group -}}
+    {{- end -}}
+    {{- $orders = $orders | append $game.order -}}
+
+    {{- $descriptions := $game.description | default dict -}}
+    {{- if not (reflect.IsMap $descriptions) -}}
+      {{- errorf "data/games.yaml: %q needs a description with a text per site language, such as description.en" $slug -}}
+      {{- $descriptions = dict -}}
+    {{- end -}}
+    {{- range hugo.Sites -}}
+      {{- if not (index $descriptions .Language.Lang) -}}
+        {{- errorf "data/games.yaml: %q has no description.%s. Every listed game needs one in each site language." $slug .Language.Lang -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- range $field := slice "tournament" "lan_server" -}}
+      {{- $status := index $game $field | default "" -}}
+      {{- if not (in $statuses $status) -}}
+        {{- errorf "data/games.yaml: %q has %s %q; use one of %s" $slug $field $status (delimit $statuses ", ") -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $url := $game.url | default "" -}}
+    {{- $steam := $game.steam | default "" -}}
+    {{- $onSteam := findRE $steamStore $url -}}
+    {{- if not (findRE $https $url) -}}
+      {{- errorf "data/games.yaml: %q needs a url, the https address its button opens, not %q" $slug $url -}}
+    {{- else if and (strings.Contains $url "steampowered.com") (not $onSteam) -}}
+      {{- errorf "data/games.yaml: %q links to Steam at %s; use its store page, https://store.steampowered.com/app/<id>/..." $slug $url -}}
+    {{- end -}}
+    {{- with $steam -}}
+      {{- if not (findRE $steamStore .) -}}
+        {{- errorf "data/games.yaml: %q has steam %q; use its store page, https://store.steampowered.com/app/<id>/..." $slug . -}}
+      {{- else if $onSteam -}}
+        {{- errorf "data/games.yaml: %q has a steam address, but its url is already a Steam page; drop steam" $slug -}}
+      {{- else if findRE $gog $url -}}
+        {{- errorf "data/games.yaml: %q has a steam address beside a GOG url; steam is only for a game whose url is its official site" $slug -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- $store := dict "url" $url "via" "site" -}}
+    {{- $site := "" -}}
+    {{- if $onSteam -}}
+      {{- $store = dict "url" $url "via" "steam" -}}
+    {{- else if $steam -}}
+      {{- $store = dict "url" $steam "via" "steam" -}}
+      {{- $site = $url -}}
+    {{- else if findRE $gog $url -}}
+      {{- $store = dict "url" $url "via" "gog" -}}
+    {{- end -}}
+
+    {{- $games = $games | append (dict
+      "slug" $slug
+      "name" $game.name
+      "order" $game.order
+      "description" (index $descriptions site.Language.Lang)
+      "tournament" $game.tournament
+      "lan_server" $game.lan_server
+      "store" $store
+      "site" $site
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- return sort $games "order" -}}

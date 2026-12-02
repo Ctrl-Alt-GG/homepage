@@ -32,10 +32,26 @@
   translation: "Dark theme enabled"
 - id: language_switch_to
   translation: "Switch to {{ .Language }}"
-- id: server_badge_tooltip
-  translation: "A server for this game will be hosted at the event"
-- id: server_badge_aria
-  translation: "Hosted server available"
+- id: game_tournament_planned
+  translation: "We'll run a tournament"
+- id: game_tournament_not_planned
+  translation: "No tournament planned"
+- id: game_tournament_undecided
+  translation: "Tournament plans pending"
+- id: game_lan_server_planned
+  translation: "We'll host a LAN server"
+- id: game_lan_server_not_planned
+  translation: "No LAN server planned"
+- id: game_lan_server_undecided
+  translation: "LAN server plans pending"
+- id: game_view_on_steam
+  translation: "View on Steam"
+- id: game_view_on_gog
+  translation: "View on GOG"
+- id: game_view_on_site
+  translation: "View on the official site"
+- id: game_official_site
+  translation: "Official site"
 - id: home
   translation: "Home"
 - id: menu

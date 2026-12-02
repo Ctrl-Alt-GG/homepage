@@ -40,11 +40,9 @@
 {{- $art := "" -}}
 {{- $gameAlt := "" -}}
 {{- with $game -}}
-  {{- $resolved := partial "game-image.html" (dict "slug" .) -}}
-  {{- $gameAlt = $resolved.alt -}}
-  {{- with $resolved.resource -}}
-    {{- $art = fingerprint (.Fill (printf "240x112 webp %s" $resolved.anchor)) -}}
-  {{- end -}}
+  {{- $cover := partial "game-image.html" (dict "slug" . "size" "240x112") -}}
+  {{- $art = $cover.image -}}
+  {{- $gameAlt = $cover.alt -}}
 {{- end -}}
 <li class="cag-timeline__item cag-timeline__item--{{ $type }} {{ $accentClass }} grid grid-cols-[var(--timeline-time)_var(--timeline-rail)_minmax(0,1fr)] items-center">
   <span class="cag-timeline__time pr-2 font-mono text-sm leading-tight font-bold text-(--timeline-accent) tabular-nums">{{ $time }}</span>
