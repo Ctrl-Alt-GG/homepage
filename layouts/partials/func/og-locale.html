@@ -1,0 +1,10 @@
+{{- /*
+  func/og-locale.html: turn a Hugo languageCode ("hu-hu", "en-gb") into the
+  language_TERRITORY form Open Graph expects ("hu_HU", "en_GB").
+*/ -}}
+{{- $parts := split (lower .) "-" -}}
+{{- $locale := index $parts 0 -}}
+{{- if gt (len $parts) 1 -}}
+  {{- $locale = printf "%s_%s" $locale (upper (index $parts 1)) -}}
+{{- end -}}
+{{- return $locale -}}

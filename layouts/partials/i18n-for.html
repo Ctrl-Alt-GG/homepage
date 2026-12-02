@@ -1,0 +1,24 @@
+{{- /*
+  i18n-for.html: translate a key into a given site language rather than the
+  one being built. The built-in i18n function only knows the current
+  language, but the 404 page has to speak every language at once.
+
+  Reads i18n/<lang>.yaml directly, in the list-of-{id, translation} format the
+  repository uses, so the strings still live in the usual place.
+
+  Params (dict keys):
+    lang (required): language key, e.g. "en".
+    key  (required): translation id.
+
+  Returns the translation. A missing key fails the build.
+*/ -}}
+{{- $translation := "" -}}
+{{- range os.ReadFile (printf "i18n/%s.yaml" .lang) | transform.Unmarshal -}}
+  {{- if eq .id $.key -}}
+    {{- $translation = .translation -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $translation -}}
+  {{- errorf "i18n-for: i18n/%s.yaml has no translation for %q" .lang .key -}}
+{{- end -}}
+{{- return $translation -}}

@@ -2,6 +2,8 @@
 title: "Első epizód"
 summary: "Az első Ctrl-Alt-GG LAN összefoglalója Counter-Strike-kal, Minecrafttal, Prop Hunttal és közös pizzával."
 weight: 10
+images:
+  - "2025-01.jpg"
 resources:
   - src: "2025-01.jpg"
     params:
@@ -25,13 +27,13 @@ resources:
 
 Az első Ctrl-Alt-GG alkalmával a belvárosban találkoztunk, hogy egy szuper szombatot töltsünk el együtt.
 
-Amire a résztvevők jelentős része várt az a hamisítatlan Counter-Strike tournament élmény. A létszámra való tekintettel, a helyszínen két csapat szerveződött, hogy megmérkőzzenek egymással. A feszültség minden kör után egyre nőtt. A koncentráció és az adrenalin szinte kézzelfogható volt a teremben. Végül a két banda nem tudott dűlőre jutni egymással: három meccs után döntetlen eredménnyel zárult a mérkőzés.
+A legtöbben a Counter-Strike-versenyt várták. A létszám miatt a helyszínen két csapat állt össze, és egyik sem tudta legyőzni a másikat: három meccs után döntetlen lett a vége.
 
-Miközben a terem nagyrészében pörögtek a fegyverek, a Minecraft rajongók a saját világukban alkottak. Viszonylag rövid idő alatt jelentősen előre haladtak a játékban. Kreativitásuk elismerésre méltó volt.
+Amíg a terem nagy részében lövöldöztek, a Minecraft-rajongók a saját világukat építették, és rövid idő alatt meglepően messzire jutottak.
 
-A nap végén a Garry's Mod Prop Hunt mindenkit megnevettett. Hihetetlen vicces volt, ahogy valaki próbálja széknek, vagy hűtőszekrénynek álcázni magát, miközben mások konzervdobozként cikáztak fel-alá a pályán magára vonva a teljes kereső csapat figyelmét. A váratlan felfedezések és kreatív rejtekhelyek folyamatos szórakozást biztosítottak.
+A nap végén a Prop Huntban széknek és hűtőnek álcáztuk magunkat. Közben konzervdobozok cikáztak a pályán, utánuk az egész keresőcsapattal.
 
-A jó hangulathoz és az igazi lan-party élményhez természetesen elengedhetetlen volt a közös pizza rendelés. Emellett üdítővel és sörrel csillapították szomjúkat a résztvevők. A barátságos légkör garantálta, hogy mindenki jól érezze magát, és mi már most várjuk a következő alkalmat...
+Ahogy egy LAN-partin illik, közös pizzarendelés is volt, mellé üdítő és sör. Mi pedig már most várjuk a következő alkalmat...
 
 {{< cag/gallery type="masonry" >}}
   {{< cag/image class="rounded-lg" src="2025-01.jpg" breakpoints=true >}}

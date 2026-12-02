@@ -1,0 +1,36 @@
+{{ define "main" }}
+{{ $page := . }}
+
+{{/* Azure Static Web Apps answers every unknown URL, in any language, with
+     /404.html (static/staticwebapp.config.json), so the page speaks every site
+     language: the one being built first, then the others, each linking to its
+     own homepage. nginx in the OCI image serves /en/404.html under /en/,
+     which is the same page with English navigation around it. */}}
+{{ $sites := slice site }}
+{{ range hugo.Sites }}
+    {{ if ne .Language.Lang site.Language.Lang }}
+        {{ $sites = $sites | append . }}
+    {{ end }}
+{{ end }}
+
+<main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
+    <article class="cag-not-found mx-auto flex max-w-2xl flex-col items-center text-center" id="cag-page">
+        {{ range $i, $site := $sites }}
+            {{ $lang := $site.Language.Lang }}
+            {{ $title := partial "i18n-for.html" (dict "lang" $lang "key" "not_found_title") }}
+            {{ $text := partial "i18n-for.html" (dict "lang" $lang "key" "not_found_text") }}
+            {{ $home := partial "i18n-for.html" (dict "lang" $lang "key" "not_found_home") }}
+
+            <section class="w-full {{ if $i }}mt-10 border-t border-border pt-8{{ end }}" {{ if $i }}lang="{{ $site.Language.LanguageCode }}"{{ end }}>
+                {{ if eq $i 0 }}
+                    <h1 class="mb-6 bg-linear-to-br from-brand-500 to-brand-400 bg-clip-text pb-[0.15em] text-3xl font-bold tracking-normal text-transparent md:text-5xl" id="cag-page-title">{{ $title }}</h1>
+                {{ else }}
+                    <h2 class="mb-4 text-2xl font-bold">{{ $title }}</h2>
+                {{ end }}
+                <p class="mb-6">{{ $text }}</p>
+                <a class="inline-block rounded-pill bg-brand-600 px-6 py-2.5 font-semibold text-white no-underline transition-colors hover:bg-brand-500" href="{{ $site.Home.RelPermalink }}">{{ $home }}</a>
+            </section>
+        {{ end }}
+    </article>
+</main>
+{{ end }}

@@ -2,10 +2,17 @@
  * cag-polaroid.js: full-screen viewer for polaroids rendered by the
  * cag/polaroid shortcode. Loaded only on pages that use the shortcode.
  *
+ * The photo in each print is a link to a larger copy, so the print can be
+ * reached and opened with the keyboard, and works without this script. A
+ * plain activation of that link opens a modal <dialog> instead: with
+ * showModal() the browser keeps focus inside it, makes the page behind inert
+ * and closes it on Escape. Focus starts on the close button and goes back to
+ * the photo link afterwards.
+ *
  * The print is cloned rather than re-created, so the frame proportions,
  * caption and styling stay identical to the one in the page; only the tilt is
  * straightened, the size is driven off the viewport and the photo is swapped
- * for a larger source.
+ * for the larger source.
  *
  * All user-facing strings come from data attributes set by the shortcode, so
  * the script stays language agnostic and needs no per-locale build.
@@ -13,12 +20,15 @@
 (function () {
   'use strict';
 
+  // Without <dialog> support the link simply opens the larger image.
+  if (typeof HTMLDialogElement !== 'function') return;
+
   var SELECTOR = '[data-cag-polaroid]';
 
-  var lb        = null;   // viewer root
-  var stage     = null;   // holds the cloned print
-  var closeBtn  = null;
-  var prevFocus = null;
+  var dialog   = null;
+  var stage    = null;   // holds the cloned print
+  var closeBtn = null;
+  var trigger  = null;   // link that opened the viewer
 
   function toSafeImageUrl(value) {
     if (!value) return null;
@@ -31,64 +41,57 @@
     return null;
   }
 
-  function ensureViewer(labels) {
-    if (lb) {
-      lb.setAttribute('aria-label', labels.viewer);
-      closeBtn.setAttribute('aria-label', labels.close);
-      return;
-    }
+  function ensureViewer() {
+    if (dialog) return;
 
-    lb = document.createElement('div');
-    lb.id = 'cag-polaroid-lb';
-    lb.setAttribute('role', 'dialog');
-    lb.setAttribute('aria-modal', 'true');
-    lb.setAttribute('aria-label', labels.viewer);
-    lb.setAttribute('aria-hidden', 'true');
-    lb.tabIndex = -1;
-
-    var backdrop = document.createElement('div');
-    backdrop.id = 'cag-polaroid-lb-backdrop';
-    backdrop.addEventListener('click', close);
-
-    stage = document.createElement('div');
-    stage.id = 'cag-polaroid-lb-stage';
+    dialog = document.createElement('dialog');
+    dialog.id = 'cag-polaroid-lb';
 
     closeBtn = document.createElement('button');
     closeBtn.id = 'cag-polaroid-lb-close';
     closeBtn.type = 'button';
-    closeBtn.setAttribute('aria-label', labels.close);
     closeBtn.innerHTML =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
       'stroke="currentColor" stroke-width="2.5" stroke-linecap="round" ' +
-      'stroke-linejoin="round" aria-hidden="true">' +
+      'stroke-linejoin="round" aria-hidden="true" focusable="false">' +
       '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-    closeBtn.addEventListener('click', close);
+    closeBtn.addEventListener('click', function () { dialog.close(); });
 
-    lb.appendChild(backdrop);
-    lb.appendChild(stage);
-    lb.appendChild(closeBtn);
-    document.body.appendChild(lb);
+    stage = document.createElement('div');
+    stage.id = 'cag-polaroid-lb-stage';
+
+    dialog.appendChild(closeBtn);
+    dialog.appendChild(stage);
+    document.body.appendChild(dialog);
+
+    // The dialog covers the viewport; a click on it rather than on the print
+    // is a click beside the photo.
+    dialog.addEventListener('click', function (e) {
+      if (e.target === dialog) dialog.close();
+    });
+    dialog.addEventListener('close', onClose);
   }
 
-  function open(figure) {
-    ensureViewer({
-      viewer: figure.getAttribute('data-cag-polaroid-label') || 'Photo',
-      close:  figure.getAttribute('data-cag-polaroid-close') || 'Close'
-    });
+  function open(figure, link) {
+    ensureViewer();
+    dialog.setAttribute('aria-label', figure.getAttribute('data-cag-polaroid-label') || 'Photo viewer');
+    closeBtn.setAttribute('aria-label', figure.getAttribute('data-cag-polaroid-close') || 'Close');
 
     var clone = figure.cloneNode(true);
-    ['data-cag-polaroid', 'data-cag-polaroid-full', 'data-cag-polaroid-label',
-     'data-cag-polaroid-close', 'role', 'tabindex', 'aria-label'
+    ['data-cag-polaroid', 'data-cag-polaroid-label', 'data-cag-polaroid-close'
     ].forEach(function (attr) { clone.removeAttribute(attr); });
-    // The clone isn't clickable anymore, so drop the zoom-in cursor it inherited.
-    clone.classList.remove('cursor-zoom-in');
+
+    // Inside the viewer the photo is just a photo: unwrap the link, which also
+    // drops its "open full size" hint and the overlay that made it clickable.
+    var img = clone.querySelector('img');
+    var cloneLink = clone.querySelector('a');
+    if (img && cloneLink) cloneLink.parentNode.replaceChild(img, cloneLink);
 
     // Inline styles win over the utility classes carried over by the clone.
     clone.style.width = 'min(92vw, calc((100dvh - 3.5rem) * 88 / 107))';
     clone.style.rotate = '0deg';
 
-    var img  = clone.querySelector('img');
-    var full = toSafeImageUrl(figure.getAttribute('data-cag-polaroid-full'));
+    var full = toSafeImageUrl(link.getAttribute('href'));
     if (img && full) {
       img.removeAttribute('srcset');
       img.removeAttribute('loading');
@@ -97,56 +100,34 @@
       img.src = full;
     }
 
-    stage.innerHTML = '';
+    stage.textContent = '';
     stage.appendChild(clone);
 
-    prevFocus = document.activeElement;
-    lb.setAttribute('aria-hidden', 'false');
-    lb.classList.add('is-open');
+    trigger = link;
     document.body.classList.add('cag-lb-active');
+    dialog.showModal();
     closeBtn.focus();
   }
 
-  function close() {
-    if (!lb || !lb.classList.contains('is-open')) return;
-    lb.classList.remove('is-open');
-    lb.setAttribute('aria-hidden', 'true');
+  function onClose() {
     document.body.classList.remove('cag-lb-active');
-    if (prevFocus) prevFocus.focus();
+    stage.textContent = '';
+    if (trigger) trigger.focus();
+    trigger = null;
   }
 
   function onClick(e) {
-    var figure = e.target.closest ? e.target.closest(SELECTOR) : null;
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+    var link = e.target.closest ? e.target.closest('a.cag-polaroid-link') : null;
+    if (!link) return;
+    var figure = link.closest(SELECTOR);
     if (!figure) return;
+
     e.preventDefault();
-    open(figure);
+    open(figure, link);
   }
 
-  function onKeyDown(e) {
-    if (lb && lb.classList.contains('is-open')) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        close();
-      }
-      return;
-    }
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    var figure = document.activeElement && document.activeElement.closest
-      ? document.activeElement.closest(SELECTOR)
-      : null;
-    if (!figure) return;
-    e.preventDefault();
-    open(figure);
-  }
-
-  function init() {
-    document.addEventListener('click', onClick);
-    document.addEventListener('keydown', onKeyDown);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  document.addEventListener('click', onClick);
 })();

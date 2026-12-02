@@ -7,7 +7,7 @@ this file only lists always-true invariants so Copilot Chat never breaks them.
 
 Hugo (extended) + Tailwind CSS v4 + Node.js, deployed to Azure Static Web Apps.
 Do **not** hard-code versions. Read `.nvmrc`, `engines` in `package.json`, and
-`module.hugoVersion` in `hugo.yaml`.
+the "Install Hugo" step of `.github/workflows/azure-static-web-apps-*.yml`.
 
 ## Non-negotiables
 
@@ -32,6 +32,8 @@ Do **not** hard-code versions. Read `.nvmrc`, `engines` in `package.json`, and
 - User-facing strings go through `{{ i18n "key" }}`, with the key added to
   **both** `i18n/hu.yaml` and `i18n/en.yaml`.
 - Images in content go through the `cag/image` shortcode, not raw `<img>`.
+- `npm run check` (after a production build) and `npm run check:drafts`
+  must pass; CI runs both before anything is deployed.
 - Prose must read like a native speaker wrote it, and must never contain
   em dashes, en dashes, ellipsis characters, or curly quotes. Use commas,
   colons, or a second sentence instead. Full rules in

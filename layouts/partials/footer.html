@@ -2,62 +2,54 @@
 
 {{ $copyright := and ($page.Param "cag.site.disable_copyright" | not) (site.Copyright | markdownify) }}
 
-<footer id="cag-site-footer" class="bg-accent py-5 mt-12 border-t border-border text-on-accent-muted text-sm [color-scheme:dark]">
-    <div class="container">
-        {{ if $copyright }}
-            <p class="my-4 text-center tracking-wider" id="cag-site-copyright">{{ $copyright }}</p>
+{{/* A short footer on purpose: links only, no descriptions beside them. The
+     navs keep their names for screen readers through aria-label.
+
+     Social channels follow params.cag.social_channels in hugo.yaml, in the
+     same order as the "Follow us" cards, and only while enabled. */}}
+{{ $names := dict "youtube" "YouTube" "twitch" "Twitch" "kick" "Kick" "facebook" "Facebook" "discord" "Discord" "x" "X" "steam" "Steam" }}
+{{ $channels := slice }}
+{{ range $key := slice "youtube" "twitch" "kick" "facebook" "discord" "x" "steam" }}
+    {{ with index site.Params.cag.social_channels $key }}
+        {{ if and .enabled .url }}
+            {{ $channels = $channels | append (dict "key" $key "name" (index $names $key) "url" .url) }}
+        {{ end }}
+    {{ end }}
+{{ end }}
+
+{{ $linkClass := "font-medium text-on-accent-muted no-underline transition-colors hover:text-on-accent" }}
+
+<footer id="cag-site-footer" class="bg-accent py-6 mt-12 border-t border-border text-on-accent-muted text-sm [color-scheme:dark]">
+    <div class="container flex flex-col items-center gap-4 text-center">
+        {{ with $channels }}
+            <nav aria-label="{{ i18n `footer_social_label` }}">
+                <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-2 p-0">
+                    {{ range . }}
+                        <li>
+                            <a class="{{ $linkClass }} inline-flex items-center gap-1.5"
+                               href="{{ .url }}"
+                               target="_blank"
+                               rel="noopener noreferrer external"
+                               aria-label="{{ i18n (printf `social_%s_label` .key) }} ({{ i18n `opens_new_tab` }})">
+                                {{- partial "icon.html" (dict "name" (printf "social-%s" .key) "class" "size-4 shrink-0") -}}
+                                {{ .name }}
+                            </a>
+                        </li>
+                    {{ end }}
+                </ul>
+            </nav>
         {{ end }}
 
-        {{/* Social channels: YouTube + Twitch + Steam */}}
-        <nav aria-label="{{ i18n `footer_social_label` }}" class="my-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-            <span class="text-on-accent-muted text-xs uppercase tracking-widest font-semibold">{{ i18n "footer_social_label" }}</span>
-            <a class="inline-flex items-center gap-1.5 font-medium text-on-accent-muted hover:text-on-accent transition-colors"
-               href="https://www.youtube.com/@Ctrl-Alt-GG"
-               target="_blank"
-               rel="noopener noreferrer external"
-               aria-label="{{ i18n `social_youtube_label` }}">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
-                </svg>
-                YouTube
-            </a>
-            <span aria-hidden="true" class="text-on-accent-muted">·</span>
-            <a class="inline-flex items-center gap-1.5 font-medium text-on-accent-muted hover:text-on-accent transition-colors"
-               href="https://www.twitch.tv/ctrl_alt_gg"
-               target="_blank"
-               rel="noopener noreferrer external"
-               aria-label="{{ i18n `social_twitch_label` }}">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                    <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714z"/>
-                </svg>
-                Twitch
-            </a>
-            {{- with site.Params.cag.social_channels.steam }}{{ if .enabled }}
-            <span aria-hidden="true" class="text-on-accent-muted">·</span>
-            <a class="inline-flex items-center gap-1.5 font-medium text-on-accent-muted hover:text-on-accent transition-colors"
-               href="{{ .url }}"
-               target="_blank"
-               rel="noopener noreferrer external"
-               aria-label="{{ i18n `social_steam_label` }}">
-                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
-                    <path d="M11.979 0C5.678 0 .511 4.86.022 11.037l6.432 2.658c.545-.371 1.203-.59 1.912-.59.063 0 .125.004.188.006l2.861-4.142V8.91c0-2.495 2.028-4.524 4.524-4.524 2.494 0 4.524 2.031 4.524 4.527s-2.03 4.525-4.524 4.525h-.105l-4.076 2.911c0 .052.004.105.004.159 0 1.875-1.515 3.396-3.39 3.396-1.635 0-3.016-1.173-3.331-2.727L.436 15.27C1.862 20.307 6.486 24 11.979 24c6.627 0 11.999-5.373 11.999-12S18.605 0 11.979 0zM7.54 18.21l-1.473-.61c.262.543.714.999 1.314 1.25 1.297.539 2.793-.076 3.332-1.375.263-.63.264-1.319.005-1.949s-.75-1.121-1.377-1.383c-.624-.26-1.29-.249-1.878-.03l1.523.63c.956.4 1.409 1.5 1.009 2.455-.397.957-1.497 1.41-2.454 1.012H7.54zm11.415-9.303c0-1.662-1.353-3.015-3.015-3.015-1.665 0-3.015 1.353-3.015 3.015 0 1.665 1.35 3.015 3.015 3.015 1.663 0 3.015-1.35 3.015-3.015zm-5.273-.005c0-1.252 1.013-2.266 2.265-2.266 1.249 0 2.266 1.014 2.266 2.266 0 1.251-1.017 2.265-2.266 2.265-1.253 0-2.265-1.014-2.265-2.265z"/>
-                </svg>
-                Steam
-            </a>
-            {{- end }}{{ end }}
+        <nav aria-label="{{ i18n `footer_family_label` }}">
+            <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-2 p-0">
+                <li><a class="{{ $linkClass }}" href="{{ partial `care-url.html` (dict `lang` $page.Language.Lang) }}">{{ i18n "family_care" }}</a></li>
+                <li><a class="{{ $linkClass }}" href="https://spawn.ctrl-alt-gg.hu/">{{ i18n "family_spawn" }}</a></li>
+                <li><a class="{{ $linkClass }}" href="https://lobby.ctrl-alt-gg.hu/">{{ i18n "family_lobby" }}</a></li>
+            </ul>
         </nav>
 
-        <nav aria-label="{{ i18n `footer_family_label` }}" class="my-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
-            <span class="text-on-accent-muted">{{ i18n "footer_family_label" }}:</span>
-            <a class="font-medium text-on-accent hover:opacity-85 transition-opacity" href="https://care.ctrl-alt-gg.hu/">{{ i18n "family_care" }}</a>
-            <span class="text-on-accent-muted">{{ i18n "family_care_desc" }}</span>
-            <span aria-hidden="true" class="text-on-accent-muted">·</span>
-            <a class="font-medium text-on-accent hover:opacity-85 transition-opacity" href="https://spawn.ctrl-alt-gg.hu/">{{ i18n "family_spawn" }}</a>
-            <span class="text-on-accent-muted">{{ i18n "family_spawn_desc" }}</span>
-            <span aria-hidden="true" class="text-on-accent-muted">·</span>
-            <a class="font-medium text-on-accent hover:opacity-85 transition-opacity" href="https://lobby.ctrl-alt-gg.hu/">{{ i18n "family_lobby" }}</a>
-            <span class="text-on-accent-muted">{{ i18n "family_lobby_desc" }}</span>
-        </nav>
-
+        {{ if $copyright }}
+            <p class="m-0 tracking-wider" id="cag-site-copyright">{{ $copyright }}</p>
+        {{ end }}
     </div>
 </footer>

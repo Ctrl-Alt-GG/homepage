@@ -1,7 +1,9 @@
 ---
 title: "Második epizód"
-summary: "Képek és rövid hangulatjelentés a második Ctrl-Alt-GG LAN alkalomról."
+summary: "Közel ötvenen voltunk a biatorbágyi LAN-on, ahol egy csapat végigvitte a Factoriót, mi pedig megtartottuk az első teljes CS2-versenyünket."
 weight: 20
+images:
+  - "2026-10.jpg"
 resources:
   - src: "2026-01.jpg"
     params:
@@ -37,7 +39,7 @@ resources:
 
 Közel ötvenen gyűltünk össze Biatorbágyon, és a második Ctrl-Alt-GG végre elhozta azt a klasszikus LAN-hangulatot, amire mindannyian vártunk. Mindent egy szinttel feljebb csavartunk: a hálózatot felhúztuk, a felhozatal bővült, a társaság pedig hatalmasat pörgött a hétvégén.
 
-Egy kifejezetten elvetemült csapat például rögtön indított magának egy Factorio szervert, és a rendelkezésre álló 24 óra alatt simán le is darálták az egész játékot. Most először egy igazi Counter-Strike 2 versenyt is le tudtunk hozni: a csoportkörökből egy nagyon kemény rájátszás kerekedett, a Bo3-as döntő pedig két izgalmas pályát követően egyértelmű gőztest eredményezett. Óriási gratula a győzteseknek, nagyon megérdemelték!
+Egy kifejezetten elvetemült csapat például rögtön indított magának egy Factorio szervert, és a rendelkezésre álló 24 óra alatt simán le is darálták az egész játékot. Most először egy igazi CS2-versenyt is le tudtunk hozni: a csoportkörökből egy nagyon kemény rájátszás kerekedett, a Bo3-as döntő pedig két izgalmas pálya után egyértelmű győztest hozott. Óriási gratula a győzteseknek, nagyon megérdemelték!
 
 Persze máshol sem állt meg az élet. Volt, aki ipari birodalmat épített OpenTTD-ben, máshol ment a folyamatos röhögés TF2-ben, de a jó öreg CS: Source és a LoL is pörgött ezerrel. A végére mindenki, a szervezőket is beleértve, hulla fáradtan dőlt ki, de a hétvége akkora siker volt, hogy legszívesebben még napokig toltuk volna.
 

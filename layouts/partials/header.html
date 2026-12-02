@@ -133,7 +133,9 @@
 
             <nav aria-label="{{ i18n `menu` }}" class="col-start-1 row-start-4 min-w-0 my-4 lg:col-span-3 lg:row-start-3" id="cag-site-menu">
                 <ul class="flex flex-wrap list-none p-0 m-0 items-center justify-center">
-                    {{ $active := eq $page.Section "" }}
+                    {{/* IsHome rather than an empty section: the 404 page has no
+                         section either, and must not claim to be the homepage. */}}
+                    {{ $active := $page.IsHome }}
 
                     <li>
                         <a {{ if $active }} aria-current="page" {{ end }} class="{{ $navLinkClass }}" href="{{ relLangURL `` }}">{{ i18n "home" }}</a>

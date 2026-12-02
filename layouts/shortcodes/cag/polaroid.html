@@ -19,8 +19,11 @@
 
   Inner: block Markdown (piped through .Page.RenderString).
 
-  Clicking the print opens it full screen; the viewer script is registered via
-  .Page.Store and emitted by partials/footer/js.html only on pages that use it.
+  The photo is a link to a larger copy, stretched over the whole print, so the
+  print is reachable with the keyboard and opens without JavaScript too.
+  assets/js/cag-polaroid.js shows it in a modal viewer instead; the script is
+  registered via .Page.Store and emitted by partials/footer/js.html only on
+  pages that use the shortcode.
 
   Usage:
     {{< cag/polaroid src="entrance.webp" alt="The venue" caption="Nagymihály utca"
@@ -49,17 +52,21 @@
 {{- $printFull := $resource.Fill "1100x1072 webp q72 Center" | fingerprint -}}
 {{- $page.Store.Set "cag-shortcode-polaroid-script" true -}}
 <div class="cag-polaroid mx-auto my-8 flex max-w-4xl flex-col items-center gap-5 rounded-2xl bg-surface-alt p-5 ring-1 ring-border sm:items-stretch sm:gap-7 sm:p-7{{ if eq $side "right" }} sm:flex-row-reverse{{ else }} sm:flex-row{{ end }}{{ with $class }} {{ . }}{{ end }}">
-  <figure class="cag-polaroid-print @container m-0 w-60 shrink-0 cursor-zoom-in self-center bg-[#f6f4ef] shadow-[0_14px_28px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/10 transition-transform duration-300 hover:rotate-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500 sm:w-72 lg:w-80 dark:shadow-[0_14px_30px_-10px_rgb(0_0_0/0.55)] {{ if eq $tilt "right" }}rotate-2{{ else }}-rotate-2{{ end }}"
+  {{- /* The link is dark on purpose: the print is light paper in both themes,
+         and the focus outline takes the link's colour. Its ::after covers the
+         whole print, so the caption is clickable too. */ -}}
+  <figure class="cag-polaroid-print @container relative m-0 w-60 shrink-0 self-center bg-[#f6f4ef] shadow-[0_14px_28px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/10 transition-transform duration-300 hover:rotate-0 has-[a:focus-visible]:rotate-0 sm:w-72 lg:w-80 dark:shadow-[0_14px_30px_-10px_rgb(0_0_0/0.55)] {{ if eq $tilt "right" }}rotate-2{{ else }}-rotate-2{{ end }}"
           data-cag-polaroid
-          data-cag-polaroid-full="{{ $printFull.RelPermalink }}"
           data-cag-polaroid-label="{{ i18n "polaroid_viewer_aria" }}"
-          data-cag-polaroid-close="{{ i18n "polaroid_viewer_close" }}"
-          role="button" tabindex="0" aria-label="{{ i18n "polaroid_open_aria" }}">
+          data-cag-polaroid-close="{{ i18n "polaroid_viewer_close" }}">
     <div class="px-[5.11%] pt-[5.68%]">
-      <img class="block w-full aspect-[79/77] object-cover shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" src="{{ $print.RelPermalink }}"
-           {{ printf `srcset="%s 1x, %s 2x"` $print.RelPermalink $print2x.RelPermalink | safeHTMLAttr }}
-           width="{{ $print.Width }}" height="{{ $print.Height }}"
-           alt="{{ $alt }}" loading="lazy" decoding="async">
+      <a class="cag-polaroid-link block cursor-zoom-in text-neutral-900 after:absolute after:inset-0 after:content-['']" href="{{ $printFull.RelPermalink }}">
+        <img class="block w-full aspect-[79/77] object-cover shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" src="{{ $print.RelPermalink }}"
+             {{ printf `srcset="%s 1x, %s 2x"` $print.RelPermalink $print2x.RelPermalink | safeHTMLAttr }}
+             width="{{ $print.Width }}" height="{{ $print.Height }}"
+             alt="{{ $alt }}" loading="lazy" decoding="async">
+        <span class="sr-only"> {{ i18n "image_open_full" }}</span>
+      </a>
       <figcaption class="cag-polaroid-caption flex aspect-[79/25] w-full items-center justify-center text-center text-[max(0.75rem,calc(5.4cqw_-_0.26rem))] font-medium leading-tight tracking-wide text-neutral-600">{{ $caption }}</figcaption>
     </div>
   </figure>

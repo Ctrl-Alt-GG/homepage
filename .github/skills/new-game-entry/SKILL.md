@@ -9,53 +9,61 @@ Inputs:
 
 - `${input:slug}`: kebab-case slug (becomes the key in `data/games.yaml`
   and the image filename stem referenced from content).
-- `${input:source}`: `steam` | `official-site` | `fan-site`.
-- `${input:url}`: absolute URL to the header image (460x215 if
-  possible; Steam CDN `header.jpg` is the canonical source).
+- `${input:source}`: `steam` | `official-store` | `third-party`.
+- `${input:url}`: absolute URL of the cover art (Steam CDN `header.jpg` is
+  the canonical source, 460x215). The build fetches it every time.
 
 ## Validation before writing
 
 1. Read `data/games.yaml`. If the slug already exists, stop and report.
    Do not overwrite silently.
-2. Confirm the URL returns HTTP 200. A dead URL causes
-   `resources.GetRemote` failures on the production deploy.
-3. Prefer permanent, content-addressed URLs (Steam CDN app headers at
-   `https://cdn.cloudflare.steamstatic.com/steam/apps/<id>/header.jpg`)
-   over hot-linked screenshots.
+2. Confirm the URL returns HTTP 200 and an image to a non-browser client,
+   as Hugo is one: `curl -sI -A "Go-http-client/2.0" "${input:url}"`. Some
+   sites (minecraft.net) reset such clients, and the build then fails.
+3. Prefer the publisher's own art: Steam CDN app headers at
+   `https://cdn.cloudflare.steamstatic.com/steam/apps/<id>/header.jpg`, or
+   the Microsoft Store catalog for games that are not on Steam. A copy on a
+   news site, blog or video thumbnail is a last resort: it can vanish at any
+   time, and then the build fails until the entry is fixed.
 
 ## Steps
 
-1. Append the entry to the matching comment-delimited group in
-   `data/games.yaml`:
+1. Look at the image and write what it actually shows, once in Hungarian and
+   once in English. This is its alt text; the build fails without it.
+
+2. Add the entry to the matching comment-delimited group in
+   `data/games.yaml`, with a one-line provenance comment unless it comes
+   from the Steam CDN:
 
    ```yaml
-   # Steam CDN headers (460x215 JPEG, permanent content-addressed URLs)
-   ...
-   ${input:slug}: "${input:url}"
+   # <Game>: <where the image is officially served>
+   ${input:slug}:
+     image: "${input:url}"
+     alt:
+       hu: "..."
+       en: "..."
    ```
 
-   Groups in the file today: Steam CDN headers, non-Steam games
-   (with a provenance comment per line), official sources. Add the
-   entry to the group that matches `${input:source}`. If it is
-   non-Steam, add a brief provenance comment on its own line above
-   the entry (e.g. `# <Game>: <where the image is officially served>`).
+3. Do not commit the image: the build downloads it. If the card crop
+   (460x215, Smart by default) cuts off a logo, add `anchor: "Top"` (or
+   `Bottom`, `Left`, ...) to the entry.
 
-2. Reference the image from content via the `cag/image` shortcode
-   using the same slug as the filename stem:
+4. Reference it from the Games page as a Markdown image in the card list,
+   in both `content/program/_index.md` and `_index.en.md`:
 
    ```markdown
-   {{< cag/image src="${input:slug}.jpg" width="460" height="215" loading="lazy" >}}
+   - ![Game name](${input:slug}.jpg) [Game name](https://store.example/...)
    ```
 
-3. Do **not** add any templates, partials, or CSS. Game cards are
-   wholly data-driven.
+   Append `*` to the link text if we host a server for it. Schedule rows can
+   use it too: `{{< schedule-entry ... game="${input:slug}" >}}`.
 
-4. Run `npm run build`. Hugo will fetch and process the image; watch
-   for `resources.GetRemote` warnings or errors.
+5. Run `npm run build` and `npm run check`. A `game-image: cannot fetch`
+   error names the slug whose URL needs fixing.
 
 ## Invariants to double-check
 
 - Slug is unique within `data/games.yaml`.
-- URL returns 200 and serves an image MIME type.
-- Entry lives in the correct comment group.
+- `alt.hu` and `alt.en` describe the artwork, not just the game's name.
+- The entry lives in the group that matches where the image comes from.
 - No trailing whitespace; one entry per line.

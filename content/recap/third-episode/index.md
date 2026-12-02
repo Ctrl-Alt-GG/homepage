@@ -2,6 +2,8 @@
 title: "Harmadik epizód"
 summary: "Kábelbogozástól az üres pizzásdobozokig: képek és történetek a harmadik Ctrl-Alt-GG-ről az óbudai DISTR3CT Event Cube-ból."
 weight: 30
+images:
+  - "2026-12.jpg"
 resources:
   - src: "2026-11.jpg"
     params:
@@ -44,7 +46,7 @@ Aki este hatkor leült Prop Huntozni, azt jó eséllyel hajnali négykor is ott 
 
 A legkreatívabb setup díját egy Steam Deck vitte el, amely egy cipősdoboz tetején dokkolva futtatta a Left 4 Dead 2-t. Valaki a 2005-ös Call of Duty 2-t is leporolta, a VR-szemüveg körül pedig rendszerint néző is volt.
 
-Éjfél után előkerült az SCP: Secret Laboratory, és több teremben lekapcsolták a villanyt. Onnantól a monitorok és az RGB-csíkok adták a fényt. Fél hatra a nagyteremben már csak négyen maradtak az üres pizzásdobozok között. Köszönjük, hogy ott voltatok!
+Éjfél után előkerült az SCP: Secret Laboratory, és több teremben lekapcsolták a villanyt. Onnantól a monitorok és az RGB-csíkok adták a fényt. Fél hatra már csak négyen maradtak a nagyteremben az üres pizzásdobozok között. Köszönjük, hogy ott voltatok!
 
 {{< cag/gallery type="masonry" >}}
   {{< cag/image class="rounded-lg" src="2026-11.jpg" breakpoints=true >}}

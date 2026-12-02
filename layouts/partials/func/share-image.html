@@ -1,0 +1,42 @@
+{{- /*
+  func/share-image.html: the image a page shows when it is shared, processed
+  to the 1200x630 JPEG that Open Graph and Twitter cards expect.
+
+  Takes the first entry of the page's `images` front matter (a list), falling
+  back to the homepage's, so every page shares a deliberate picture. An entry
+  is either a resource of the page itself ("2026-12.jpg") or a path to another
+  page's bundle resource ("recap/third-episode/2026-16.jpg"). The alt text is
+  that resource's params.alt in the current language, the same description the
+  photo carries in its gallery.
+
+  Returns a dict with `image` (the processed resource) and `alt`, or "" when
+  neither the page nor the homepage names an image.
+*/ -}}
+{{- $owner := . -}}
+{{- $ref := "" -}}
+{{- with $owner.Params.images }}{{ $ref = index . 0 }}{{ end -}}
+{{- if not $ref -}}
+  {{- $owner = site.Home -}}
+  {{- with $owner.Params.images }}{{ $ref = index . 0 }}{{ end -}}
+{{- end -}}
+
+{{- $result := "" -}}
+{{- with $ref -}}
+  {{- $bundle := $owner -}}
+  {{- $name := . -}}
+  {{- if strings.Contains . "/" -}}
+    {{- $bundle = site.GetPage (path.Dir .) -}}
+    {{- $name = path.Base . -}}
+  {{- end -}}
+  {{- $resource := "" -}}
+  {{- with $bundle }}{{ $resource = .Resources.Get $name }}{{ end -}}
+  {{- if not $resource -}}
+    {{- errorf "share-image: %q in the images front matter of %q is not a page resource" . $owner.RelPermalink -}}
+  {{- end -}}
+  {{- $alt := $resource.Params.alt -}}
+  {{- if not $alt -}}
+    {{- errorf "share-image: %q has no params.alt describing it" . -}}
+  {{- end -}}
+  {{- $result = dict "image" ($resource.Fill "1200x630 jpg q80 Center") "alt" $alt -}}
+{{- end -}}
+{{- return $result -}}

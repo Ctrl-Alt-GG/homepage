@@ -1,7 +1,9 @@
 ---
-title: "Third Episode"
+title: "Third episode"
 summary: "From untangling cables to empty pizza boxes: photos and stories from the third Ctrl-Alt-GG at DISTR3CT Event Cube in Óbuda."
 weight: 30
+images:
+  - "2026-12.jpg"
 resources:
   - src: "2026-11.jpg"
     params:
@@ -38,13 +40,13 @@ resources:
       alt: "With the lights off, only the glow of monitors, laptops and a blue-lit mouse mat shows in the dark room, part of the DISTR3CT sign visible through the window"
 ---
 
-DISTR3CT Event Cube in Óbuda was once home to the High Life disco and its thumping speakers. This time the noise came from PC fans. First, a whole table of tangled patch cables had to be sorted out. The handwritten note on the FREE LOOT table said it didn't matter whether you called it loot or food, as long as everyone knew they could eat it.
+Thirty years ago the High Life disco's speakers thumped inside what is now DISTR3CT Event Cube in Óbuda. On 3 October the noise came from PC fans instead. First, a whole table of tangled patch cables had to be sorted out. The handwritten note on the FREE LOOT table said it didn't matter whether you called it loot or food, as long as everyone knew they could eat it.
 
-Anyone who sat down for Prop Hunt probably didn't get up again until dawn. The five CS2 tournament winners each got a gold medal with a shooting target on it, and the sparkling wine went to them too. Congratulations!
+Anyone who sat down for Prop Hunt at six in the evening was probably still on the server at four in the morning. The five CS2 tournament winners each got a gold medal with a shooting target on it, and the sparkling wine went to them too. Congratulations!
 
-The award for most creative setup goes to a Steam Deck that ran Left 4 Dead 2 from a dock balanced on a shoebox. Someone even dusted off Call of Duty 2, and the VR headset usually drew more spectators than players.
+The award for most creative setup goes to a Steam Deck that ran Left 4 Dead 2 from a dock balanced on a shoebox. Someone even dusted off Call of Duty 2, and the VR headset rarely lacked an audience.
 
-At night SCP: Secret Laboratory came out and the lights went off in several rooms, leaving only monitors and RGB strips glowing. Eventually just a handful of us were left in the main hall among the empty pizza boxes. Thanks for being there!
+After midnight SCP: Secret Laboratory came out and the lights went off in several rooms, leaving only monitors and RGB strips glowing. By 5:30 am, there were four people left in the main hall, surrounded by empty pizza boxes. Thanks for being there!
 
 {{< cag/gallery type="masonry" >}}
   {{< cag/image class="rounded-lg" src="2026-11.jpg" breakpoints=true >}}

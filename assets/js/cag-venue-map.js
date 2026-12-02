@@ -2,6 +2,10 @@ import params from '@params'
 
 const SELECTOR = '[data-cag-venue-map]'
 
+// How long the style and the first tiles may take before the map counts as
+// failed. A blocked or unreachable tile host otherwise leaves an empty frame.
+const LOAD_TIMEOUT_MS = 15000
+
 // MapLibre needs a WebGL2 context and throws a long way into its own startup
 // when there is none. Firefox hands one out far less readily than Chromium
 // does (a blocklisted driver, software rendering, webgl.disabled or
@@ -48,7 +52,49 @@ async function createMap(element) {
 
   collapseAttribution(element.querySelector('.maplibregl-ctrl-attrib'))
 
+  // The constructor returns long before the remote style and tiles arrive.
+  // Only a rendered map counts; anything else tears it down so the fallback
+  // message is not left hidden behind an empty canvas.
+  try {
+    await whenLoaded(map, LOAD_TIMEOUT_MS)
+  } catch (error) {
+    map.remove()
+    throw error
+  }
+
   return map
+}
+
+// Resolves on the map's first complete render. Rejects on an error before it
+// (the style or a tile failing to load) or when nothing happens in time.
+// Errors after the first render, such as one tile failing later, are left to
+// MapLibre.
+function whenLoaded(map, timeout) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      settle()
+      reject(new Error(`the map did not load within ${timeout} ms`))
+    }, timeout)
+
+    const onLoad = () => {
+      settle()
+      resolve()
+    }
+
+    const onError = (event) => {
+      settle()
+      reject(event.error ?? new Error('the map failed to load'))
+    }
+
+    function settle() {
+      clearTimeout(timer)
+      map.off('load', onLoad)
+      map.off('error', onError)
+    }
+
+    map.on('load', onLoad)
+    map.on('error', onError)
+  })
 }
 
 // MapLibre expands the compact attribution the moment the style's attribution
@@ -74,9 +120,9 @@ function observe(element) {
         element.dataset.cagVenueMap = 'ready'
       })
       .catch((error) => {
-        // WebGL2 unavailable, blocked tiles, etc. The `failed` state reveals
-        // the message inside the frame; the address and the map deep links
-        // below it remain usable either way.
+        // No WebGL2, a blocked style or tile host, or a timeout. The `failed`
+        // state reveals the message inside the frame; the address and the map
+        // deep links below it remain usable either way.
         element.dataset.cagVenueMap = 'failed'
         console.warn('cag-venue-map: showing the fallback instead of the map', error)
       })

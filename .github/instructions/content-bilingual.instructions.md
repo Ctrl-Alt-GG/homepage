@@ -30,6 +30,13 @@ Optional:
 
 - `date`: ISO date; identical across the pair.
 - `draft: true` while WIP; remove before merging to `main`.
+- `images`: a list whose first entry is the page's share image, either a
+  resource of the page (`"2026-12.jpg"`) or of another bundle
+  (`"recap/third-episode/2026-16.jpg"`). Without it the page shares the
+  homepage's image. The resource needs a `params.alt` in each language.
+
+`npm run check` fails on a published page without its own `summary` or
+`description`, so search results and shares never fall back to generic text.
 
 Do not set `url`, `slug`, or `aliases` unless intentionally diverging
 from Hugo's defaults; they desync the two locales.

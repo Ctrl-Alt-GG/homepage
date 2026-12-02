@@ -1,0 +1,14 @@
+{{- /*
+  func/page-description.html: the single description a page publishes. Used for
+  <meta name="description">, Open Graph, Twitter cards and structured data, so
+  search results and shares always say the same thing.
+
+  Resolution: the page's `description` front matter, else its `summary` front
+  matter, else the language's `description` param in hugo.yaml. Hugo's .Summary
+  is not used on purpose: without a summary in front matter it is an excerpt of
+  the body, which reads badly as a search snippet.
+
+  Returns plain text.
+*/ -}}
+{{- $text := .Description | default .Params.summary | default site.Params.description -}}
+{{- return ($text | markdownify | plainify | htmlUnescape | strings.TrimSpace) -}}

@@ -13,9 +13,7 @@
 {{- $desc   := .Get "description" | default (i18n "care_cta_desc") -}}
 {{- $button := i18n "care_cta_button" -}}
 {{- $aria   := i18n "care_cta_aria" -}}
-{{- $lang   := .Page.Language.Lang -}}
-{{- $href  := "https://care.ctrl-alt-gg.hu/" -}}
-{{- if eq $lang "en" -}}{{- $href = "https://care.ctrl-alt-gg.hu/en/" -}}{{- end -}}
+{{- $href   := partial "care-url.html" (dict "lang" .Page.Language.Lang) -}}
 <a class="cag-care-cta mx-0 mt-8 mb-10 flex items-center gap-[1.1rem] rounded-(--radius-panel) [border:1px_solid_color-mix(in_srgb,var(--color-brand-600)_25%,transparent)] [background:linear-gradient(135deg,color-mix(in_srgb,var(--color-brand-600)_8%,transparent),color-mix(in_srgb,var(--color-brand-600)_2%,transparent))] px-6 py-5 text-on-surface no-underline transition-card hover:-translate-y-0.5 hover:[border-color:color-mix(in_srgb,var(--color-brand-600)_55%,transparent)] hover:text-on-surface hover:no-underline hover:[box-shadow:0_10px_32px_color-mix(in_srgb,var(--color-brand-600)_18%,transparent)] focus-visible:outline-2 focus-visible:outline-(--link) focus-visible:outline-offset-[3px] max-[576px]:flex-col max-[576px]:px-5 max-[576px]:py-[1.1rem] max-[576px]:text-center"
    href="{{ $href }}"
    target="_blank"

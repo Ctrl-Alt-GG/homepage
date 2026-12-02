@@ -39,6 +39,15 @@ jobs:
         run: npm run build:css
       - name: Build Hugo site
         run: hugo --environment production --minify
+      # Links, images, the 404 target, language parity, drafts and page
+      # descriptions in public/. Findings also go to the job summary. (A game
+      # cover that cannot be fetched already failed the Hugo step.)
+      - name: Check the rendered site
+        run: npm run check
+      # Draft pages are not in the artifact, so build them separately to catch
+      # missing translations before they are published.
+      - name: Check drafts for missing translations
+        run: npm run check:drafts
       - name: Upload site artifact
         uses: actions/upload-artifact@v7
         with:
@@ -47,8 +56,12 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  # Previews need the deployment token, which GitHub withholds from pull
+  # requests opened from forks and by Dependabot. Those still get the build and
+  # its checks above; only same-repository pull requests get a preview.
   deploy_azure:
     needs: build
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     name: Deploy to Azure Static Web Apps
     permissions:
@@ -139,8 +152,9 @@ jobs:
           subject-digest: ${{ steps.build.outputs.digest }}
           push-to-registry: true
 
+  # Tears down the preview environment, so it runs only where deploy_azure can.
   close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: github.event_name == 'pull_request' && github.event.action == 'closed' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
     name: Close Pull Request Job
     permissions:

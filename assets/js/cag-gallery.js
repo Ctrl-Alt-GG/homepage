@@ -1,272 +1,306 @@
 /**
- * cag-gallery.js: lightbox for .cag-shortcode-gallery images.
+ * cag-gallery.js: full-screen viewer for the images of a cag/gallery.
  *
- * Standalone images (rendered via the render-image hook) are NOT wrapped in
- * .cag-shortcode-gallery, so they are completely unaffected.
+ * Every gallery image is a link to its full-size file (see cag/image), so the
+ * gallery is reachable with the keyboard and still works without this script.
+ * A plain activation of such a link opens a modal <dialog> instead: with
+ * showModal() the browser keeps focus inside it, makes the page behind inert
+ * and closes it on Escape. Ctrl/Cmd/Shift/middle clicks keep their usual
+ * meaning and open the file.
  *
- * Features:
- *  - Click a gallery image to open a full-screen lightbox with blurred backdrop
- *  - Prev/next arrow buttons (hidden at edges)
- *  - Keyboard: ArrowLeft / ArrowRight to navigate, Escape to close
- *  - Pointer events (mouse drag + touch swipe on mobile / touch laptops)
- *  - Rubber-band resistance at edges; bounce animation when trying to go past
- *    the first or last image
- *  - Smooth CSS-driven slide transition between images
- *  - Backdrop click or close button closes the lightbox
- *  - Focus is restored on close
+ *  - Arrow keys, the on-screen buttons and swipes move between images; Home
+ *    and End jump to the first and the last one.
+ *  - Only the current slide is exposed to assistive technology. A polite live
+ *    region, which also describes the dialog, gives its position and alt text.
+ *  - A slide loads its image when it is shown or next to the one shown, at a
+ *    size picked for the screen from the thumbnail's candidates plus the
+ *    full-size file.
+ *  - Closing returns focus to the thumbnail of the image being viewed.
+ *
+ * The labels come from data attributes that cag/gallery fills from i18n/, so
+ * one build serves every language.
  */
 (function () {
   'use strict';
 
-  /* ── Constants ────────────────────────────────────────────────────────────── */
+  // Without <dialog> support the links simply open the full-size image.
+  if (typeof HTMLDialogElement !== 'function') return;
+
   var SWIPE_THRESHOLD   = 60;   // px of drag required to trigger a slide
-  var ANIM_DURATION_MS  = 320;  // must match --cag-lb-transition-duration in :root of cag.css
+  var ANIM_DURATION_MS  = 320;  // must match the #cag-lb-track transition in cag.css
   var BOUNCE_PX         = 38;   // how far the track overshoots on edge bounce
   var RUBBER_BAND_RATIO = 3;    // divides drag distance past an edge
 
-  /* ── State ────────────────────────────────────────────────────────────────── */
-  var lb         = null;   // lightbox root element
-  var lbTrack    = null;
-  var btnPrev    = null;
-  var btnNext    = null;
-  var images     = [];     // { src, alt } for current gallery
-  var current    = 0;
-  var animating  = false;
-  var prevFocus  = null;
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  // Pointer / drag state
+  var dialog   = null;
+  var track    = null;
+  var count    = null;   // visible "3 / 11"
+  var caption  = null;   // alt text, for screen readers only
+  var btnClose = null;
+  var btnPrev  = null;
+  var btnNext  = null;
+
+  var links     = [];    // thumbnail links of the open gallery
+  var slides    = [];    // { el, img, link, thumb, loaded }
+  var current   = 0;
+  var animating = false;
+
   var dragging   = false;
   var dragStartX = 0;
   var dragDeltaX = 0;
-  var downTarget = null;   // element under the pointer at pointerdown
-
-  /* ── Helpers ──────────────────────────────────────────────────────────────── */
-  function isHu() {
-    return (document.documentElement.lang || 'en').slice(0, 2) === 'hu';
-  }
-
-  function t(hu, en) {
-    return isHu() ? hu : en;
-  }
+  var downTarget = null;  // element under the pointer at pointerdown
 
   function svgIcon(path) {
     return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" ' +
       'fill="none" stroke="currentColor" stroke-width="2.5" ' +
-      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
       path + '</svg>';
   }
 
-  /* ── Build DOM (once, lazily) ─────────────────────────────────────────────── */
-  function ensureLightbox() {
-    if (lb) return;
+  function makeButton(id, iconHTML, onClick) {
+    var btn = document.createElement('button');
+    btn.id = id;
+    btn.type = 'button';
+    btn.innerHTML = iconHTML;
+    btn.addEventListener('click', onClick);
+    return btn;
+  }
 
-    lb = document.createElement('div');
-    lb.id = 'cag-lb';
-    lb.setAttribute('role', 'dialog');
-    lb.setAttribute('aria-modal', 'true');
-    lb.setAttribute('aria-label', t('Képnézegető', 'Image viewer'));
-    lb.setAttribute('aria-hidden', 'true');
-    lb.tabIndex = -1;
+  function ensureDialog() {
+    if (dialog) return;
 
-    // Backdrop, click to close
-    var backdrop = document.createElement('div');
-    backdrop.id = 'cag-lb-backdrop';
-    backdrop.addEventListener('click', closeLightbox);
+    dialog = document.createElement('dialog');
+    dialog.id = 'cag-lb';
+    dialog.setAttribute('aria-describedby', 'cag-lb-status');
 
-    // Viewport + track (handles drag/swipe)
+    var status = document.createElement('p');
+    status.id = 'cag-lb-status';
+    status.setAttribute('aria-live', 'polite');
+    status.setAttribute('aria-atomic', 'true');
+    count = document.createElement('span');
+    caption = document.createElement('span');
+    caption.className = 'sr-only';
+    status.appendChild(count);
+    status.appendChild(caption);
+
     var viewport = document.createElement('div');
     viewport.id = 'cag-lb-viewport';
+    track = document.createElement('div');
+    track.id = 'cag-lb-track';
+    viewport.appendChild(track);
 
-    lbTrack = document.createElement('div');
-    lbTrack.id = 'cag-lb-track';
-    viewport.appendChild(lbTrack);
-
-    // Close button
-    var closeBtn = makeButton(
-      'cag-lb-close',
-      t('Bezárás', 'Close'),
+    btnClose = makeButton('cag-lb-close',
       svgIcon('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
-      closeLightbox
-    );
-
-    // Prev / next arrow buttons
-    btnPrev = makeButton(
-      'cag-lb-prev',
-      t('Előző kép', 'Previous image'),
+      function () { dialog.close(); });
+    btnPrev = makeButton('cag-lb-prev',
       svgIcon('<polyline points="15 18 9 12 15 6"/>'),
-      function () { navigate(-1); }
-    );
-    btnNext = makeButton(
-      'cag-lb-next',
-      t('Következő kép', 'Next image'),
+      function () { navigate(-1); });
+    btnNext = makeButton('cag-lb-next',
       svgIcon('<polyline points="9 18 15 12 9 6"/>'),
-      function () { navigate(1); }
-    );
+      function () { navigate(1); });
 
-    lb.appendChild(backdrop);
-    lb.appendChild(viewport);
-    lb.appendChild(closeBtn);
-    lb.appendChild(btnPrev);
-    lb.appendChild(btnNext);
-    document.body.appendChild(lb);
+    // DOM order is the Tab order inside the dialog.
+    dialog.appendChild(status);
+    dialog.appendChild(viewport);
+    dialog.appendChild(btnClose);
+    dialog.appendChild(btnPrev);
+    dialog.appendChild(btnNext);
+    document.body.appendChild(dialog);
 
-    // Pointer events for drag / swipe on the viewport
+    dialog.addEventListener('keydown', onKeyDown);
+    dialog.addEventListener('close', onClose);
+
     viewport.addEventListener('pointerdown',   onPointerDown);
     viewport.addEventListener('pointermove',   onPointerMove);
     viewport.addEventListener('pointerup',     onPointerUp);
     viewport.addEventListener('pointercancel', onPointerUp);
   }
 
-  function makeButton(id, label, iconHTML, onClick) {
-    var btn = document.createElement('button');
-    btn.id = id;
-    btn.type = 'button';
-    btn.setAttribute('aria-label', label);
-    btn.innerHTML = iconHTML;
-    btn.addEventListener('click', onClick);
-    return btn;
+  function applyLabels(gallery) {
+    var data = gallery.dataset;
+    dialog.setAttribute('aria-label', data.cagGalleryLabel || 'Image viewer');
+    btnClose.setAttribute('aria-label', data.cagGalleryClose || 'Close');
+    btnPrev.setAttribute('aria-label', data.cagGalleryPrev || 'Previous image');
+    btnNext.setAttribute('aria-label', data.cagGalleryNext || 'Next image');
   }
 
-  /* ── Open / Close ─────────────────────────────────────────────────────────── */
-  function openLightbox(galleryImages, index) {
-    ensureLightbox();
+  /* ── Open / close ─────────────────────────────────────────────────────── */
 
-    // Collect image metadata from the gallery
-    images = galleryImages.map(function (img) {
-      return { src: img.src, alt: img.alt || '' };
+  function open(gallery, index) {
+    ensureDialog();
+    applyLabels(gallery);
+
+    links = Array.prototype.slice.call(gallery.querySelectorAll('a.cag-gallery-link'));
+    track.textContent = '';
+    slides = links.map(function (link) {
+      var thumb = link.querySelector('img');
+      var el = document.createElement('div');
+      el.className = 'cag-lb-slide';
+      var img = document.createElement('img');
+      img.alt = thumb ? thumb.alt : '';
+      img.draggable = false;
+      img.decoding = 'async';
+      el.appendChild(img);
+      track.appendChild(el);
+      return { el: el, img: img, link: link, thumb: thumb, loaded: false };
     });
     current = index;
 
-    // Populate slides
-    lbTrack.innerHTML = '';
-    images.forEach(function (imgData) {
-      var slide = document.createElement('div');
-      slide.className = 'cag-lb-slide';
-      var img = document.createElement('img');
-      img.src = imgData.src;
-      img.alt = imgData.alt;
-      img.draggable = false;
-      slide.appendChild(img);
-      lbTrack.appendChild(slide);
+    document.body.classList.add('cag-lb-active');
+    dialog.showModal();
+    setTrackPosition(false);
+    update();
+    btnClose.focus();
+  }
+
+  function onClose() {
+    document.body.classList.remove('cag-lb-active');
+    var link = links[current];
+    track.textContent = '';
+    slides = [];
+    links = [];
+    if (link) link.focus();
+  }
+
+  /* ── Slides ───────────────────────────────────────────────────────────── */
+
+  // Width the current slide gives its image, so `sizes` can be exact.
+  function displayWidth(slide) {
+    var style = window.getComputedStyle(slide.el);
+    var boxWidth = slide.el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    var boxHeight = slide.el.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+    var width = parseFloat(slide.thumb.getAttribute('width'));
+    var height = parseFloat(slide.thumb.getAttribute('height'));
+    if (!(width > 0 && height > 0 && boxWidth > 0 && boxHeight > 0)) return 0;
+    return Math.ceil(Math.min(boxWidth, width, boxHeight * width / height));
+  }
+
+  function load(slide) {
+    if (slide.loaded) return;
+    slide.loaded = true;
+
+    var thumb = slide.thumb;
+    var srcset = thumb && thumb.getAttribute('srcset');
+    var fullWidth = thumb && thumb.getAttribute('width');
+    var shown = srcset && fullWidth ? displayWidth(slide) : 0;
+    if (shown) {
+      slide.img.sizes = shown + 'px';
+      slide.img.srcset = srcset + ', ' + slide.link.href + ' ' + fullWidth + 'w';
+    }
+    slide.img.src = slide.link.href;
+  }
+
+  function update() {
+    slides.forEach(function (slide, i) {
+      if (i === current) {
+        slide.el.removeAttribute('aria-hidden');
+      } else {
+        slide.el.setAttribute('aria-hidden', 'true');
+      }
+      if (Math.abs(i - current) <= 1) load(slide);
     });
 
-    // Set initial position without animation
-    setTrackPosition(current, false);
-    updateButtons();
+    var alt = slides[current].img.alt;
+    count.textContent = (current + 1) + ' / ' + slides.length;
+    caption.textContent = alt ? ': ' + alt : '';
 
-    prevFocus = document.activeElement;
-    lb.setAttribute('aria-hidden', 'false');
-    lb.classList.add('is-open');
-    document.body.classList.add('cag-lb-active');
-    lb.focus();
+    var focused = document.activeElement;
+    setHidden(btnPrev, current === 0);
+    setHidden(btnNext, current === slides.length - 1);
+    // A button that just became unavailable cannot keep focus.
+    if (focused && focused.disabled) {
+      (!btnNext.disabled ? btnNext : !btnPrev.disabled ? btnPrev : btnClose).focus();
+    }
   }
 
-  function closeLightbox() {
-    if (!lb || !lb.classList.contains('is-open')) return;
-    lb.classList.remove('is-open');
-    lb.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('cag-lb-active');
-    if (prevFocus) prevFocus.focus();
+  function setHidden(btn, hide) {
+    btn.classList.toggle('cag-lb-hidden', hide);
+    btn.disabled = hide;
+    if (hide) {
+      btn.setAttribute('aria-hidden', 'true');
+    } else {
+      btn.removeAttribute('aria-hidden');
+    }
   }
 
-  /* ── Navigation ───────────────────────────────────────────────────────────── */
+  /* ── Navigation ───────────────────────────────────────────────────────── */
+
+  function show(index) {
+    if (animating || index === current) return;
+    current = index;
+    var animate = !reducedMotion.matches;
+    setTrackPosition(animate);
+    update();
+    if (animate) {
+      animating = true;
+      setTimeout(function () { animating = false; }, ANIM_DURATION_MS);
+    }
+  }
+
   function navigate(delta) {
     if (animating) return;
     var next = current + delta;
-
     if (next < 0) {
-      bounceTrack(+BOUNCE_PX);   // nudge right: user tried to go before start
-      return;
-    }
-    if (next >= images.length) {
-      bounceTrack(-BOUNCE_PX);   // nudge left: user tried to go past end
-      return;
-    }
-
-    animating = true;
-    current = next;
-    setTrackPosition(current, true);
-    updateButtons();
-    setTimeout(function () { animating = false; }, ANIM_DURATION_MS);
-  }
-
-  /** Set the track's translateX to show slide at `index`. */
-  function setTrackPosition(index, animate) {
-    if (!animate) {
-      lbTrack.style.transition = 'none';
+      bounceTrack(+BOUNCE_PX);   // nudge right: there is nothing before the first
+    } else if (next >= slides.length) {
+      bounceTrack(-BOUNCE_PX);   // nudge left: there is nothing after the last
     } else {
-      lbTrack.style.transition = '';   // restored to CSS-defined value
-    }
-    lbTrack.style.transform = 'translateX(-' + (index * 100) + '%)';
-    if (!animate) {
-      // Force reflow so the instant position is committed before re-enabling transition
-      void lbTrack.offsetWidth;
-      lbTrack.style.transition = '';
+      show(next);
     }
   }
 
-  /**
-   * Overshoot the track by `px` pixels (positive = right, negative = left)
-   * then spring back.  Provides tactile edge-bounce feedback.
-   */
+  /** Set the track's translateX to show the current slide. */
+  function setTrackPosition(animate) {
+    track.style.transition = animate ? '' : 'none';
+    track.style.transform = 'translateX(-' + (current * 100) + '%)';
+    if (!animate) {
+      // Commit the instant position before the CSS transition comes back.
+      void track.offsetWidth;
+      track.style.transition = '';
+    }
+  }
+
+  /** Overshoot by `px` (positive = right) and spring back, at either end. */
   function bounceTrack(px) {
-    if (animating) return;
+    if (animating || reducedMotion.matches) return;
     animating = true;
 
     var baseX = current * 100;
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(calc(-' + baseX + '% + ' + px + 'px))';
+    void track.offsetWidth;
 
-    // Instant jump to overshoot position
-    lbTrack.style.transition = 'none';
-    lbTrack.style.transform = 'translateX(calc(-' + baseX + '% + ' + px + 'px))';
-    void lbTrack.offsetWidth;   // reflow
-
-    // Spring back with a physics-y overshoot easing
-    lbTrack.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
-    lbTrack.style.transform = 'translateX(-' + baseX + '%)';
+    track.style.transition = 'transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    track.style.transform = 'translateX(-' + baseX + '%)';
 
     setTimeout(function () {
-      lbTrack.style.transition = '';
+      track.style.transition = '';
       animating = false;
     }, 550);
   }
 
-  function updateButtons() {
-    toggleHidden(btnPrev, current === 0);
-    toggleHidden(btnNext, current === images.length - 1);
-  }
+  /* ── Keyboard (Escape is handled by the dialog itself) ────────────────── */
 
-  function toggleHidden(el, hide) {
-    if (hide) {
-      el.classList.add('cag-lb-hidden');
-      el.setAttribute('aria-hidden', 'true');
-      el.disabled = true;
-      el.setAttribute('tabindex', '-1');
-    } else {
-      el.classList.remove('cag-lb-hidden');
-      el.removeAttribute('aria-hidden');
-      el.disabled = false;
-      el.removeAttribute('tabindex');
-    }
-  }
-
-  /* ── Keyboard ─────────────────────────────────────────────────────────────── */
   function onKeyDown(e) {
-    if (!lb || !lb.classList.contains('is-open')) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
     switch (e.key) {
-      case 'ArrowLeft':  e.preventDefault(); navigate(-1);     break;
-      case 'ArrowRight': e.preventDefault(); navigate(1);      break;
-      case 'Escape':     e.preventDefault(); closeLightbox();  break;
+      case 'ArrowLeft':  e.preventDefault(); navigate(-1); break;
+      case 'ArrowRight': e.preventDefault(); navigate(1); break;
+      case 'Home':       e.preventDefault(); show(0); break;
+      case 'End':        e.preventDefault(); show(slides.length - 1); break;
     }
   }
 
-  /* ── Pointer / touch drag ─────────────────────────────────────────────────── */
+  /* ── Pointer / touch drag ─────────────────────────────────────────────── */
+
   function onPointerDown(e) {
     if (animating || !e.isPrimary) return;
     dragging   = true;
     dragStartX = e.clientX;
     dragDeltaX = 0;
-    downTarget = e.target;   // save before pointer capture redirects events
-    lbTrack.style.transition = 'none';
+    downTarget = e.target;   // saved before pointer capture redirects events
+    track.style.transition = 'none';
     e.currentTarget.setPointerCapture(e.pointerId);
   }
 
@@ -274,63 +308,55 @@
     if (!dragging || !e.isPrimary) return;
     dragDeltaX = e.clientX - dragStartX;
 
-    // Apply rubber-band resistance when dragging past the first or last image
+    // Rubber-band resistance when dragging past the first or last image.
     var visualDelta = dragDeltaX;
-    if ((current === 0                 && dragDeltaX > 0) ||
-        (current === images.length - 1 && dragDeltaX < 0)) {
+    if ((current === 0 && dragDeltaX > 0) ||
+        (current === slides.length - 1 && dragDeltaX < 0)) {
       visualDelta = dragDeltaX / RUBBER_BAND_RATIO;
     }
 
-    lbTrack.style.transform =
+    track.style.transform =
       'translateX(calc(-' + (current * 100) + '% + ' + visualDelta + 'px))';
   }
 
   function onPointerUp(e) {
     if (!dragging || !e.isPrimary) return;
     dragging = false;
-    lbTrack.style.transition = '';   // restore CSS transition
+    track.style.transition = '';
 
     var wasDrag = Math.abs(dragDeltaX) > 5;
 
-    if (dragDeltaX < -SWIPE_THRESHOLD) {
-      navigate(1);                    // swiped left, next image
-    } else if (dragDeltaX > SWIPE_THRESHOLD) {
-      navigate(-1);                   // swiped right, previous image
+    if (dragDeltaX < -SWIPE_THRESHOLD && current < slides.length - 1) {
+      show(current + 1);              // swiped left: next image
+    } else if (dragDeltaX > SWIPE_THRESHOLD && current > 0) {
+      show(current - 1);              // swiped right: previous image
     } else if (!wasDrag && downTarget && downTarget.classList.contains('cag-lb-slide')) {
-      // Tap on the empty area of the slide (outside the image) closes the lightbox
-      closeLightbox();
+      dialog.close();                 // a tap beside the image closes the viewer
     } else {
-      // Not a full swipe, spring back to current position
-      lbTrack.style.transform = 'translateX(-' + (current * 100) + '%)';
+      track.style.transform = 'translateX(-' + (current * 100) + '%)';
     }
 
     dragDeltaX = 0;
     downTarget = null;
   }
 
-  /* ── Gallery click delegation ─────────────────────────────────────────────── */
+  /* ── Opening from a thumbnail ─────────────────────────────────────────── */
+
   function onDocumentClick(e) {
-    if (e.target.tagName !== 'IMG') return;
-    var gallery = e.target.closest('.cag-shortcode-gallery');
+    if (e.defaultPrevented || e.button !== 0) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+
+    var link = e.target.closest ? e.target.closest('a.cag-gallery-link') : null;
+    if (!link) return;
+    var gallery = link.closest('[data-cag-gallery]');
     if (!gallery) return;
 
-    var galleryImages = Array.from(gallery.querySelectorAll('img'));
-    var index = galleryImages.indexOf(e.target);
+    var index = Array.prototype.indexOf.call(gallery.querySelectorAll('a.cag-gallery-link'), link);
     if (index < 0) return;
 
     e.preventDefault();
-    openLightbox(galleryImages, index);
+    open(gallery, index);
   }
 
-  /* ── Init ─────────────────────────────────────────────────────────────────── */
-  function init() {
-    document.addEventListener('click',   onDocumentClick);
-    document.addEventListener('keydown', onKeyDown);
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
+  document.addEventListener('click', onDocumentClick);
 })();

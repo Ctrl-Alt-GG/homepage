@@ -26,7 +26,9 @@ Do not hard-code versions or commands in docs or code. Read them from:
 | Dev / build commands | `scripts` in `package.json` |
 | Deploy pipelines | `.github/workflows/azure-static-web-apps-*.yml` |
 | Site languages, params, flags | `hugo.yaml` (`[languages]`, `params.cag.*`) |
-| Game card sources | `data/games.yaml` |
+| Game covers: source, alt text, crop | `data/games.yaml` (fetched at build time) |
+| Rendered-site and draft checks | `scripts/check-site.mjs`, `scripts/check-drafts.mjs` |
+| Web server of the OCI image | `nginx/default.conf` |
 | Ignored / generated paths | `.gitignore` |
 
 If a change would contradict any of these, update the pinned source.
@@ -37,7 +39,7 @@ If a change would contradict any of these, update the pinned source.
   program, Q&A, recap, stuff). Each human-facing page ships in both
   `<slug>.md` (Hungarian) and `<slug>.en.md` (English).
 - `data/`: structured data consumed by templates (`games.yaml` keys are
-  slugs; values are remote image URLs fetched at build time).
+  slugs; each entry holds the cover's source URL and its alt text).
 - `layouts/_default/`: site-wide templates (`baseof`, `list`, `single`).
 - `layouts/partials/`: reusable template fragments. Nested folders group
   related partials (`head/`, `footer/`, `chroma/` for code highlighting).
@@ -46,7 +48,12 @@ If a change would contradict any of these, update the pinned source.
   `stuff-*`, `cag/image`, `cag/gallery`, `cag/email`). Content authors
   compose pages out of these.
 - `assets/css/`: Tailwind source; `assets/css/compiled/` is **git-ignored** (generated during build).
-- `assets/img/`, `assets/js/`: small hand-authored static assets.
+- `assets/img/`, `assets/js/`: small hand-authored static assets. Don't
+  commit binaries the build can fetch from elsewhere (game covers are
+  fetched from `data/games.yaml`); SVGs are fine.
+- `scripts/`: the checks CI runs after the build (`npm run check`,
+  `npm run check:drafts`).
+- `nginx/`: the web server config baked into the OCI image.
 - `i18n/`: per-locale string tables (`<lang>.yaml`).
 - `static/`: files copied verbatim to the site root.
 - `public/`, `resources/`: build output. **Never commit.**
@@ -61,11 +68,20 @@ nvm use              # honours .nvmrc (Node 24 LTS)
 npm ci               # install locked deps
 npm run dev          # Tailwind --watch + hugo server
 npm run build        # production build (build:css then build:hugo)
+npm run check        # check public/ after a production build
+npm run check:drafts # build drafts in memory, fail on missing translations
 ```
 
-The first Hugo build fetches remote images referenced in `data/games.yaml`
-via `resources.GetRemote`. Expect a slow first run and a `resources/` cache
-directory (git-ignored) afterwards.
+The build fetches every game cover listed in `data/games.yaml` via
+`resources.GetRemote` and fails if one cannot be fetched, so a dead source
+stops the deploy rather than shipping a broken card. Hugo caches the
+downloads (outside the repo), so later local builds are fast.
+
+`npm run check` expects a production build in `public/` (the CI command is
+`hugo --environment production --minify`). It fails on broken local links
+and images, third-party images, a missing 404 page, pages missing from one
+language, drafts in the artifact, and pages without their own description
+or share image.
 
 ## 5. Content invariants
 
@@ -73,6 +89,13 @@ directory (git-ignored) afterwards.
   and `<slug>.en.md` (English). `_index.md` / `_index.en.md` for sections.
 - `weight`, `draft`, `date`, slugs stay identical across the pair; only
   `title`, `summary`, and `description` are translated.
+- Every published page has its own `summary` (or `description`): one
+  sentence, at most 160 characters. It is the page's search snippet and its
+  Open Graph and Twitter description (`layouts/partials/func/page-description.html`).
+- `images` in front matter names the share image: a resource of the page
+  (`"2026-12.jpg"`) or of another bundle (`"recap/third-episode/2026-16.jpg"`).
+  Pages without one share the homepage's. The image's `params.alt` becomes
+  `og:image:alt`, so it needs one in each language.
 - The `params.cag.*` tree in `hugo.yaml` encodes site-wide behaviour flags
   (`disable_breadcrumbs`, `disable_authors`, schema toggles, and so on).
   Respect them when writing templates: a feature that is disabled at the
@@ -103,6 +126,10 @@ General rules:
   `assets/css/main.css`.
 - Images should go through `cag/image` (it handles WebP/responsive sizes).
   Don't hand-write `<img>` tags in content.
+- Inside `cag/gallery`, each `cag/image` becomes a link to its full-size
+  file, opened by `assets/js/cag-gallery.js` in a modal `<dialog>`; the
+  polaroid works the same way. Keep these triggers real links: that is what
+  makes them reachable with the keyboard and usable without JavaScript.
 - Every image needs alt text describing what is actually visible in it, for
   readers who cannot see it. It is **not** an i18n string: it belongs with
   the image. Game covers carry theirs in `data/games.yaml` under `alt`;
@@ -113,18 +140,27 @@ General rules:
 
 ## 7. Data files
 
-- `data/games.yaml` maps a slug to `image` (the remote URL) and `alt`
-  (one description per site language). The slug is used as the filename
-  stem referenced from Markdown. When adding a game card, add the entry
-  here **first**, then reference the image in content via the `cag/image`
-  shortcode using the same slug.
+- `data/games.yaml` maps a slug to `image` (where the artwork comes from)
+  and `alt` (one description per site language). The slug is the filename
+  stem used on the Games page, as a Markdown image in the card list
+  (`![Factorio](factorio.jpg)`), and in `schedule-entry` (`game="factorio"`).
+  Add the entry here **first**, then reference it.
 - Every entry needs a non-empty `alt.hu` and `alt.en`. `game-image.html`
   aborts the build otherwise, on purpose: an undescribed image is a bug.
-- Prefer permanent, content-addressed sources (Steam CDN headers) over
-  fragile hot-link URLs. Verify the URL returns `200` before committing.
-- Keep entries grouped and commented by source (Steam / official /
-  non-Steam) the way the file already does. Stable ordering matters only
-  for human reviewers; templates do not rely on it.
+- Covers are not committed. The build fetches each `image` and fails when
+  it cannot (an error, a 404, or something that is not an image), naming
+  the slug and the URL. Pages only reference the processed copy on this
+  site; a third-party URL is never hot-linked.
+- Prefer permanent URLs on the publisher's own CDN (Steam store headers,
+  the Microsoft Store catalog) that answer plain HTTP clients. Verify a new
+  source with a non-browser client before committing it: some sites, such
+  as minecraft.net, reset anything that is not a browser.
+- `anchor` (optional) picks where the 460x215 card crop comes from (`Top`,
+  `Bottom`, ...) when Hugo's default Smart crop would cut off a logo.
+- Keep entries grouped and commented by provenance (Steam store art /
+  official stores and sites / copies on third-party sites) the way the
+  file already does. Stable ordering matters only for human reviewers;
+  templates do not rely on it.
 
 ## 8. Templating conventions
 
@@ -153,9 +189,17 @@ General rules:
 `main` pushes and PRs are built once by the workflow under
 `.github/workflows/`. The resulting artifact is deployed to Azure Static Web
 Apps and packaged as an OCI image; default-branch pushes publish the image to
-GHCR. Required order: `npm ci`, `npm run build:css`, `hugo`, upload. Do
+GHCR. Required order: `npm ci`, `npm run build:css`, `hugo`, `npm run check`,
+`npm run check:drafts`, upload. Azure previews need the deployment token,
+which GitHub withholds from fork and Dependabot PRs, so only same-repository
+PRs get one; every PR still gets the build and the checks. Do
 not change `app_location`, `api_location`, `output_location`, or the secret
 name without aligning Azure side.
+
+Unknown URLs: Azure rewrites them to `/404.html`
+(`static/staticwebapp.config.json`), nginx in the image serves `/404.html`
+or `/en/404.html` (`nginx/default.conf`). Both keep the 404 status, and the
+page links to every language's homepage.
 
 ## 11. Do-not-touch list
 

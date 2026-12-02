@@ -1,7 +1,9 @@
 ---
-title: "Second Episode"
-summary: "Photos and a short placeholder recap from the second Ctrl-Alt-GG LAN meetup."
+title: "Second episode"
+summary: "Nearly 50 of us came to Biatorbágy, where one group finished Factorio and we ran our first full CS2 tournament."
 weight: 20
+images:
+  - "2026-10.jpg"
 resources:
   - src: "2026-01.jpg"
     params:
@@ -37,9 +39,9 @@ resources:
 
 Nearly fifty of us gathered in Biatorbágy, and the second Ctrl-Alt-GG finally delivered that classic LAN atmosphere we'd all been waiting for. We cranked everything up a notch: the network was upgraded, the lineup expanded, and the crowd was buzzing all weekend.
 
-A particularly hardcore crew even spun up a Factorio server and, in the 24 hours they had, absolutely tore through the entire game. For the first time we also managed a proper Counter-Strike 2 tournament: the group stage turned into a brutal playoff, and the best-of-three final was an exciting two-map affair. Big congrats to the winners, they truly deserved it.
+A particularly hardcore crew even spun up a Factorio server and, in the 24 hours they had, absolutely tore through the entire game. For the first time we also managed a proper CS2 tournament: the group stage turned into a brutal playoff, and after two exciting maps the best-of-three final had a clear winner. Big congrats to the winners, they truly deserved it.
 
-Of course, that wasn't all. Someone built an industrial empire in OpenTTD, TF2 had people in stitches non-stop, and the trusty CS: Source and LoL scenes were running at full speed. By the end everyone, organizers included, collapsed from exhaustion, but the weekend was such a success we honestly could've kept going for days.
+Of course, that wasn't all. Someone built an industrial empire in OpenTTD, TF2 had people in stitches non-stop, and the trusty CS: Source and LoL scenes were running at full speed. By the end everyone, organisers included, collapsed from exhaustion, but the weekend was such a success we honestly could've kept going for days.
 
 {{< cag/gallery type="masonry" >}}
   {{< cag/image class="rounded-lg" src="2026-01.jpg" breakpoints=true >}}

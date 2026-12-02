@@ -1,0 +1,44 @@
+{{- /*
+  Open Graph and Twitter card tags. Written here instead of Hugo's internal
+  templates so the description and the image resolve exactly like the
+  <meta name="description"> in head.html: see func/page-description.html and
+  func/share-image.html. The internal templates fell back to a body excerpt.
+
+  Params (dict keys):
+    page        (required): the page being rendered.
+    description (required): its resolved description.
+*/ -}}
+{{- $page := .page -}}
+{{- $description := .description -}}
+{{- $title := $page.Title | default site.Title | markdownify | plainify | htmlUnescape -}}
+{{- $share := partial "func/share-image.html" $page -}}
+{{- $isRecap := and (eq $page.Section "recap") (eq $page.Kind "page") -}}
+
+<meta property="og:type" content="{{ cond $isRecap "article" "website" }}">
+<meta property="og:site_name" content="{{ site.Title | markdownify | plainify | htmlUnescape }}">
+<meta property="og:title" content="{{ $title }}">
+{{- with $description }}
+<meta property="og:description" content="{{ . }}">
+{{- end }}
+<meta property="og:url" content="{{ $page.Permalink }}">
+<meta property="og:locale" content="{{ partial "func/og-locale.html" site.Language.LanguageCode }}">
+{{- range $page.Translations }}
+<meta property="og:locale:alternate" content="{{ partial "func/og-locale.html" .Language.LanguageCode }}">
+{{- end }}
+{{- with $share }}
+<meta property="og:image" content="{{ .image.Permalink }}">
+<meta property="og:image:type" content="{{ .image.MediaType.Type }}">
+<meta property="og:image:width" content="{{ .image.Width }}">
+<meta property="og:image:height" content="{{ .image.Height }}">
+<meta property="og:image:alt" content="{{ .alt }}">
+{{- end }}
+
+<meta name="twitter:card" content="{{ cond (not (not $share)) "summary_large_image" "summary" }}">
+<meta name="twitter:title" content="{{ $title }}">
+{{- with $description }}
+<meta name="twitter:description" content="{{ . }}">
+{{- end }}
+{{- with $share }}
+<meta name="twitter:image" content="{{ .image.Permalink }}">
+<meta name="twitter:image:alt" content="{{ .alt }}">
+{{- end }}

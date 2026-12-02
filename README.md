@@ -26,7 +26,7 @@ npm run dev
 
 Tailwind runs in watch mode alongside `hugo server`; the site is served at <http://localhost:1313/>.
 
-The first build is **slow**. The homepage pulls game cover images from remote sources at build time via `resources.GetRemote` (see `data/games.yaml`), and caches them under `resources/` afterwards. Subsequent builds are fast. Both `resources/` and the cache are git-ignored.
+The build fetches every game cover at build time via `resources.GetRemote` (see `data/games.yaml`), and fails if one cannot be fetched. Hugo caches the downloads, so the first build is the slow one. Both `resources/` and the cache are git-ignored.
 
 ## Build
 
@@ -36,10 +36,17 @@ npm run build
 
 Builds the Tailwind stylesheet first, then runs Hugo. Output is written to `public/`. Never run `hugo` directly without `npm run build:css` first; templates reference classes that only exist in the compiled stylesheet.
 
+```bash
+npm run check         # checks public/: links, images, 404 page, language parity, drafts, descriptions
+npm run check:drafts  # builds the drafts in memory and fails on missing translations
+```
+
+CI runs both after every build, before anything is deployed.
+
 ## Project layout
 
 - `content/`: top-level marketing pages and sections (about, location, program, Q&A, recap, stuff). Each user-facing page ships in both `<slug>.md` (Hungarian) and `<slug>.en.md` (English).
-- `data/games.yaml`: the game-cards dictionary. Each entry is `slug: "<image url>"`; the slug is referenced from content via the `cag/image` shortcode.
+- `data/games.yaml`: the game covers. Each slug has the artwork's source URL (`image`), fetched at build time, and its alt text in both languages; the slug is the image name on the Games page (`![Factorio](factorio.jpg)`).
 - `layouts/shortcodes/`: the marketing component library authors compose pages from: `intro`, `features`, `card`, `faq`, `countdown`, `maps`, `person`, `schedule`, `schedule-entry`, `stuff-*`, `cag/image`, `cag/gallery`, `cag/email`.
 - `layouts/_default/` and `layouts/partials/`: site-wide templates and reusable fragments (`head/`, `footer/`, `chroma/`).
 - `assets/css/main.css`: Tailwind v4 source. The compiled output in `assets/css/compiled/` is git-ignored.
@@ -70,4 +77,4 @@ When opening a PR, follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQU
 
 ## Deployment
 
-Pushes and PRs targeting `main` are built once by the workflow in `.github/workflows/`. The resulting artifact is deployed to Azure Static Web Apps and packaged as an OCI image. Default-branch pushes publish `ghcr.io/ctrl-alt-gg/homepage:latest`; pull requests build the image without publishing it. The container serves the site on port `8080`.
+Pushes and PRs targeting `main` are built and checked once by the workflow in `.github/workflows/`. The resulting artifact is deployed to Azure Static Web Apps and packaged as an OCI image. Only pull requests from this repository get an Azure preview, because GitHub withholds the deployment token from forks and Dependabot; their builds and checks still run. Default-branch pushes publish `ghcr.io/ctrl-alt-gg/homepage:latest`; pull requests build the image without publishing it. The container serves the site on port `8080` with `nginx/default.conf`, which answers unknown URLs with the site's 404 page, as Azure does.

@@ -54,7 +54,8 @@
     content: counter(cag-counter);
 }
 
-/* ── Gallery images: grow and glow on hover; zoom cursor ── */
+/* ── Gallery images: grow and glow on hover, glow on keyboard focus (growing
+   would cover the focus outline); zoom cursor ── */
 .cag-shortcode-gallery img {
     @apply transition-[transform,box-shadow] duration-250 ease-brand relative cursor-zoom-in;
 }
@@ -63,12 +64,19 @@
     @apply scale-[1.04] z-[1] shadow-gallery-hover;
 }
 
-/* Images without template-computed spans fall back to two desktop columns. */
-.cag-gallery-masonry > .cag-shortcode-image:not([style]) {
-    @apply md:col-span-6;
+.cag-gallery-link:focus-visible img {
+    @apply shadow-gallery-hover;
 }
 
-.cag-gallery-masonry > .cag-shortcode-image > img {
+/* Phones: two CSS columns, each photo kept whole. From md up: the 12-column
+   grid, where cag/gallery's --cag-span sets each photo's width (half the row
+   when it has none). The space between stacked photos is padding because
+   chroma.css zeroes the margin of gallery images outside any layer. */
+.cag-gallery-masonry > .cag-shortcode-image {
+    @apply pb-3 break-inside-avoid md:pb-0 md:col-span-[var(--cag-span,6)];
+}
+
+.cag-gallery-masonry .cag-shortcode-image img {
     @apply block w-full h-auto;
 }
 
@@ -105,28 +113,40 @@
     @apply text-[0.9rem] leading-[1.6] mb-[0.2rem];
 }
 
-/* ── Lightbox ─────────────────────────────────────────────────────────────── */
+/* ── Viewers ──────────────────────────────────────────────────────────────
 
-/* Shared with #cag-polaroid-lb below: same overlay chrome (backdrop, open
-   transition), just a different stage element. */
+   The gallery viewer (#cag-lb) and the polaroid viewer (#cag-polaroid-lb) are
+   native <dialog> elements opened with showModal(), so the browser provides
+   the top layer, the inert page behind and Escape. These rules stretch the
+   dialog over the viewport and dim the page through ::backdrop. */
 #cag-lb,
 #cag-polaroid-lb {
-    @apply fixed inset-0 z-[1060] opacity-0 invisible;
-    transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+    @apply fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0;
 }
 
-#cag-lb.is-open,
-#cag-polaroid-lb.is-open {
-    @apply opacity-100 visible transition-opacity duration-250 ease-brand;
+#cag-lb::backdrop,
+#cag-polaroid-lb::backdrop {
+    @apply bg-black/[82%] backdrop-blur-[6px];
+}
+
+#cag-lb[open],
+#cag-polaroid-lb[open],
+#cag-lb[open]::backdrop,
+#cag-polaroid-lb[open]::backdrop {
+    animation: cag-lb-fade-in 0.25s ease;
+}
+
+@keyframes cag-lb-fade-in {
+    from { opacity: 0; }
 }
 
 body.cag-lb-active {
     @apply overflow-hidden;
 }
 
-#cag-lb-backdrop,
-#cag-polaroid-lb-backdrop {
-    @apply fixed inset-0 cursor-zoom-out bg-black/[82%] backdrop-blur-[6px];
+/* Position in the gallery ("3 / 11"); also the dialog's live description. */
+#cag-lb-status {
+    @apply fixed top-4 left-4 z-[1061] m-0 rounded-full bg-white/[12%] px-3 py-1.5 text-sm font-semibold tabular-nums text-white backdrop-blur-[4px];
 }
 
 #cag-lb-viewport {
@@ -208,18 +228,37 @@ body.cag-lb-active {
     }
 }
 
-/* ── Polaroid viewer: shares #cag-lb's overlay chrome above, plus centering
-   for its stage element ──────────────────────────────────────────── */
-#cag-polaroid-lb {
+/* ── Polaroid viewer: shares the overlay rules above, plus centring for its
+   stage. `display` is set for [open] only: on the closed dialog it would beat
+   the browser's display: none. ─────────────────────────────────────── */
+#cag-polaroid-lb[open] {
     @apply flex items-center justify-center;
 }
 
 #cag-polaroid-lb-stage {
-    @apply relative z-[1] scale-[0.94] transition-transform duration-250 ease-out;
+    @apply relative z-[1];
 }
 
-#cag-polaroid-lb.is-open #cag-polaroid-lb-stage {
-    @apply scale-100;
+#cag-polaroid-lb[open] #cag-polaroid-lb-stage {
+    animation: cag-polaroid-zoom-in 0.25s ease-out;
+}
+
+@keyframes cag-polaroid-zoom-in {
+    from { scale: 0.94; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #cag-lb[open],
+    #cag-polaroid-lb[open],
+    #cag-lb[open]::backdrop,
+    #cag-polaroid-lb[open]::backdrop,
+    #cag-polaroid-lb[open] #cag-polaroid-lb-stage {
+        animation: none;
+    }
+
+    #cag-lb-track {
+        transition: none;
+    }
 }
 
 #cag-polaroid-lb .cag-polaroid-print {

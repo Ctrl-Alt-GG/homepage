@@ -1,5 +1,6 @@
 ---
 title: "Rólunk"
+summary: "Kik szervezik a Ctrl-Alt-GG-t, és hogyan érsz el minket, ha kérdésed van."
 ---
 
 {{< cag/image height="10rem" src="logo-turkix-hollow.svg" alt="Turkix logó embléma" >}}

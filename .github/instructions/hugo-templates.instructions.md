@@ -40,12 +40,16 @@ applyTo: 'layouts/**/*.html'
 
 ## Remote resources
 
-- `data/games.yaml` provides remote image URLs consumed via
-  `resources.GetRemote`. When adding a template that fetches remote
-  assets, always:
-  1. Cache the fetch result (`$res := resources.GetRemote $url`).
-  2. Guard with `{{ with $res.Err }}{{ errorf "..." . }}{{ end }}`.
-  3. Pipe through `.Process "webp"` (or similar) before templating.
+- Game covers resolve through `layouts/partials/game-image.html` only. It
+  fetches the `data/games.yaml` source with `resources.GetRemote` and fails
+  the build when it cannot, and returns the entry's crop `anchor`. Use that
+  partial instead of fetching covers yourself, and never emit the source
+  URL into the page.
+- When a template has to fetch something else remotely:
+  1. Wrap the call in `try` and handle `.Err`, plus a nil value (a 404).
+  2. Check `.MediaType` before processing an image.
+  3. Fail the build (`errorf`) when the fetch fails, rather than emit a
+     page that loads anything from a third party in the browser.
 
 ## Safety
 

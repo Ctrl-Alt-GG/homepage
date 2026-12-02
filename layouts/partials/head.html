@@ -1,8 +1,11 @@
 {{ $page := . }}
+{{ $isError := eq $page.Kind "404" }}
 
 {{ $titles := slice }}
 
-{{ if $page.IsHome }}
+{{ if $isError }}
+    {{ $titles = slice (i18n "not_found_title") (site.Title | markdownify | plainify | htmlUnescape) }}
+{{ else if $page.IsHome }}
     {{ $same := and $page.Title site.Title (eq $page.Title site.Title) }}
 
     {{ if $same }}
@@ -33,7 +36,13 @@
 {{ $title := delimit $titles " · " }}
 
 {{ $color := $page.Param `cag.site.color` | default `#0d6efd` }}
-{{ $description := cond $page.IsHome ($page.Description | default ($page.Param "cag.site.description")) $page.Description | markdownify | plainify | htmlUnescape }}
+
+{{/* One description for search results and shares alike. The 404 page has
+     none: it is not meant to be indexed or shared. */}}
+{{ $description := "" }}
+{{ if not $isError }}
+    {{ $description = partial "func/page-description.html" $page }}
+{{ end }}
 
 <head>
     <meta charset="utf-8">
@@ -70,6 +79,10 @@
         <meta content="{{ . }}" name="description">
     {{ end }}
 
+    {{ if $isError }}
+        <meta content="noindex" name="robots">
+    {{ end }}
+
     <meta content="{{ $color }}" name="theme-color">
     <meta content="width=device-width, initial-scale=1" name="viewport">
 
@@ -80,8 +93,9 @@
            unicode-range. */ -}}
     <link rel="preload" href="{{ "vendor/inter/inter-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 
-    {{ template "_internal/opengraph.html" $page }}
-    {{ template "_internal/twitter_cards.html" $page }}
+    {{ if not $isError }}
+        {{ partial "head/social.html" (dict "page" $page "description" $description) }}
+    {{ end }}
 
     {{ with $title }}
         <title>{{ . }}</title>

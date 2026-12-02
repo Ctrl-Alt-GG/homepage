@@ -44,8 +44,6 @@
   translation: "Ábra"
 - id: javascript_is_required
   translation: "A JavaScript használata szükséges"
-- id: polaroid_open_aria
-  translation: "Fénykép megnyitása teljes méretben"
 - id: polaroid_viewer_aria
   translation: "Fényképnézegető"
 - id: polaroid_viewer_close
@@ -84,12 +82,6 @@
   translation: "Spawn"
 - id: family_lobby
   translation: "Lobby"
-- id: family_care_desc
-  translation: "Technikai segítség és útmutatók"
-- id: family_spawn_desc
-  translation: "LAN-portál: szerverek, közvetítések és versenyek"
-- id: family_lobby_desc
-  translation: "Bejelentkezés a Lobbyba"
 - id: care_cta_title
   translation: "Segítségre van szükséged?"
 - id: care_cta_desc
@@ -184,3 +176,23 @@
   translation: "Közösségi csoportunk a Steamen"
 - id: footer_social_label
   translation: "Közösségi oldalak"
+- id: image_open_full
+  translation: "(megnyitás teljes méretben)"
+- id: gallery_viewer_aria
+  translation: "Képnézegető"
+- id: gallery_viewer_close
+  translation: "Bezárás"
+- id: gallery_viewer_prev
+  translation: "Előző kép"
+- id: gallery_viewer_next
+  translation: "Következő kép"
+- id: venue_address_label
+  translation: "Cím:"
+- id: venue_map_aria
+  translation: "Interaktív térkép a helyszínnel"
+- id: not_found_title
+  translation: "Ez az oldal nem található"
+- id: not_found_text
+  translation: "Lehet, hogy elírás van a címben, vagy az oldal azóta máshová került."
+- id: not_found_home
+  translation: "Tovább a magyar főoldalra"

@@ -11,17 +11,26 @@ contract.
 
 ## `data/games.yaml`
 
-- Flat dictionary: `slug: "<remote-image-url>"`.
-- The slug is used as the image filename stem referenced from content
-  via the `cag/image` shortcode. Renaming a slug orphans every
-  reference, so treat it as a breaking change and grep `content/` first.
-- Prefer permanent, content-addressed URLs (Steam CDN app headers at
-  `https://cdn.cloudflare.steamstatic.com/steam/apps/<id>/header.jpg`)
-  over hot-linked screenshots.
-- Verify the URL returns `200` before committing. Dead URLs cause
-  `resources.GetRemote` build failures on the production deploy.
-- Keep entries grouped by source with the existing comment headers
-  (Steam CDN / non-Steam / official) so reviewers can audit provenance.
+- Each slug maps to `image` (the artwork's source URL), `alt` (`hu` and
+  `en`, both required; the build fails without them) and, optionally,
+  `anchor` (where the 460x215 card crop comes from, e.g. `Top`, when the
+  default Smart crop cuts off a logo).
+- The slug is the image filename stem used on the Games page
+  (`![Factorio](factorio.jpg)`) and in `schedule-entry` (`game="factorio"`).
+  Renaming a slug orphans every reference, so treat it as a breaking change
+  and grep `content/` first.
+- Covers are fetched at build time and never committed: the repository
+  holds no binaries the build can download. A cover that cannot be fetched
+  (an error, a 404, or a response that is not an image) fails the build.
+- Prefer permanent URLs on the publisher's own CDN: Steam app headers at
+  `https://cdn.cloudflare.steamstatic.com/steam/apps/<id>/header.jpg`, or
+  the Microsoft Store catalog for games that are not on Steam. Check a new
+  URL with a non-browser client (`curl -A "Go-http-client/2.0"`) before
+  committing it; some sites reset anything that is not a browser.
+- Keep entries grouped by provenance with the existing comment headers
+  (Steam store art, official stores and sites, copies on third-party
+  sites), with a comment on each non-Steam entry saying where the image
+  comes from, so reviewers can audit it.
 - No trailing whitespace; one entry per line; align values loosely for
   readability but do not reformat on unrelated edits.
 

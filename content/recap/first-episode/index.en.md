@@ -1,7 +1,9 @@
 ---
-title: "First Episode"
+title: "First episode"
 summary: "A recap of the first Ctrl-Alt-GG LAN with Counter-Strike, Minecraft, Prop Hunt, and shared pizza."
 weight: 10
+images:
+  - "2025-01.jpg"
 resources:
   - src: "2025-01.jpg"
     params:
@@ -25,13 +27,13 @@ resources:
 
 At the first Ctrl-Alt-GG event, we met downtown to spend an awesome Saturday together.
 
-What most participants were looking forward to was the authentic Counter-Strike tournament experience. Given the number of attendees, two teams were organized on-site to compete against each other. The tension grew after each round. The concentration and adrenaline were almost tangible in the room. In the end, the two teams couldn't decide the outcome: after three matches, it ended in a draw.
+Most people came for the Counter-Strike tournament. With the numbers we had, two teams formed on the spot, and neither could beat the other: after three matches it ended in a draw.
 
-While guns were firing in most of the room, Minecraft enthusiasts were creating in their own world. In a relatively short time, they made significant progress in the game. Their creativity was commendable.
+While most of the room was busy shooting, the Minecraft fans built their own world and got surprisingly far in a short time.
 
-At the end of the day, Garry's Mod Prop Hunt made everyone laugh. It was incredibly funny watching someone try to disguise themselves as a chair or refrigerator while others ran around the map as canned goods, drawing the entire seeker team's attention. Unexpected discoveries and creative hiding spots provided continuous entertainment.
+We ended the day with Prop Hunt. One player tried to blend in as a fridge while the seekers chased a pack of tin cans around the map.
 
-Of course, a shared pizza order was essential for good vibes and the authentic LAN party experience. Participants quenched their thirst with soft drinks and beer. The friendly atmosphere ensured everyone had a great time, and we're already looking forward to the next opportunity...
+As any LAN party should, it had a shared pizza order, with soft drinks and beer on the side. And we're already looking forward to the next one...
 
 {{< cag/gallery type="masonry" >}}
   {{< cag/image class="rounded-lg" src="2025-01.jpg" breakpoints=true >}}

@@ -1,13 +1,24 @@
-# Game header images, keyed by slug (the filename stem used in markdown ![](slug.jpg)).
-# Hugo fetches `image` at build time via resources.GetRemote and processes it to WebP.
+# Game cover art for the cards on the Games page and the schedule timeline, keyed by
+# slug: the filename stem used in Markdown, as in ![Factorio](factorio.jpg).
 #
-# `alt` is the accessibility description of what the artwork actually shows, one string
-# per site language. It lives here rather than in i18n/ so it stays attached to the image
-# it describes. Every game MUST carry a non-empty alt for every language: layouts/partials/
-# game-image.html fails the build otherwise, which is what keeps the site free of
-# undescribed images.
+# Each entry has:
+#   image   where the artwork comes from. The build fetches it every time and fails
+#           if it cannot, so a dead or blocked URL stops the deploy instead of
+#           shipping a broken card. Covers are not kept in the repository; pages
+#           only reference the processed copy on this site.
+#   alt     what the artwork actually shows, one description per site language. It
+#           lives here rather than in i18n/ so it stays attached to the image it
+#           describes. Every game MUST carry a non-empty alt for every language:
+#           layouts/partials/game-image.html fails the build otherwise, which is what
+#           keeps the site free of undescribed images.
+#   anchor  optional: where the card's 460x215 crop is taken from (Top, Bottom,
+#           Left, Right, Center, and the corners). Defaults to Smart; set it when a
+#           logo near the edge would be cut off.
+#
+# Prefer permanent URLs on the publisher's own CDN. A source has to answer plain
+# HTTP clients: some sites reset anything that is not a browser.
 
-# Steam CDN headers (460x215 JPEG, permanent content-addressed URLs)
+# Steam store headers: the publisher's own 460x215 store art
 cs2:
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg"
   alt:
@@ -83,54 +94,63 @@ cod-mw2:
   alt:
     hu: "Kendővel és sisakkal maszkírozott katona puskával áll a poros, narancsos füstben, mellette a Call of Duty Modern Warfare 2 felirat"
     en: "A masked soldier in helmet and scarf holding a rifle in swirling orange dust, next to the Call of Duty Modern Warfare 2 logo"
-# Minecraft: Microsoft Store title art for "Minecraft: Java & Bedrock Edition for PC"
-# (product 9NXP44L49SHJ). The earlier linuxgsm.com copy is gone, and minecraft.net's
-# own CDN resets non-browser clients such as Hugo.
-minecraft:
-  image: "https://store-images.s-microsoft.com/image/apps.12171.14492077886571533.da32bb0b-aeec-4028-a235-8a96c1292b6b.7c93ce73-8b7b-47f0-bfda-c7616b9f204f?w=920"
-  alt:
-    hu: "Steve csákánnyal, Alex gyémántkarddal fut át egy füves dombtetőn egy rózsaszín cseresznyefa és egy bárány mellett, körülöttük tavakkal és hegyekkel teli, kockás táj"
-    en: "Steve with a pickaxe and Alex with a diamond sword run across a grassy hilltop past a pink cherry tree and a sheep, a blocky landscape of lakes and mountains all around"
-
-# Non-Steam games, official sources verified
-lol:
-  image: "https://prod.assets.earlygamecdn.com/images/League-of-Legends-Logo.jpg?x=0.5&y=0.5"
-  alt:
-    hu: "A League of Legends aranyszínű logója sötét, ködös hegyvidék előtt, körülötte kéken izzó energiacsíkok kavarognak"
-    en: "The golden League of Legends logo over a dark misty mountain valley swirling with glowing blue energy trails"
-# Xonotic: official press screenshots used in Flatpak appstream
-xonotic:
-  image: "https://xonotic.org/m/uploads/2012/07/frontpage_005.jpg"
-  alt:
-    hu: "Fekete-fehér páncélos harcos puskával a Xonotic ipari sci-fi arénájában, a távolban ellenfelek tüzelnek, a fémpadlón töltényhüvelyek"
-    en: "Armoured black and white fighter holding a rifle in a Xonotic arena, with distant opponents trading fire across an industrial sci-fi hall"
-openarena:
-  image: "https://4.bp.blogspot.com/_X56mregoBL4/TIMjeiFkHXI/AAAAAAAAB60/pEG6r8j24To/s1600/openarenalogo.png"
-  alt:
-    hu: "Az OpenArena fehér felirata és karcsú, A alakú emblémája mélyvörös háttéren, tükröződve, alatta az ingyenes játékot hirdető apró sorral"
-    en: "The OpenArena wordmark and slim A shaped emblem on a deep red background, mirrored below, with a small tagline calling it a free game"
-supertuxkart:
-  image: "https://www.omgubuntu.co.uk/wp-content/uploads/2024/05/supertuxkart-logo-CARRINO.jpg"
-  alt:
-    hu: "A SuperTuxKart vaskos, narancssárga rajzfilmes felirata egy hullámzó, fekete-fehér kockás célzászló előtt"
-    en: "The chunky orange cartoon SuperTuxKart logo set against a rippling black and white chequered racing flag"
-wz2100:
-  image: "https://img.itch.zone/aW1nLzM5NTM0MTIucG5n/original/6SwHkl.png"
-  alt:
-    hu: "Narancsszínű sivatagi dűnék között szétszórt bunkerek és ágyútornyok, jobbra magas radartorony, középen a Warzone 2100 logója"
-    en: "Bunkers and gun turrets dotted across orange desert dunes with a tall radar tower at right and the Warzone 2100 logo in the centre"
-# OpenTTD: Steam app 1536610 header (460×215, matches card aspect ratio exactly)
 openttd:
   image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1536610/header.jpg"
   alt:
     hu: "Pixeles, felülnézeti városkép utakkal és piros szerelvényekkel, középen narancssárga rombuszban nagy dollárjel, két oldalán az OpenTTD felirat"
     en: "Pixel art top down town of roads and long red trains, with a big white dollar sign in an orange diamond labelled OpenTTD"
-# Beyond All Reason: not yet on Steam; official website Webflow CDN screenshot (verified 200)
+
+# Official publisher stores and project sites
+# Minecraft: Microsoft Store title art for "Minecraft: Java & Bedrock Edition for PC"
+# (product 9NXP44L49SHJ), at 920 px wide. minecraft.net's own CDN resets non-browser
+# clients, so the build cannot fetch from it.
+minecraft:
+  anchor: "Top"
+  image: "https://store-images.s-microsoft.com/image/apps.12171.14492077886571533.da32bb0b-aeec-4028-a235-8a96c1292b6b.7c93ce73-8b7b-47f0-bfda-c7616b9f204f?w=920"
+  alt:
+    hu: "Steve csákánnyal, Alex gyémántkarddal fut át egy füves dombtetőn egy rózsaszín cseresznyefa és egy bárány mellett, mögöttük széles, kockás táj, felül a Minecraft Java & Bedrock logó"
+    en: "Steve with a pickaxe and Alex with a diamond sword run over a grassy hilltop past a pink cherry tree and a sheep, a wide blocky landscape behind them and the Minecraft Java & Bedrock logo above"
+# Xonotic: official press screenshot from xonotic.org, also used in its Flatpak appstream
+xonotic:
+  image: "https://xonotic.org/m/uploads/2012/07/frontpage_005.jpg"
+  alt:
+    hu: "Fekete-fehér páncélos harcos puskával a Xonotic ipari sci-fi arénájában, a távolban ellenfelek tüzelnek, a fémpadlón töltényhüvelyek"
+    en: "Armoured black and white fighter holding a rifle in a Xonotic arena, with distant opponents trading fire across an industrial sci-fi hall"
+# Beyond All Reason: screenshot from the official beyondallreason.info site (its Webflow CDN)
 beyond-all-reason:
+  anchor: "Bottom"
   image: "https://cdn.prod.website-files.com/5c68622246b367adf6f3041d/674708c97260fe2584e47e11_screen_2024-11-10_16-32-11-635.jpg"
   alt:
     hu: "Sivatagos csatatéren tömbszerű piros-fekete harci robotok lila lézersugarat lőnek, körülöttük narancssárga gépek raja, lent a BAR logó"
     en: "Blocky red and black battle mechs on desert sand firing a violet laser beam amid swarms of small orange robots, with the BAR logo below"
+
+# Copies on third-party sites. These break without notice (Minecraft's did), so move
+# an entry to an official source when one turns up, and rewrite its alt to match.
+# League of Legends: copy on earlygamecdn.com, an esports news site
+lol:
+  image: "https://prod.assets.earlygamecdn.com/images/League-of-Legends-Logo.jpg?x=0.5&y=0.5"
+  alt:
+    hu: "A League of Legends aranyszínű logója sötét, ködös hegyvidék előtt, körülötte kéken izzó energiacsíkok kavarognak"
+    en: "The golden League of Legends logo over a dark misty mountain valley swirling with glowing blue energy trails"
+# OpenArena: copy of the logo on a personal blog
+openarena:
+  image: "https://4.bp.blogspot.com/_X56mregoBL4/TIMjeiFkHXI/AAAAAAAAB60/pEG6r8j24To/s1600/openarenalogo.png"
+  alt:
+    hu: "Az OpenArena fehér felirata és karcsú, A alakú emblémája mélyvörös háttéren, tükröződve, alatta az ingyenes játékot hirdető apró sorral"
+    en: "The OpenArena wordmark and slim A shaped emblem on a deep red background, mirrored below, with a small tagline calling it a free game"
+# SuperTuxKart: article image on omgubuntu.co.uk
+supertuxkart:
+  image: "https://www.omgubuntu.co.uk/wp-content/uploads/2024/05/supertuxkart-logo-CARRINO.jpg"
+  alt:
+    hu: "A SuperTuxKart vaskos, narancssárga rajzfilmes felirata egy hullámzó, fekete-fehér kockás célzászló előtt"
+    en: "The chunky orange cartoon SuperTuxKart logo set against a rippling black and white chequered racing flag"
+# Warzone 2100: itch.io upload whose uploader is not verified as the project
+wz2100:
+  image: "https://img.itch.zone/aW1nLzM5NTM0MTIucG5n/original/6SwHkl.png"
+  alt:
+    hu: "Narancsszínű sivatagi dűnék között szétszórt bunkerek és ágyútornyok, jobbra magas radartorony, középen a Warzone 2100 logója"
+    en: "Bunkers and gun turrets dotted across orange desert dunes with a tall radar tower at right and the Warzone 2100 logo in the centre"
+# SWAT 4: YouTube video thumbnail
 swat4:
   image: "https://img.youtube.com/vi/ckoTyKG2ka0/hqdefault.jpg"
   alt:

@@ -1,28 +1,36 @@
 {{- /*
-  game-image.html: resolve a data/games.yaml slug to a fetched image resource
-  plus its accessibility description.
+  game-image.html: resolve a data/games.yaml slug to its cover, fetched at
+  build time, plus its accessibility description.
 
   Shared by the Markdown image render hook and the schedule timeline so the
-  remote-fetch rules (User-Agent, error handling) and the alt lookup live in
-  exactly one place.
+  fetch rules (User-Agent, error handling) and the alt lookup live in exactly
+  one place.
+
+  Covers are not kept in the repository. The build fetches each one from its
+  `image` URL and fails when it cannot: a cover that is gone, or answers with
+  something other than an image, stops the deploy instead of shipping a broken
+  card. Pages only ever reference the processed copy on this site, so a
+  visitor never loads anything from the source.
 
   Params (dict keys):
     slug (required): key in data/games.yaml.
 
   Returns a dict:
-    url      remote URL from data/games.yaml, "" when the slug is unknown
-    resource fetched resource, "" when unknown or when the fetch failed
-    alt      description of the artwork in the current site language
+    resource  the fetched cover, "" when the slug is unknown
+    alt       description of the artwork in the current site language
+    anchor    where to crop it to a card from (the entry's `anchor`, else
+              Smart), so a logo near the edge survives the crop
 
   A known slug with no alt for the current language fails the build on purpose.
   Alt text is the one thing here that cannot be derived or retried later, so a
   new game must arrive with its description or not at all.
 */ -}}
-{{- $url := "" -}}
 {{- $resource := "" -}}
 {{- $alt := "" -}}
+{{- $anchor := "Smart" -}}
 {{- with index hugo.Data.games .slug -}}
-  {{- $url = .image -}}
+  {{- $url := .image -}}
+  {{- $anchor = .anchor | default $anchor -}}
   {{- $alt = index .alt site.Language.Lang -}}
   {{- if not $url -}}
     {{- errorf "game-image: data/games.yaml entry %q has no image URL" $.slug -}}
@@ -30,13 +38,22 @@
   {{- if not $alt -}}
     {{- errorf "game-image: data/games.yaml entry %q has no alt.%s text. Every image needs a description of what it shows." $.slug site.Language.Lang -}}
   {{- end -}}
+  {{- /* GetRemote returns nothing, without an error, for a 404. */ -}}
+  {{- $problem := "not found" -}}
   {{- $ua := printf "Mozilla/5.0 (compatible; Hugo; +%s)" site.BaseURL -}}
   {{- with try (resources.GetRemote $url (dict "headers" (dict "User-Agent" $ua))) -}}
     {{- with .Err -}}
-      {{- warnf "game-image: cannot fetch remote image for %q: %s" $.slug . -}}
+      {{- $problem = . -}}
     {{- else with .Value -}}
-      {{- $resource = . -}}
+      {{- if eq .MediaType.MainType "image" -}}
+        {{- $resource = . -}}
+      {{- else -}}
+        {{- $problem = printf "the response is %s, not an image" .MediaType.Type -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
+  {{- if not $resource -}}
+    {{- errorf "game-image: cannot fetch the cover for %q from %s (%s). Fix or replace its image URL in data/games.yaml." $.slug $url $problem -}}
+  {{- end -}}
 {{- end -}}
-{{- return dict "url" $url "resource" $resource "alt" $alt -}}
+{{- return dict "resource" $resource "alt" $alt "anchor" $anchor -}}

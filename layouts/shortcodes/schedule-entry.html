@@ -43,7 +43,7 @@
   {{- $resolved := partial "game-image.html" (dict "slug" .) -}}
   {{- $gameAlt = $resolved.alt -}}
   {{- with $resolved.resource -}}
-    {{- $art = fingerprint (.Fill "240x112 webp") -}}
+    {{- $art = fingerprint (.Fill (printf "240x112 webp %s" $resolved.anchor)) -}}
   {{- end -}}
 {{- end -}}
 <li class="cag-timeline__item cag-timeline__item--{{ $type }} {{ $accentClass }} grid grid-cols-[var(--timeline-time)_var(--timeline-rail)_minmax(0,1fr)] items-center">

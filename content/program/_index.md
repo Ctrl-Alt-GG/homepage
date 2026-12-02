@@ -1,14 +1,11 @@
 ---
 title: "Játékajánló"
+summary: "Ingyenes és fizetős játékok, amiket a Ctrl-Alt-GG LAN-ra ajánlunk, szerverikonnal azokon, amelyekhez mi indítunk szervert."
 ---
 
-A LAN party igazi lényege nem csak a játékban rejlik, hanem abban a közösségi élményben, amikor együtt ülünk, együtt játszunk, és együtt szórakozunk. Helyi hálózaton keresztül csatázhatunk, versenyezhetünk és kooperálhatunk, ahogy a régi szép időkben, amikor az online világ még nem volt ilyen meghatározó.
+Itt találod az ingyenes és fizetős játékokat, amiket a LAN-ra ajánlunk. A szerverikonnal jelölt játékokhoz mi indítunk szervert.
 
-Széles játékpalettával várjuk a résztvevőket: az intenzív FPS meccsektől kezdve a stratégiai kihívásokon át egészen a vicces party játékokig mindenkinek találunk valamit. Akár hardcore gamer vagy, akár csak lazítani jöttél, mindenkinek van helye nálunk!
-
-Itt találod a LAN partyhoz ajánlott játéklistát. A szerver ikonnal jelölt játékokhoz mi biztosítunk legalább egy szervert.
-
-[Érkezés előtt: játékok, frissítések és szoftveres felkészülés](https://care.ctrl-alt-gg.hu/software/)
+[Érkezés előtt: játékok, frissítések és szoftveres felkészülés](https://care.ctrl-alt-gg.hu/software/before-you-arrive/)
 
 ## Ingyenes játékok
 
@@ -16,6 +13,7 @@ Itt találod a LAN partyhoz ajánlott játéklistát. A szerver ikonnal jelölt 
 - ![League of Legends](lol.jpg) [League of Legends](https://www.leagueoflegends.com/)
 - ![SCP: Secret Laboratory](scp.jpg) [SCP: Secret Laboratory*](https://store.steampowered.com/app/700330/SCP_Secret_Laboratory/)
 - ![Alien Swarm](alien-swarm.jpg) [Alien Swarm](https://store.steampowered.com/app/630/Alien_Swarm/)
+- ![Team Fortress 2](tf2.jpg) [Team Fortress 2](https://store.steampowered.com/app/440/Team_Fortress_2/)
 - ![Xonotic](xonotic.jpg) [Xonotic*](https://xonotic.org/)
 - ![OpenArena](openarena.jpg) [OpenArena*](https://openarena.ws/)
 - ![TrackMania Nations Forever](trackmania.jpg) [TrackMania Nations Forever](https://store.steampowered.com/app/11020/TrackMania_Nations_Forever/)
@@ -43,6 +41,6 @@ Itt találod a LAN partyhoz ajánlott játéklistát. A szerver ikonnal jelölt 
 
 Ha már ott vagy, csatlakozz ahhoz a játékhoz, amihez kedved van. A szórakozáson kívül semmi sem kötelező!
 
-## Konzol Kuckó
+## Konzolsarok
 
-Nem csak PC-játékosokra gondoltunk! A rendezvényen egy Xbox Series X konzol is várja azokat, akik inkább kontrollerrel a kezükben érzik otthon magukat. A Game Pass Ultimate hozzáféréssel rengeteg játék közül válogathattok. Két kontroller áll rendelkezésre, így tökéletes helyszín split-screen meccsekhez vagy co-op kalandokhoz. A kényelmes ülőhely és nagy képernyő garantálja a lazabb, kanapéról játszható élményt.
+Ha inkább kontrollerrel játszol, egy Xbox Series X is vár Game Pass Ultimate-tel és két kontrollerrel, úgyhogy osztott képernyős meccsekre és co-opra is jó. Kényelmes ülőhely és nagy képernyő tartozik hozzá.

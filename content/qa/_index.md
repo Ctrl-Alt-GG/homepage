@@ -1,22 +1,23 @@
 ---
-title: "GY.I.K."
+title: "Gyakori kérdések"
+summary: "Mibe kerül, lesz-e internet és kaja, és hogyan jutsz haza: válaszok a leggyakoribb kérdésekre a Ctrl-Alt-GG LAN-ról."
 ---
 
 {{< faq >}}
 
-## Lesz internet elérés?
+## Lesz internet?
 
-Igen lesz. DE ettől függetlenül megkérünk hogy a játékokat amikkel játszani szeretnél már otthon töltsd le! Emellett mindenképp frissítsd az operációs rendszered is az esemény előtt. Kínos lenne, ha neked a töltőcsíkot kellene nézned, amíg a többiek játszanak.
+Igen, lesz. De ettől függetlenül megkérünk, hogy a játékokat, amikkel játszani szeretnél, már otthon töltsd le! Emellett mindenképp frissítsd az operációs rendszered is az esemény előtt. Kínos lenne, ha neked a töltőcsíkot kellene nézned, amíg a többiek játszanak. A Care [érkezés előtti ellenőrzőlistája](https://care.ctrl-alt-gg.hu/software/before-you-arrive/) lépésről lépésre végigvezet azon, mit érdemes otthon elintézni.
 
 ## Miért kell ezért fizetni?
 
-Sajnos bizonyos assetekért, mint a terem fizetni kell. Ezt a költséget osztjuk el egymás közt testvériesen.
+A terem bérleti díját közösen fizetjük.
 
-## Lesz kaja ellátás?
+## Lesz kaja?
 
-Nem. Alapvetően ezt mindenkire rábízzuk, hogy oldja meg.
+Nem, az étkezést mindenki maga oldja meg.
 
-Ha van rá igény, akkor összedobhatjuk a pénzt, csinálhatunk közös pizza rendelést, vagy hasonlót. Erről majd a helyszínen.
+Ha van rá igény, összedobhatjuk a pénzt egy közös pizzarendelésre vagy hasonlóra. Ezt majd a helyszínen beszéljük meg.
 
 ## Lesz bármilyen ellátás?
 
@@ -24,16 +25,16 @@ Nem. A helyszínen sem ételt, sem italt, sem nasit, sem hűtőt nem biztosítun
 
 ## Csak ezek a játékok lesznek?
 
-Határozottan Nem! Egyrészt, Discordon a #general-ban javasolhattál (és még mindig javasolhatsz) játékokat, ezeket komolyan vesszük, amit meg tudunk valósítani azt valószínűleg meg is fogjuk.
+Határozottan nem! Játékot a Discord-szerverünk #general csatornáján javasolhatsz. Ezeket komolyan vesszük, és amit meg tudunk valósítani, azt valószínűleg meg is fogjuk. A Discord nem nyilvános: a meghívót attól kérd, aki a LAN-ra meghívott, vagy írj a [szervezőknek]({{< relref "/aboutus/" >}}).
 
-Másrészt ha te pár barátoddal egy olyan játékkal szeretnél játszani, amire mi nem gondoltunk, senki nem fogja megtiltani neked.
+Ha pedig pár barátoddal olyan játékkal szeretnél játszani, amire mi nem gondoltunk, senki nem fogja megtiltani.
 
 ## Mennék, de nem tudom elvinni a gépem...
 
-Sajnos ebben nem biztos, hogy mi, a szervezők, közvetlenül tudunk segíteni. De ha ilyesmi problémád van, mindenképpen vesd fel a többi résztvevő előtt! Bízz a közösség erejében! Biztosan lesz valaki, aki tud majd segíteni neked valamilyen formában. Nyugodtan dobd be a témát Discordra, biztos egymásra fogtok találni!
+Ebben mi, a szervezők, sajnos nem biztos, hogy közvetlenül tudunk segíteni. De ha ilyen gondod van, mindenképp szólj a többi résztvevőnek is, mert jó eséllyel lesz valaki, aki segíteni tud. Dobd be a témát a Discordon!
 
 ## Hol tudok aludni?
 
-Alvásra nincs lehetőség a helyszínen. A helyszín Budapesten van, ezért könnyen haza tudsz ugrani.
+A helyszínen nincs lehetőség alvásra. Ha sokáig maradsz, indulás előtt tervezd meg, hogyan jutsz haza: nézd meg, mi jár éjszaka, beszélj össze valakivel, aki autóval jön, vagy foglalj szállást a közelben.
 
 {{< /faq >}}

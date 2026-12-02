@@ -1,21 +1,19 @@
 ---
-title: "Recommended Games"
+title: "Recommended games"
+summary: "Free and paid games we recommend for the Ctrl-Alt-GG LAN, with a server icon on the ones we host a server for."
 ---
 
-The true essence of a LAN party isn't just in the gaming itself, but in the communal experience of sitting together, playing together, and having fun together. We can battle, compete, and cooperate over a local network, just like in the good old days, when the online world wasn't so dominant.
+Here's what we recommend playing at the LAN. We'll run a server for each game marked with a server icon.
 
-We welcome participants with a wide selection of games: from intense FPS battles to strategic challenges to hilarious party games, we've got something for everyone. Whether you're a hardcore gamer or just here to relax, there's a place for you here!
+[Before you arrive: games, updates and software preparation](https://care.ctrl-alt-gg.hu/en/software/before-you-arrive/)
 
-Here's the list of games we recommend for the LAN party. We'll host at least one server for games marked with the server icon.
-
-[Before you arrive: games, updates and software preparation](https://care.ctrl-alt-gg.hu/en/software/)
-
-## Free Games
+## Free games
 
 - ![Counter-Strike 2](cs2.jpg) [Counter-Strike 2*](https://store.steampowered.com/app/730/CounterStrike_2/)
 - ![League of Legends](lol.jpg) [League of Legends](https://www.leagueoflegends.com/)
 - ![SCP: Secret Laboratory](scp.jpg) [SCP: Secret Laboratory*](https://store.steampowered.com/app/700330/SCP_Secret_Laboratory/)
 - ![Alien Swarm](alien-swarm.jpg) [Alien Swarm](https://store.steampowered.com/app/630/Alien_Swarm/)
+- ![Team Fortress 2](tf2.jpg) [Team Fortress 2](https://store.steampowered.com/app/440/Team_Fortress_2/)
 - ![Xonotic](xonotic.jpg) [Xonotic*](https://xonotic.org/)
 - ![OpenArena](openarena.jpg) [OpenArena*](https://openarena.ws/)
 - ![TrackMania Nations Forever](trackmania.jpg) [TrackMania Nations Forever](https://store.steampowered.com/app/11020/TrackMania_Nations_Forever/)
@@ -25,7 +23,7 @@ Here's the list of games we recommend for the LAN party. We'll host at least one
 - ![Beyond All Reason](beyond-all-reason.jpg) [Beyond All Reason](https://www.beyondallreason.info/)
 {.cag-game-cards}
 
-## Paid Games
+## Paid games
 
 - ![Counter-Strike: Source](css.jpg) [Counter-Strike: Source*](https://store.steampowered.com/app/240/CounterStrike_Source/)
 - ![Minecraft](minecraft.jpg) [Minecraft*](https://www.minecraft.net/)
@@ -43,6 +41,6 @@ Here's the list of games we recommend for the LAN party. We'll host at least one
 
 Once you're there, join whichever game you feel like playing. Nothing is mandatory besides having fun!
 
-## Console Corner
+## Console corner
 
-We didn't just think about PC gamers! The event will also feature an Xbox Series X console for those who prefer a controller in their hands. With Game Pass Ultimate access, you can choose from tons of games. Two controllers are available, making it the perfect spot for split-screen matches or co-op adventures. Comfortable seating and a large screen guarantee a more relaxed, couch-based gaming experience.
+If you'd rather play with a controller, there's an Xbox Series X with Game Pass Ultimate and two controllers, so it works for split-screen matches and co-op. It comes with comfy seating and a big screen.

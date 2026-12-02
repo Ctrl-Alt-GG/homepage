@@ -44,8 +44,6 @@
   translation: "Figure"
 - id: javascript_is_required
   translation: "JavaScript is required"
-- id: polaroid_open_aria
-  translation: "Open the photo full screen"
 - id: polaroid_viewer_aria
   translation: "Photo viewer"
 - id: polaroid_viewer_close
@@ -84,12 +82,6 @@
   translation: "Spawn"
 - id: family_lobby
   translation: "Lobby"
-- id: family_care_desc
-  translation: "Technical help and guides"
-- id: family_spawn_desc
-  translation: "LAN portal: servers, streams and tournaments"
-- id: family_lobby_desc
-  translation: "Sign in to Lobby"
 - id: care_cta_title
   translation: "Need a hand?"
 - id: care_cta_desc
@@ -101,7 +93,7 @@
 - id: opens_new_tab
   translation: "opens in a new tab"
 - id: social_channels_heading
-  translation: "Follow Us"
+  translation: "Follow us"
 - id: transit_mode_bus
   translation: "Bus"
 - id: transit_mode_night_bus
@@ -184,3 +176,23 @@
   translation: "Our community group on Steam"
 - id: footer_social_label
   translation: "Social channels"
+- id: image_open_full
+  translation: "(open full size)"
+- id: gallery_viewer_aria
+  translation: "Image viewer"
+- id: gallery_viewer_close
+  translation: "Close"
+- id: gallery_viewer_prev
+  translation: "Previous image"
+- id: gallery_viewer_next
+  translation: "Next image"
+- id: venue_address_label
+  translation: "Address:"
+- id: venue_map_aria
+  translation: "Interactive map of the venue"
+- id: not_found_title
+  translation: "Page not found"
+- id: not_found_text
+  translation: "The address may have a typo, or the page has moved since."
+- id: not_found_home
+  translation: "Go to the English homepage"

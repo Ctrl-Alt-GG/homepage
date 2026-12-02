@@ -1,91 +1,36 @@
-{{ $page := . }}
+{{- /*
+  schema.html: JSON-LD for the recap episodes, the only pages that are
+  articles. Other pages publish no structured data rather than claim to be
+  something they are not. `cag.pages.disable_auto_schema` turns it off.
 
-{{ $auto := $page.Param "cag.pages.disable_auto_schema" | not }}
-{{ $pageBase := $page.Param "cag.pages.base_schema" }}
-{{ $siteBase := $page.Param "cag.site.base_schema" }}
+  Keys are written here instead of read from hugo.yaml because Hugo lowercases
+  config keys, and schema.org property names are case sensitive.
 
-{{ range $page.Param "cag.site.schemas" }}
-    <script type="application/ld+json">{{ merge $siteBase . | jsonify | safeJS }}</script>
-{{ end }}
+  isAccessibleForFree is true for these pages because anyone can read a recap.
+  It says nothing about the event, whose venue cost the attendees share.
+*/ -}}
+{{- $page := . -}}
+{{- $isRecap := and (eq $page.Section "recap") (eq $page.Kind "page") -}}
 
-{{ range $page.Param "cag.pages.schemas" }}
-    <script type="application/ld+json">{{ merge $pageBase . | jsonify | safeJS }}</script>
-{{ end }}
-
-{{ if $auto }}
-    {{ $copyright := site.Copyright | markdownify | plainify | htmlUnescape }}
-    {{ $created := $page.Date }}
-    {{ $description := $page.Description | markdownify | plainify | htmlUnescape }}
-    {{ $expires := cond (not $page.ExpiryDate.IsZero) $page.ExpiryDate false }}
-    {{ $language := site.LanguageCode }}
-    {{ $modified := cond (not $page.Lastmod.IsZero) $page.Lastmod false }}
-    {{ $published := cond (and (not $page.PublishDate.IsZero) (ne $page.Date $page.PublishDate)) $page.PublishDate false }}
-    {{ $schema := newScratch }}
-    {{ $section := $page.CurrentSection.Title | markdownify | plainify | htmlUnescape }}
-    {{ $summary := $page.Summary | markdownify | plainify | htmlUnescape | chomp }}
-    {{ $time := printf "PT%dM" $page.ReadingTime }}
-    {{ $title := $page.Title | markdownify | plainify | htmlUnescape }}
-    {{ $words := $page.WordCount }}
-
-    {{ $schema.Set "@context" "https://schema.org" }}
-    {{ $schema.Set "@type" "Article" }}
-    {{ $schema.Set "url" $page.Permalink }}
-
-    {{ with $summary }}
-        {{ $schema.Set "abstract" . }}
-    {{ end }}
-
-    {{ with $description }}
-        {{ $schema.Set "alternativeHeadline" . }}
-    {{ end }}
-
-    {{ with $section }}
-        {{ $schema.Set "articleSection" . }}
-    {{ end }}
-
-    {{ with $copyright }}
-        {{ $schema.Set "copyrightNotice" . }}
-    {{ end }}
-
-    {{ with $created }}
-        {{ $schema.Set "dateCreated" . }}
-    {{ end }}
-
-    {{ with $modified }}
-        {{ $schema.Set "dateModified" . }}
-    {{ end }}
-
-    {{ with $published }}
-        {{ $schema.Set "datePublished" . }}
-    {{ end }}
-
-    {{ with $description }}
-        {{ $schema.Set "description" . }}
-    {{ end }}
-
-    {{ with $expires }}
-        {{ $schema.Set "expiresAt" . }}
-    {{ end }}
-
-    {{ with $title }}
-        {{ $schema.Set "headline" . }}
-    {{ end }}
-
-    {{ with $language }}
-        {{ $schema.Set "inLanguage" . }}
-    {{ end }}
-
-    {{ with $title }}
-        {{ $schema.Set "name" . }}
-    {{ end }}
-
-    {{ with $time }}
-        {{ $schema.Set "timeRequired" . }}
-    {{ end }}
-
-    {{ with $words }}
-        {{ $schema.Set "wordCount" . }}
-    {{ end }}
-
-    <script type="application/ld+json">{{ merge $pageBase $schema.Values | jsonify | safeJS }}</script>
-{{ end }}
+{{- if and $isRecap (not ($page.Param "cag.pages.disable_auto_schema")) -}}
+  {{- $schema := dict
+        "@context" "https://schema.org"
+        "@type" "Article"
+        "headline" ($page.Title | markdownify | plainify | htmlUnescape)
+        "description" (partial "func/page-description.html" $page)
+        "inLanguage" site.LanguageCode
+        "url" $page.Permalink
+        "isAccessibleForFree" true
+        "publisher" (dict "@type" "Organization" "name" (site.Title | markdownify | plainify | htmlUnescape) "url" site.Home.Permalink)
+  -}}
+  {{- with partial "func/share-image.html" $page -}}
+    {{- $schema = merge $schema (dict "image" .image.Permalink) -}}
+  {{- end -}}
+  {{- with $page.PublishDate -}}
+    {{- $schema = merge $schema (dict "datePublished" (.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- with $page.Lastmod -}}
+    {{- $schema = merge $schema (dict "dateModified" (.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  <script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>
+{{- end -}}

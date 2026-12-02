@@ -5,7 +5,7 @@ weight: 30
 draft: true
 ---
 
-A Ctrl-Alt-GG következő helyszíne a **DISTR3CT Event Cube** (Budapest III., Nagymihály utca 2.). Az eseménytér autóval és tömegközlekedéssel is könnyen megközelíthető.
+A Ctrl-Alt-GG következő helyszíne a **DISTR3CT Event Cube** (1037 Budapest, Kalap utca 14.). Az eseménytér autóval és tömegközlekedéssel is könnyen megközelíthető.
 
 {{< cag/polaroid src="entrance.webp" alt="A DISTR3CT Event Cube épülete a Nagymihály utca felől" caption="DISTR3CT Event Cube, Óbuda" kicker="Kalap utca, 1991" heading="Előbb gyár volt, aztán diszkó" >}}
 1991-ben a korábbi gyárépületből mindössze pár hónap alatt épült meg a III. kerület legfelkapottabb diszkója, a High Life. Nyári hétvégeken méteres sor kígyózott a Kalap utcában, néha még dugót is okozva.
@@ -21,7 +21,7 @@ Az esemény bejárata <strong>nem az épület főbejárata</strong>, hanem a Nag
 
 {{< features heading="Megközelítés" variant="split" >}}
   {{< card title="DISTR3CT Event Cube térképen" >}}
-{{< cag/venue-map lat="47.5513926" lng="19.0354529" address="1037 Budapest, Nagymihály utca 2." >}}
+{{< cag/venue-map lat="47.5513926" lng="19.0354529" address="1037 Budapest, Kalap utca 14." >}}
   {{< /card >}}
 
   {{< card title="Ingyenes parkolás" >}}

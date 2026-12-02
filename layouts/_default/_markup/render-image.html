@@ -4,7 +4,9 @@
   Resolution order for the image resource:
     1. Page-bundle resource (local file alongside the content file)
     2. Global asset (assets/ directory)
-    3. Remote URL looked up from data/games.yaml by filename stem
+    3. Game cover looked up from data/games.yaml by filename stem, fetched at
+       build time by layouts/partials/game-image.html (the build fails when a
+       cover cannot be fetched)
 
   Raster images are resized to at most 460 px wide and converted to WebP for
   performance.  The output <img> carries loading="lazy" and decoding="async".
@@ -15,10 +17,7 @@
   loading="lazy" and decoding="async", including intrinsic width/height when
   the SVG declares them (to prevent CLS).
 
-  If the image cannot be resolved, a plain <img src="..."> fallback is emitted.
-  For game images (resolved via data/games.yaml), the fallback uses the original
-  remote URL so the page remains usable even when the remote fetch fails, and the
-  alt comes from that entry's per-language description.
+  Anything else that cannot be resolved falls back to a plain <img src="...">.
 */ -}}
 
 {{- $alt    := .PlainText | markdownify | plainify | htmlUnescape -}}
@@ -27,9 +26,7 @@
 {{- $page   := .Page -}}
 
 {{- $resource := "" -}}
-{{- $isGameImage := false -}}
-{{- $remoteURL := "" -}}
-{{- $gameAlt := "" -}}
+{{- $game := dict -}}
 
 {{- /* 1. Page-bundle resource */ -}}
 {{- with $page.Resources.Get $src -}}
@@ -43,48 +40,36 @@
   {{- end -}}
 {{- end -}}
 
-{{- /* 3. Remote URL via data/games.yaml, keyed by the filename stem */ -}}
+{{- /* 3. Game cover via data/games.yaml, keyed by the filename stem */ -}}
 {{- if not $resource -}}
   {{- $slug := path.Base $src | strings.TrimSuffix (path.Ext $src) -}}
-  {{- $game := partial "game-image.html" (dict "slug" $slug) -}}
-  {{- $remoteURL = $game.url -}}
-  {{- $gameAlt = $game.alt -}}
+  {{- $game = partial "game-image.html" (dict "slug" $slug) -}}
   {{- with $game.resource -}}
     {{- $resource = . -}}
-    {{- $isGameImage = true -}}
   {{- end -}}
 {{- end -}}
 
 {{- /* Render */ -}}
-{{- /* Game covers describe the artwork from data/games.yaml rather than reusing the
-       markdown alt, which is only ever the game name that the adjacent link already
-       carries. The description is what a screen reader user actually gains here. */ -}}
-{{- with $gameAlt -}}
-  {{- $alt = . -}}
-{{- end -}}
-{{- if $resource -}}
+{{- if $game.resource -}}
+  {{- /* Game covers describe the artwork from data/games.yaml rather than reusing the
+         markdown alt, which is only ever the game name that the adjacent link already
+         carries. The description is what a screen reader user actually gains here.
+         Fill to Steam header dimensions (460x215) so nothing is cropped client-side,
+         from the entry's anchor. */ -}}
+  {{- $img := $resource.Fill (printf "460x215 webp %s" $game.anchor) | fingerprint -}}
+<img src="{{ $img.RelPermalink }}" alt="{{ $game.alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async" width="{{ $img.Width }}" height="{{ $img.Height }}">
+{{- else if $resource -}}
   {{- $isSVG := in (lower $resource.MediaType.SubType) "svg" -}}
   {{- if $isSVG -}}
 <img src="{{ $resource.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async"{{ with $resource.Width }} width="{{ . }}"{{ end }}{{ with $resource.Height }} height="{{ . }}"{{ end }}>
-  {{- else if $isGameImage -}}
-    {{- /* Game card images: fill to Steam header dimensions (460×215) so nothing is cropped client-side */ -}}
-    {{- $img := $resource.Fill "460x215 webp" -}}
-    {{- $img = fingerprint $img -}}
-<img src="{{ $img.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async" width="{{ $img.Width }}" height="{{ $img.Height }}">
   {{- else -}}
     {{- $w := 460 -}}
     {{- if and (gt $resource.Width 0) (lt $resource.Width 460) -}}
       {{- $w = $resource.Width -}}
     {{- end -}}
-    {{- $img := $resource.Resize (printf "%dx webp" $w) -}}
-    {{- $img = fingerprint $img -}}
+    {{- $img := $resource.Resize (printf "%dx webp" $w) | fingerprint -}}
 <img src="{{ $img.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async" width="{{ $img.Width }}" height="{{ $img.Height }}">
   {{- end -}}
 {{- else -}}
-  {{- if $remoteURL -}}
-    {{- /* Remote game-image URL from data/games.yaml: use Steam header aspect ratio (460×215) */ -}}
-<img src="{{ $remoteURL | safeURL }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async" width="460" height="215">
-  {{- else -}}
 <img src="{{ $src | safeURL }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }}>
-  {{- end -}}
 {{- end -}}

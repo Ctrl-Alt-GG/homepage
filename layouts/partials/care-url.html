@@ -1,0 +1,16 @@
+{{- /*
+  care-url.html: a link into Ctrl-Alt-GG Care in the reader's language. Care
+  is laid out like this site: Hungarian at the root, English under /en/.
+  Spawn and Lobby have no English version, so they need no routing.
+
+  Params (dict keys):
+    lang (required): language key of the current page, e.g. "en".
+    path (optional): path inside Care, e.g. "software/before-you-arrive/".
+
+  Returns the absolute URL.
+*/ -}}
+{{- $url := "https://care.ctrl-alt-gg.hu/" -}}
+{{- if ne .lang "hu" -}}
+  {{- $url = printf "%s%s/" $url .lang -}}
+{{- end -}}
+{{- return printf "%s%s" $url (.path | default "") -}}
