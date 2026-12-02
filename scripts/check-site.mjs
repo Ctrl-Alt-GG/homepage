@@ -80,9 +80,13 @@ function decodeEntities(value) {
 
 function parseTags(html) {
   // Script and style bodies, and comments, are not markup.
-  const markup = html
-    .replace(/<!--[\s\S]*?-->/g, '')
-    .replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2>)/gi, '$1$3');
+  let markup = html;
+  let previous;
+  do {
+    previous = markup;
+    markup = markup.replace(/<!--[\s\S]*?-->/g, '');
+  } while (markup !== previous);
+  markup = markup.replace(/(<(script|style)\b[^>]*>)[\s\S]*?(<\/\2>)/gi, '$1$3');
   const tags = [];
   for (const match of markup.matchAll(/<([a-zA-Z][a-zA-Z0-9-]*)\b((?:"[^"]*"|'[^']*'|[^'">])*)>/g)) {
     const attrs = {};
