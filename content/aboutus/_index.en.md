@@ -3,7 +3,7 @@ title: "About us"
 summary: "Who organises Ctrl-Alt-GG, and how to reach us if you have a question."
 ---
 
-{{< cag/image height="10rem" src="logo-turkix-hollow.svg" alt="Turkix logo emblem" >}}
+{{< cag/image class="h-40" src="logo-turkix-hollow.svg" alt="Turkix logo emblem" >}}
 
 If you have any further questions about the event, the easiest way is to reach out to whoever invited you.
 

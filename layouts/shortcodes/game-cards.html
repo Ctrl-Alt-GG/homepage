@@ -1,36 +1,28 @@
 {{- /*
-  Renders one group of the Recommended games page as a grid of game cards
-  that open in place. A closed card shows the cover, the game's name and a
-  chevron; an open one adds two sentences about the game, our tournament and
-  server plans for the next LAN, and a button to where the game is sold or
-  downloaded. Every word and link comes from data/games.yaml, checked by
+  Renders one group of the Recommended games page as a grid of game cards.
+  They follow the site's link cards (the social channel and map link cards,
+  card.html with an href): a brand bar across the top, the title in brand
+  red, and the same lift, border and glow. A card shows the cover, the
+  game's name, a line for each thing we plan for the next LAN (a
+  tournament, a server) and a sentence or two about the game. Every word
+  and link comes from data/games.yaml, checked by
   layouts/partials/func/games.html, and from the i18n tables, so both
   languages render the same list.
 
-  Each card is a native <details>: the browser handles mouse, touch, Enter
-  and Space, reports the expanded state, and does it all without JavaScript.
-  Cards open independently. items-start keeps the other cards in a row at
-  their own height, anchored to its top, while later rows move down.
+  The store link is the card's only control: an empty <a> laid over the
+  whole card, named for the store and the game. Anywhere on the card is a
+  click target, a screen reader hears one link, and the site-wide
+  :focus-visible outline draws around the whole card. The link takes the
+  focus-ring colour as its own colour, so that outline is the usual blue. It
+  carries cag-contrast-keep because the high-contrast view would otherwise
+  paint it solid black over the card it covers. The plan lines are plain
+  text, not chips, so nothing inside the card looks like a second control.
 
-  The panel's height animates through ::details-content: its one grid row
-  goes from 0fr to 1fr, and content-visibility, which the browser switches
-  to hidden on a closed <details>, transitions discretely so the content
-  stays painted until the panel has shut. The wrapper in that row (min-h-0)
-  has no border or spacing of its own, so it reaches zero height without a
-  jump; the element inside it carries them. ::details-content does the
-  clipping, not the wrapper: grid resolves a fractional row against the box
-  it has just sized, so mid-way the wrapper is only f x f of the panel while
-  the box is f, and a clipping wrapper would leave a blank strip above the
-  card's bottom edge. With reduced motion the panel opens and closes at once.
+  The bar is a background band, not a ::before clipped by overflow-hidden as
+  on the other cards: clipping would hide the link's focus outline too.
 
-  The summary's accessible name is the game's name (aria-labelledby), and
-  the cover's description is its accessible description, so a screen reader
-  does not read the artwork before the name.
-
-  The site-wide :focus-visible rule outlines in currentColor and sits outside
-  the cascade layers, so outline utilities cannot override it. The store
-  buttons take the focus-ring colour as their own colour, which makes their
-  outline visible on a light card, and keep the white label in a child.
+  A tournament game gets a gold bar and spans both columns from md up; from
+  lg its text sits beside the cover.
 
   Params (named):
     group (string, required): "free" or "paid", the `group` of the
@@ -42,54 +34,47 @@
     {{< game-cards group="free" >}}
 */ -}}
 {{- $page := .Page -}}
-{{- $statusLines := slice
-  (dict "field" "tournament" "icon" "trophy" "colour" "text-accent-500")
-  (dict "field" "lan_server" "icon" "server" "colour" "text-brand-500")
--}}
-<ul class="cag-game-cards mt-4 mb-6 grid list-none grid-cols-[repeat(auto-fill,minmax(14.5rem,1fr))] items-start gap-4 p-0">
+<ul class="cag-game-cards m-0 mb-8 grid list-none gap-4 p-0 md:grid-cols-2">
   {{- range partial "func/games.html" (dict "group" (.Get "group")) }}
-  {{- $game := . }}
-  {{- $id := printf "cag-games-%d-%s" $.Ordinal .slug }}
   {{- $cover := partial "game-image.html" (dict "slug" .slug "size" "460x215") }}
   {{- $tournament := eq .tournament "planned" }}
+  {{- $server := eq .lan_server "planned" }}
   {{- $store := partial "func/link-target.html" (dict "url" .store.url "page" $page) }}
-  <li class="block">
-    <details class="group rounded-card border bg-surface-card transition-card {{ if $tournament }}border-tournament-card-border has-[>summary:hover]:border-tournament-card-hover-border has-[>summary:hover]:shadow-tournament-card-hover{{ else }}border-border has-[>summary:hover]:border-game-card-hover-border has-[>summary:hover]:shadow-game-card-hover{{ end }} details-content:grid details-content:grid-rows-[0fr] details-content:overflow-clip open:details-content:grid-rows-[1fr] details-content:transition-[grid-template-rows,content-visibility] details-content:transition-discrete details-content:duration-200 details-content:ease-out motion-reduce:details-content:transition-none">
-      <summary class="block list-none rounded-[calc(var(--radius-card)-1px)] group-open:rounded-b-none hover:text-brand-500 [&::-webkit-details-marker]:hidden" aria-labelledby="{{ $id }}" aria-describedby="{{ $id }}-cover">
-        <span class="relative block overflow-hidden rounded-t-[calc(var(--radius-card)-1px)] before:absolute before:inset-x-0 before:top-0 before:h-[2px] before:bg-linear-to-r before:content-[''] {{ if $tournament }}before:from-accent-500 before:to-accent-400{{ else }}before:from-brand-600 before:to-brand-500{{ end }}">
-          <img id="{{ $id }}-cover" class="block aspect-[460/215] h-auto w-full bg-surface-alt object-cover" src="{{ $cover.image.RelPermalink }}" alt="{{ $cover.alt }}" width="{{ $cover.image.Width }}" height="{{ $cover.image.Height }}" loading="lazy" decoding="async">
+  {{- $card := "from-brand-600 to-brand-500 hover:border-game-card-hover-border hover:shadow-game-card-hover" }}
+  {{- $head := "" }}
+  {{- $art := "" }}
+  {{- $text := "" }}
+  {{- if $tournament }}
+  {{- /* From lg the name and the text sit in the middle two of four rows
+       beside the cover, so the outer two share its spare height. */}}
+  {{- $card = "from-accent-500 to-accent-400 hover:border-accent-500/50 hover:shadow-[0_8px_24px_color-mix(in_srgb,var(--color-accent-500)_25%,transparent)] md:col-span-2 lg:grid-cols-[minmax(0,460px)_minmax(0,1fr)] lg:grid-rows-[1fr_auto_auto_1fr]" }}
+  {{- $head = "lg:row-start-2" }}
+  {{- $art = "lg:row-span-4" }}
+  {{- $text = "lg:col-span-1 lg:col-start-2 lg:row-start-3" }}
+  {{- end }}
+  <li class="group relative grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] content-start gap-x-4 gap-y-3 rounded-card border border-border bg-surface-card bg-linear-to-r bg-[length:100%_3px] bg-no-repeat px-5 pt-[1.1rem] pb-5 transition-[translate,box-shadow,border-color] duration-250 ease-brand hover:-translate-y-[3px] motion-reduce:hover:translate-y-0 md:grid-cols-2 {{ $card }}">
+    <div class="col-start-2 row-start-1 flex min-w-0 flex-col items-start gap-1 self-center {{ $head }}">
+      <h3 class="m-0 border-0 p-0 text-[1.05rem] leading-snug font-bold wrap-break-word text-brand-500 dark:text-brand-300{{ if $tournament }} lg:text-2xl{{ end }}">{{ .name }}</h3>
+      {{- if or $tournament $server }}
+      <p class="m-0 mt-1 flex flex-wrap gap-x-3 gap-y-1 text-[0.8rem] leading-snug font-semibold">
+        {{- if $tournament }}
+        <span class="inline-flex items-center gap-1.5 text-amber-800 dark:text-accent-400">
+          {{- partial "icon.html" (dict "name" "trophy" "class" "size-4 shrink-0 text-accent-500 dark:text-accent-400") -}}
+          {{ i18n "game_tournament_planned" -}}
         </span>
-        <span class="flex items-center justify-between gap-2 px-[1.1rem] py-2.5">
-          <span id="{{ $id }}" class="flex min-h-[2lh] items-center text-sm leading-snug font-semibold">{{ .name }}</span>
-          {{ partial "icon.html" (dict "name" "chevron-down" "class" "size-4 shrink-0 transition-transform duration-200 ease-out group-open:rotate-180 motion-reduce:transition-none") }}
+        {{- end }}
+        {{- if $server }}
+        <span class="inline-flex items-center gap-1.5">
+          {{- partial "icon.html" (dict "name" "server" "class" "size-4 shrink-0 text-brand-600 dark:text-brand-300") -}}
+          {{ i18n "game_lan_server_planned" -}}
         </span>
-      </summary>
-      <div class="min-h-0">
-        <div class="flex flex-col gap-3 border-t border-border px-[1.1rem] pt-3 pb-4 text-sm">
-          <p class="m-0 leading-relaxed">{{ .description }}</p>
-          <ul class="m-0 flex list-none flex-col gap-1.5 p-0">
-            {{- range $statusLines }}
-            {{- $status := index $game .field }}
-            {{- $planned := eq $status "planned" }}
-            <li class="flex items-start gap-2{{ if $planned }} font-semibold{{ end }}">
-              {{ partial "icon.html" (dict "name" .icon "class" (printf "mt-0.5 size-4 shrink-0 %s" (cond $planned .colour "text-on-surface/55"))) }}
-              <span>{{ i18n (printf "game_%s_%s" .field $status) }}</span>
-            </li>
-            {{- end }}
-          </ul>
-          <a class="mt-1 flex items-center justify-center gap-2 rounded-pill border border-transparent px-4 py-2.5 font-semibold text-(--focus-ring) no-underline transition-colors duration-200 {{ if eq .store.via "steam" }}bg-linear-to-r from-sky-700 to-blue-600 hover:from-sky-800 hover:to-blue-700{{ else }}bg-brand-600 hover:bg-brand-700{{ end }}" href="{{ .store.url }}"{{ with $store.rel }} rel="{{ . }}"{{ end }}{{ if $store.newTab }} target="_blank"{{ end }}>
-            {{- if eq .store.via "steam" }}
-            {{ partial "icon.html" (dict "name" "social-steam" "class" "size-5 shrink-0 text-white") }}
-            {{- end }}
-            <span class="text-white">{{ i18n (printf "game_view_on_%s" .store.via) }}</span><span class="sr-only">: {{ .name }}{{ if $store.newTab }} ({{ i18n "opens_new_tab" }}){{ end }}</span>
-          </a>
-          {{- with .site }}
-          {{- $site := partial "func/link-target.html" (dict "url" . "page" $page) }}
-          <a class="self-center text-xs text-link underline decoration-link/40 underline-offset-2 transition-colors duration-200 hover:text-link-hover hover:decoration-link-hover" href="{{ . }}"{{ with $site.rel }} rel="{{ . }}"{{ end }}{{ if $site.newTab }} target="_blank"{{ end }}>{{ i18n "game_official_site" }}<span class="sr-only">: {{ $game.name }}{{ if $site.newTab }} ({{ i18n "opens_new_tab" }}){{ end }}</span></a>
-          {{- end }}
-        </div>
-      </div>
-    </details>
+        {{- end }}
+      </p>
+      {{- end }}
+    </div>
+    <img class="col-start-1 row-start-1 block aspect-[460/215] h-auto w-full self-start rounded-md object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10 {{ $art }}" src="{{ $cover.image.RelPermalink }}" alt="{{ $cover.alt }}" width="{{ $cover.image.Width }}" height="{{ $cover.image.Height }}" loading="lazy" decoding="async">
+    <p class="col-span-2 m-0 text-sm leading-[1.65] text-on-surface/75 {{ $text }}">{{ .description }}</p>
+    <a class="cag-contrast-keep absolute inset-0 rounded-card text-focus-ring" href="{{ .store.url }}"{{ with $store.rel }} rel="{{ . }}"{{ end }}{{ if $store.newTab }} target="_blank"{{ end }}><span class="sr-only">{{ i18n (printf "game_view_on_%s" .store.via) }}: {{ .name }}{{ if $store.newTab }} ({{ i18n "opens_new_tab" }}){{ end }}</span></a>
   </li>
   {{- end }}
 </ul>

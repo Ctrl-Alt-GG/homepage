@@ -13,7 +13,6 @@
     process       (string, optional): Hugo processing spec such as
                                        "fill 800x400 q80 Center".
     sizes, srcset (string, optional): explicit values; skip the computed ones.
-    width, height, maxwidth, maxheight, style (string, optional): inline sizing.
     loading       (string, optional, default "eager", or "lazy" in a gallery).
     fetchpriority (string, optional): e.g. "high" for the hero image.
     title         (string, optional).
@@ -32,11 +31,8 @@
 {{ $alt := .Get "alt" }}
 {{ $breakpoints := .Get "breakpoints" }}
 {{ $class := .Get "class" }}
-{{ $height := .Get "height" }}
 {{ $inGallery := and .Parent (eq .Parent.Name "cag/gallery") }}
 {{ $loading := .Get "loading" | default (cond $inGallery "lazy" "eager") }}
-{{ $maxHeight := .Get "maxheight" }}
-{{ $maxWidth := .Get "maxwidth" }}
 {{ $priority := .Get "fetchpriority" }}
 {{ $process := .Get "process" }}
 {{ $sizes := .Get "sizes" }}
@@ -45,9 +41,7 @@
     {{ errorf "layouts/shortcodes/cag/image.html: no src" }}
 {{ end }}
 {{ $srcset := .Get "srcset" }}
-{{ $style := .Get "style" }}
 {{ $title := .Get "title" }}
-{{ $width := .Get "width" }}
 {{ $page := .Page }}
 
 {{/* Resolve resource */}}
@@ -75,29 +69,6 @@
 {{ if not $alt }}
     {{ errorf "layouts/shortcodes/cag/image.html: %q has no alt text. Pass alt=\"...\" or give the resource a params.alt in the page front matter, describing what the image shows." $src }}
 {{ end }}
-
-{{/* Build inline style */}}
-{{ $styleSlice := slice }}
-{{ if and (or $height $maxHeight) (not (or $maxWidth $width)) }}
-    {{ $width = "auto" }}
-{{ end }}
-{{ if and (or $maxWidth $width) (not (or $height $maxHeight)) }}
-    {{ $height = "auto" }}
-{{ end }}
-
-{{ if $style }}
-    {{ range split $style ";" }}
-        {{ $s := . | strings.TrimLeft " " | strings.TrimRight " " }}
-        {{ if $s }}
-            {{ $styleSlice = $styleSlice | append $s }}
-        {{ end }}
-    {{ end }}
-{{ end }}
-{{ with $height }}{{ $styleSlice = $styleSlice | append (print "height: " .) }}{{ end }}
-{{ with $maxHeight }}{{ $styleSlice = $styleSlice | append (print "max-height: " .) }}{{ end }}
-{{ with $maxWidth }}{{ $styleSlice = $styleSlice | append (print "max-width: " .) }}{{ end }}
-{{ with $width }}{{ $styleSlice = $styleSlice | append (print "width: " .) }}{{ end }}
-{{ $computedStyle := delimit ($styleSlice | uniq | sort) "; " }}
 
 {{ $imgSrc := "" }}
 {{ $fullSrc := "" }}
@@ -195,8 +166,8 @@
         {{ if $bpSrcset }}
             {{ $computedSrcset = delimit $bpSrcset ", " }}
             {{ if $inGallery }}
-                {{/* Placeholder for layouts cag/gallery does not size (type
-                     "rows"): at most the full width of the content column. */}}
+                {{/* A placeholder: cag/gallery replaces it with the width of
+                     the slot the image lands in. */}}
                 {{ $computedSizes = "(min-width: 1280px) 1184px, calc(100vw - 2rem)" }}
             {{ else }}
                 {{ $bpSizes = $bpSizes | append (print $maxW "px") }}
@@ -218,9 +189,15 @@
 {{ end }}
 
 {{/* The <img> attributes stay in alphabetical order: cag/gallery reads height
-     before width. The link's hint text makes its name "<alt> (open full size)". */}}
-<div class="cag-shortcode-image">
-{{- if $inGallery }}<a class="cag-gallery-link block" href="{{ $fullSrc }}">{{ end -}}
-<img alt="{{ $alt }}" {{ with (printf "max-w-full h-auto %s" $class) }} class="{{ . }}" {{ end }} crossorigin="anonymous" {{ if $inGallery }} decoding="async" {{ end }} {{ if and $priority (ne $priority "auto") }} fetchpriority="{{ $priority }}" {{ end }} {{ with $intrinsicHeight }} height="{{ . }}" {{ end }} {{ if ne $loading "eager" }} loading="{{ $loading }}" {{ end }} referrerpolicy="no-referrer" {{ with $computedSizes }} sizes="{{ . }}" {{ end }} src="{{ $imgSrc }}" {{ with $computedSrcset }} {{ printf `srcset="%s"` . | safeHTMLAttr }} {{ end }} {{ with $computedStyle }} style="{{ . | safeCSS }}" {{ end }} {{ with $title }} title="{{ . }}" {{ end }} {{ with $intrinsicWidth }} width="{{ . }}" {{ end }}>
+     before width. The link's hint text makes its name "<alt> (open full size)".
+     A height class in `class` replaces the default h-auto. In a gallery the
+     wrapper's exact markup is what cag/gallery splits the images on. */}}
+{{ $imgClass := printf "max-w-full %s %s" (cond (findRE `(^|\s)h-` $class | len | lt 0) "" "h-auto") $class }}
+{{ if $inGallery }}
+    {{ $imgClass = printf "%s relative block w-full cursor-zoom-in transition-[transform,box-shadow] duration-250 ease-brand hover:z-[1] hover:scale-[1.04] hover:shadow-gallery-hover group-focus-visible:shadow-gallery-hover" $imgClass }}
+{{ end }}
+<div class="{{ if $inGallery }}cag-shortcode-image{{ else }}mb-4{{ end }}">
+{{- if $inGallery }}<a class="cag-gallery-link group block" href="{{ $fullSrc }}">{{ end -}}
+<img alt="{{ $alt }}" class="{{ $imgClass | strings.TrimSpace }}" crossorigin="anonymous" {{ if $inGallery }} decoding="async" {{ end }} {{ if and $priority (ne $priority "auto") }} fetchpriority="{{ $priority }}" {{ end }} {{ with $intrinsicHeight }} height="{{ . }}" {{ end }} {{ if ne $loading "eager" }} loading="{{ $loading }}" {{ end }} referrerpolicy="no-referrer" {{ with $computedSizes }} sizes="{{ . }}" {{ end }} src="{{ $imgSrc }}" {{ with $computedSrcset }} {{ printf `srcset="%s"` . | safeHTMLAttr }} {{ end }} {{ with $title }} title="{{ . }}" {{ end }} {{ with $intrinsicWidth }} width="{{ . }}" {{ end }}>
 {{- if $inGallery }}<span class="sr-only"> {{ i18n "image_open_full" }}</span></a>{{ end -}}
 </div>

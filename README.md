@@ -46,14 +46,14 @@ CI runs both after every build, before anything is deployed.
 ## Project layout
 
 - `content/`: top-level marketing pages and sections (about, location, program, Q&A, recap, stuff). Each user-facing page ships in both `<slug>.md` (Hungarian) and `<slug>.en.md` (English).
-- `data/games.yaml`: the game covers. Each slug has the artwork's source URL (`image`), fetched at build time, and its alt text in both languages; the slug is the image name on the Games page (`![Factorio](factorio.jpg)`).
-- `layouts/shortcodes/`: the marketing component library authors compose pages from: `intro`, `features`, `card`, `faq`, `countdown`, `maps`, `person`, `schedule`, `schedule-entry`, `stuff-*`, `cag/image`, `cag/gallery`, `cag/email`.
-- `layouts/_default/` and `layouts/partials/`: site-wide templates and reusable fragments (`head/`, `footer/`, `chroma/`).
-- `assets/css/main.css`: Tailwind v4 source. The compiled output in `assets/css/compiled/` is git-ignored.
+- `data/games.yaml`: the games on the Games page and their covers. Each slug has the artwork's source URL (`image`), fetched at build time, and its alt text in both languages; a listed game also has its card's name, description, store link and plans for the next LAN. `{{< game-cards group="free" >}}` renders a group of them, and `schedule-entry` takes a slug for its artwork.
+- `layouts/shortcodes/`: the marketing component library authors compose pages from: `intro`, `features`, `card`, `faq`, `countdown`, `maps`, `person`, `game-cards`, `schedule`, `schedule-entry`, `stuff-*`, `cag/image`, `cag/gallery`, `cag/email`.
+- `layouts/_default/` and `layouts/partials/`: site-wide templates and reusable fragments (`head/`, `footer/`, `func/`).
+- `assets/css/main.css`: Tailwind v4 setup and design tokens only; all styling is utility classes in the templates. The compiled output in `assets/css/compiled/` is git-ignored.
 - `i18n/hu.yaml`, `i18n/en.yaml`: per-locale string tables for template-owned strings.
 - `static/`: files copied verbatim to the site root.
 
-Site-wide behaviour flags live in `hugo.yaml` under `params.cag.*` (e.g. `disable_breadcrumbs`, `disable_authors`, schema toggles). Templates must respect them.
+Site-wide behaviour flags live in `hugo.yaml` under `params.cag.*` (e.g. `countdown.enabled`, `site.external_link_new_tab`, `pages.disable_auto_schema`). Templates must respect them.
 
 ## Schedule timelines
 

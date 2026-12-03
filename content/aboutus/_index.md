@@ -3,7 +3,7 @@ title: "Rólunk"
 summary: "Kik szervezik a Ctrl-Alt-GG-t, és hogyan érsz el minket, ha kérdésed van."
 ---
 
-{{< cag/image height="10rem" src="logo-turkix-hollow.svg" alt="Turkix logó embléma" >}}
+{{< cag/image class="h-40" src="logo-turkix-hollow.svg" alt="Turkix logó embléma" >}}
 
 Ha bármi további kérdésed merül fel a rendezvénnyel kapcsolatban, a legegyszerűbb ha megkeresed azt aki meghívott.
 

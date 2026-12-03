@@ -1,98 +1,40 @@
 {{- /*
-  Renders a group of cag/image shortcodes in one of three layouts. Each image
-  is a link to its full-size file, which assets/js/cag-gallery.js opens in a
+  Lays out a group of cag/image shortcodes as a masonry gallery. Each image is
+  a link to its full-size file, which assets/js/cag-gallery.js opens in a
   modal viewer (see cag/image).
 
-  Params (named):
-    type    (string, optional, default "rows"): layout variant:
-              "rows":    flex-wrap row (images at natural height, aligned by `align`/`justify`).
-              "grid":    responsive fixed-column grid.
-              "masonry": two stacked columns on phones (CSS columns, so mixed
-                          portrait and landscape photos leave no gaps); from the
-                          md breakpoint a 12-column grid where each image's span
-                          comes from its intrinsic aspect ratio, so wider images
-                          get more room.
-    align   (string, optional, default "center"): cross-axis alignment: "start"|"center"|"end".
-    justify (string, optional, default "center"): main-axis justification: "start"|"center"|"end"|"between".
+  Phones get two CSS columns, so mixed portrait and landscape photos leave no
+  gaps. From md up it is a 12-column grid where each image's span comes from
+  its aspect ratio, so wider images get more room:
+
+  1.  Read each image's intrinsic size from the height and width attributes
+      cag/image emits (in that order, so one regex captures both).
+  2.  Pack images into rows by adding up aspect ratios until a row reaches
+      $targetRowAr (about 2.6); a lower target means fewer, larger images.
+  3.  Within a row, spans are proportional to aspect ratio and sum to 12
+      (each at least $minSpan); the widest image absorbs rounding.
+  4.  A short trailing row is scaled per aspect ratio instead, so a single
+      leftover image does not fill the whole width.
+  5.  Split the rendered images on their wrapper and give each its span
+      class, and a `sizes` matching the slot it lands in, so the browser
+      fetches a thumbnail-sized candidate.
+
+  Params: none.
 
   Inner: one or more cag/image shortcodes.
 
   Usage:
-    {{< cag/gallery type="masonry" >}}
+    {{< cag/gallery >}}
       {{< cag/image src="photo.jpg" >}}
     {{< /cag/gallery >}}
 */ -}}
-{{ $align := .Get "align" | default "center" }}
-{{ $justify := .Get "justify" | default "center" }}
-{{ $type := .Get "type" | default "rows" }}
-
 {{ $inner := chomp .InnerDeindent }}
-
 {{ if not $inner }}
     {{ errorf "layouts/shortcodes/cag/gallery.html: no inner content (image shortcodes required)" }}
 {{ end }}
-
 {{- .Page.Store.Set "cag-shortcode-gallery-script" true -}}
-
-{{/* Tailwind alignment helpers. Classes must be literals so Tailwind's
-     content scanner picks them up from the template source. */}}
-{{ $alignClass := "items-center" }}
-{{ if eq $align "start" }}{{ $alignClass = "items-start" }}{{ end }}
-{{ if eq $align "end" }}{{ $alignClass = "items-end" }}{{ end }}
-
-{{ $justifyClass := "justify-center" }}
-{{ if eq $justify "start" }}{{ $justifyClass = "justify-start" }}{{ end }}
-{{ if eq $justify "end" }}{{ $justifyClass = "justify-end" }}{{ end }}
-{{ if eq $justify "between" }}{{ $justifyClass = "justify-between" }}{{ end }}
-
-{{/* The markup below cannot be indented due to nested shortcodes within Markdown.
-     The viewer reads its labels from the data attributes, so the script needs
-     no per-language build. */}}
-
-<div class="cag-shortcode-gallery" data-cag-gallery data-cag-gallery-label="{{ i18n "gallery_viewer_aria" }}" data-cag-gallery-close="{{ i18n "gallery_viewer_close" }}" data-cag-gallery-prev="{{ i18n "gallery_viewer_prev" }}" data-cag-gallery-next="{{ i18n "gallery_viewer_next" }}">
-{{ if eq $type "grid" }}
-{{- /* One column, then 2 to 6 as the viewport grows; the content column is
-       at most 1184px wide. */ -}}
-{{- $sizes := "(min-width: 1536px) 190px, (min-width: 1280px) 228px, (min-width: 1024px) 25vw, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 100vw" }}
-<div class="w-full overflow-hidden">
-<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-4 {{ $alignClass }} {{ $justifyClass }}">
-{{ replaceRE `\ssizes="[^"]*"` (printf ` sizes="%s"` $sizes) $inner | safeHTML }}
-</div>
-</div>
-{{ else if eq $type "rows" }}
-<div class="flex flex-wrap gap-4 {{ $alignClass }} {{ $justifyClass }}">
-{{ $inner }}
-</div>
-{{ else if eq $type "masonry" }}
-{{- /*
-  Layout algorithm: justified-row packing
-  ────────────────────────────────────────
-  1.  Extract intrinsic {w, h} from each <img> tag in the rendered inner
-      HTML by parsing the `height="..."` and `width="..."` attributes that
-      cag/image always emits (in alphabetical order, so height precedes
-      width, and a single regex captures both per image).
-  2.  Walk images, greedily packing each row by accumulating aspect ratios
-      until the running sum reaches $targetRowAr (about 2.6). This produces
-      rows of *variable* image count: a row of 2 wide landscapes, a row
-      of 4 portraits, a row of 1 ultra-wide, and so on, driven by content,
-      not by a fixed column count.
-      A lower $targetRowAr means fewer images per row, so taller, larger
-      images and more visual variance.
-  3.  Within each row, spans are AR-proportional, scaled to sum to 12
-      (clamped to [$minSpan, 12]); rounding remainder is absorbed into
-      the widest image so the row always fills the sub-grid width.
-  4.  A trailing partial row (sumAR much smaller than the target) is
-      sized using a per-AR scale factor instead, so a single leftover
-      image does not blow up to full width.
-  5.  Split the rendered inner HTML on '<div class="cag-shortcode-image">'
-      and re-join each piece with its span in a --cag-span custom property.
-      cag.css applies it from the md breakpoint only. Phones get two CSS
-      columns instead, where a span would mean nothing; on a two-column grid
-      it used to add implicit columns.
-  6.  Each image's `sizes` is rewritten to the width of the slot it lands
-      in, so the browser fetches a thumbnail candidate instead of one sized
-      for a full-width image.
-*/ -}}
+{{- /* Spans run from 3 to 12; the classes are spelled out for Tailwind. */ -}}
+{{- $spanClass := dict "3" "md:col-span-3" "4" "md:col-span-4" "5" "md:col-span-5" "6" "md:col-span-6" "7" "md:col-span-7" "8" "md:col-span-8" "9" "md:col-span-9" "10" "md:col-span-10" "11" "md:col-span-11" "12" "md:col-span-12" }}
 {{- $dims := slice }}
 {{- range findRESubmatch `<img\s[^>]*?\sheight="(\d+)"[^>]*?\swidth="(\d+)"` $inner }}
     {{- $dims = $dims | append (dict "w" (int (index . 2)) "h" (int (index . 1))) }}
@@ -165,29 +107,27 @@
     {{- end }}
 {{- end }}
 {{- /* Inject spans and slot-accurate sizes into the rendered inner HTML.
-       The widths mirror the layout: the .container content column (1184px
+       The widths mirror the layout: the page's content column (1184px
        at most; padding 2rem from lg, 1.5rem from sm, 1rem below), a 0.75rem
        gap, and 12 columns from md or 2 below it. */}}
 {{- $html := $inner }}
-{{- if gt (len $spans) 0 }}
-    {{- $parts := split $inner `<div class="cag-shortcode-image">` }}
-    {{- $html = index $parts 0 }}
-    {{- range $i, $part := after 1 $parts }}
-        {{- $span := 6 }}
-        {{- if lt $i (len $spans) }}
-            {{- $span = index $spans $i }}
-        {{- end }}
-        {{- $gaps := mul (sub $span 1) 12 }}
-        {{- $desktop := add (div (mul 1052 $span) 12) $gaps }}
-        {{- $sizes := printf "(min-width: 1280px) %dpx, (min-width: 1024px) calc((100vw - 196px) * %d / 12 + %dpx), (min-width: 768px) calc((100vw - 180px) * %d / 12 + %dpx), (min-width: 640px) calc(50vw - 30px), calc(50vw - 22px)" $desktop $span $gaps $span $gaps }}
-        {{- $part = replaceRE `\ssizes="[^"]*"` (printf ` sizes="%s"` $sizes) $part 1 }}
-        {{- $html = printf "%s<div class=\"cag-shortcode-image\" style=\"--cag-span: %d\">%s" $html $span $part }}
+{{- $parts := split $inner `<div class="cag-shortcode-image">` }}
+{{- $html = index $parts 0 }}
+{{- range $i, $part := after 1 $parts }}
+    {{- $span := 6 }}
+    {{- if lt $i (len $spans) }}
+        {{- $span = index $spans $i }}
     {{- end }}
+    {{- $gaps := mul (sub $span 1) 12 }}
+    {{- $desktop := add (div (mul 1052 $span) 12) $gaps }}
+    {{- $sizes := printf "(min-width: 1280px) %dpx, (min-width: 1024px) calc((100vw - 196px) * %d / 12 + %dpx), (min-width: 768px) calc((100vw - 180px) * %d / 12 + %dpx), (min-width: 640px) calc(50vw - 30px), calc(50vw - 22px)" $desktop $span $gaps $span $gaps }}
+    {{- $part = replaceRE `\ssizes="[^"]*"` (printf ` sizes="%s"` $sizes) $part 1 }}
+    {{- $html = printf "%s<div class=\"break-inside-avoid pb-3 md:pb-0 %s\">%s" $html (index $spanClass (string $span)) $part }}
 {{- end }}
-<div class="cag-gallery-masonry columns-2 gap-3 md:grid md:columns-auto md:grid-cols-12 md:items-start">
+{{- /* The viewer reads its labels from the data attributes, so the script
+       needs no per-language build. */ -}}
+<div data-cag-gallery data-cag-gallery-label="{{ i18n "gallery_viewer_aria" }}" data-cag-gallery-close="{{ i18n "gallery_viewer_close" }}" data-cag-gallery-prev="{{ i18n "gallery_viewer_prev" }}" data-cag-gallery-next="{{ i18n "gallery_viewer_next" }}">
+<div class="columns-2 gap-3 md:grid md:columns-auto md:grid-cols-12 md:items-start">
 {{ $html | safeHTML }}
 </div>
-{{ else }}
-{{ errorf "layouts/shortcodes/cag/gallery.html: invalid type: %q" $type }}
-{{ end }}
 </div>

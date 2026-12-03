@@ -1,0 +1,28 @@
+{{- /*
+  link-card.html: the card behind the social channels and the map links. A
+  bar in the brand colour runs along the top, then an icon tile, a caption in
+  small capitals, a bold handle and an optional line under it. The whole card
+  is the link.
+
+  Params (dict keys):
+    href    (required): where the card links to.
+    brand   (required): literal classes setting --card-brand and --card-handle,
+                        e.g. "[--card-brand:#ff0000] [--card-handle:#cc0000]".
+    tile    (required): classes for the icon tile's background.
+    icon    (required): the icon tile's content, as HTML.
+    caption (required): the small-capitals line.
+    handle  (required): the bold line.
+    desc    (optional): a smaller line under the handle.
+    newTab  (optional): open in a new tab.
+    label   (optional): the link's accessible name.
+*/ -}}
+<a class="relative flex max-w-[420px] shrink grow basis-[260px] items-center gap-4 overflow-hidden rounded-card border border-border bg-surface-card px-5 py-[1.1rem] text-on-surface no-underline transition-[transform,box-shadow,border-color] duration-250 ease-brand before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-card before:bg-(--card-brand) before:opacity-85 hover:-translate-y-[3px] hover:border-[color-mix(in_srgb,var(--card-brand)_25%,transparent)] hover:shadow-[0_8px_28px_color-mix(in_srgb,var(--card-brand)_8%,transparent)] {{ .brand }}" href="{{ .href }}"{{ if .newTab }} target="_blank" rel="noopener noreferrer external"{{ end }}{{ with .label }} aria-label="{{ . }}"{{ end }}>
+  <span class="flex size-11 shrink-0 items-center justify-center rounded-card [box-shadow:0_4px_14px_color-mix(in_srgb,var(--card-brand)_20%,transparent)] {{ .tile }}" aria-hidden="true">{{ .icon | safeHTML }}</span>
+  <span class="flex min-w-0 flex-1 flex-col gap-[0.1rem]">
+    <span class="text-[0.7rem] font-bold tracking-[0.08em] uppercase opacity-55 in-data-[theme=contrast]:opacity-100">{{ .caption }}</span>
+    <span class="overflow-hidden text-[0.95rem] font-bold text-ellipsis whitespace-nowrap text-(--card-handle)">{{ .handle }}</span>
+    {{- with .desc }}
+    <span class="text-[0.8rem] opacity-65 in-data-[theme=contrast]:opacity-100">{{ . }}</span>
+    {{- end }}
+  </span>
+</a>

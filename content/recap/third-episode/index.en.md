@@ -48,7 +48,7 @@ The award for most creative setup goes to a Steam Deck that ran Left 4 Dead 2 fr
 
 After midnight SCP: Secret Laboratory came out and the lights went off in several rooms, leaving only monitors and RGB strips glowing. By 5:30 am, there were four people left in the main hall, surrounded by empty pizza boxes. Thanks for being there!
 
-{{< cag/gallery type="masonry" >}}
+{{< cag/gallery >}}
   {{< cag/image class="rounded-lg" src="2026-11.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-12.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-13.jpg" breakpoints=true >}}

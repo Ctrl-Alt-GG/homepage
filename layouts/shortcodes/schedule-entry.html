@@ -35,8 +35,8 @@
 {{- $borderWidth := cond $isHighlight "border-l-4" "border-l-[3px]" -}}
 {{- $titleSize := cond $isHighlight "text-base" "text-sm" -}}
 {{- $bodyBackground := "bg-surface" -}}
-{{- if $isBreak }}{{ $bodyBackground = "[background:color-mix(in_srgb,var(--timeline-accent)_10%,var(--surface))]" }}{{ end -}}
-{{- if $isHighlight }}{{ $bodyBackground = "[background:color-mix(in_srgb,var(--timeline-accent)_16%,var(--surface))]" }}{{ end -}}
+{{- if $isBreak }}{{ $bodyBackground = "[background:color-mix(in_srgb,var(--timeline-accent)_10%,var(--color-surface))]" }}{{ end -}}
+{{- if $isHighlight }}{{ $bodyBackground = "[background:color-mix(in_srgb,var(--timeline-accent)_16%,var(--color-surface))]" }}{{ end -}}
 {{- $art := "" -}}
 {{- $gameAlt := "" -}}
 {{- with $game -}}

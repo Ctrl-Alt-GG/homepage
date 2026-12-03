@@ -19,10 +19,10 @@
 {{- $class := .Get "class" | default "" -}}
 {{- $id := printf "cag-schedule-%d" .Ordinal -}}
 {{- if $title }}
-<section class="cag-card cag-card-frame cag-schedule px-3 sm:px-[1.6rem]{{ with $class }} {{ . }}{{ end }}" aria-labelledby="{{ $id }}">
-  <h2 id="{{ $id }}" class="cag-section-heading">{{ $title }}</h2>
+<section class="cag-schedule relative flex flex-col overflow-hidden rounded-card border border-border bg-surface-card px-3 py-6 sm:px-[1.6rem] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-card before:bg-linear-to-r before:from-brand-600 before:to-brand-500{{ with $class }} {{ . }}{{ end }}" aria-labelledby="{{ $id }}">
+  <h2 id="{{ $id }}" class="mt-0 text-center text-[1.45rem] after:left-1/2 after:h-[3px] after:w-12 after:-translate-x-1/2 after:rounded-xs">{{ $title }}</h2>
 {{- else }}
-<div class="cag-card cag-card-frame cag-schedule px-3 sm:px-[1.6rem]{{ with $class }} {{ . }}{{ end }}">
+<div class="cag-schedule relative flex flex-col overflow-hidden rounded-card border border-border bg-surface-card px-3 py-6 sm:px-[1.6rem] before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-card before:bg-linear-to-r before:from-brand-600 before:to-brand-500{{ with $class }} {{ . }}{{ end }}">
 {{- end }}
   <ol class="cag-timeline relative m-0 grid list-none gap-2 p-0 [--timeline-time:3.25rem] [--timeline-rail:1.5rem] [--timeline-accent:var(--color-brand-500)] before:absolute before:inset-y-4 before:left-[calc(var(--timeline-time)_+_var(--timeline-rail)/2)] before:w-px before:bg-border before:content-[''] sm:[--timeline-time:4rem]">
     {{- .Inner -}}

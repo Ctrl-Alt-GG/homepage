@@ -1,3 +1,16 @@
+{{- /*
+  Puts {{< stuff-bring >}} and {{< stuff-skip >}} side by side from sm up.
+
+  Params: none.
+
+  Inner: the two column shortcodes.
+
+  Usage:
+    {{< stuff-columns >}}
+      {{< stuff-bring >}}...{{< /stuff-bring >}}
+      {{< stuff-skip >}}...{{< /stuff-skip >}}
+    {{< /stuff-columns >}}
+*/ -}}
 <div class="cag-stuff-columns grid grid-cols-1 sm:grid-cols-2 gap-5 my-6">
 {{ .Inner }}
 </div>

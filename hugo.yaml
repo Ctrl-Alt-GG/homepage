@@ -103,37 +103,7 @@ params:
         en: "Registration deadline:"
     site:
       description: "GL&HF, IRL."
-      disable_credit: true
-      disable_breadcrumbs: true
       color: '#aa0000'
-    pages:
-      disable_authors: true
-      disable_date: true
-      disable_keywords: true
-      disable_next: true
-      disable_prev: true
-      disable_reading_time: true
-      disable_series: true
-      disable_toc: true
-      disable_word_count: true
-      disable_collections: true
-      disable_pages: true
-      disable_sections: true
-      maximize_heading_levels: true
-      maximum_heading_level: 4
-    subpages:
-      disable_authors: true
-      disable_date: true
-      disable_keywords: true
-      disable_next: true
-      disable_prev: true
-      disable_reading_time: true
-      disable_series: true
-      disable_toc: true
-      disable_word_count: true
-      disable_collections: true
-      disable_pages: true
-      disable_sections: true
 
 markup:
   goldmark:

@@ -1,11 +1,11 @@
 ---
 title: "Játékajánló"
-summary: "Ingyenes és fizetős játékok, amiket a Ctrl-Alt-GG LAN-ra ajánlunk, és hogy melyikhez indítunk szervert vagy versenyt."
+summary: "Ingyenes és fizetős játékok, amik a Ctrl-Alt-GG LAN-on szoktak menni, és hogy melyikhez indítunk saját szervert."
 ---
 
-Itt találod az ingyenes és fizetős játékokat, amiket a LAN-ra ajánlunk. Ha megnyitsz egy játékot, látod, hogy indítunk-e hozzá szervert vagy versenyt, és hol szerezheted be.
+Ezek a játékok szoktak menni nálunk. Ahol saját szervert indítunk, oda csak be kell lépned, máshol valaki elindít egy meccset, és a többiek becsatlakoznak.
 
-[Érkezés előtt: játékok, frissítések és szoftveres felkészülés](https://care.ctrl-alt-gg.hu/software/before-you-arrive/)
+[Mit telepíts és frissíts indulás előtt?](https://care.ctrl-alt-gg.hu/software/before-you-arrive/)
 
 ## Ingyenes játékok
 
@@ -15,8 +15,6 @@ Itt találod az ingyenes és fizetős játékokat, amiket a LAN-ra ajánlunk. Ha
 
 {{< game-cards group="paid" >}}
 
-Ha már ott vagy, csatlakozz ahhoz a játékhoz, amihez kedved van. A szórakozáson kívül semmi sem kötelező!
-
 ## Konzolsarok
 
-Ha inkább kontrollerrel játszol, egy Xbox Series X is vár Game Pass Ultimate-tel és két kontrollerrel, úgyhogy osztott képernyős meccsekre és co-opra is jó. Kényelmes ülőhely és nagy képernyő tartozik hozzá.
+Van egy Xbox Series X is, Game Pass Ultimate-tel és két kontrollerrel. Akkor jön jól, ha valakivel egy képernyőn játszanál, vagy csak letennéd egy időre az egeret.

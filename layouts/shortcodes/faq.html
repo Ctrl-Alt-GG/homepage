@@ -1,4 +1,19 @@
-<div class="cag-faq">
+{{- /*
+  Renders the questions and answers of the FAQ page. Each `##` heading in the
+  body is a question, drawn as a highlighted block; the text under it is the
+  answer.
+
+  Params: none.
+
+  Inner: block Markdown.
+
+  Usage:
+    {{< faq >}}
+    ## Lesz internet?
+    Igen, lesz.
+    {{< /faq >}}
+*/ -}}
+<div class="cag-faq [&_h2]:mt-6 [&_h2]:mb-3 [&_h2]:rounded-r-lg [&_h2]:border-l-4 [&_h2]:border-l-brand-700 [&_h2]:bg-brand-700/7 [&_h2]:px-[1.1rem] [&_h2]:py-[0.7rem] [&_h2]:text-[1.05rem] [&_h2]:font-bold [&_h2]:text-brand-500 [&_h2]:after:hidden">
 
 {{ .Inner | .Page.RenderString }}
 

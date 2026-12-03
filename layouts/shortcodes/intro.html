@@ -1,3 +1,16 @@
-<div class="cag-intro relative my-7 pt-4 text-[1.15rem] leading-8 before:absolute before:top-0 before:left-0 before:h-[3px] before:w-10 before:rounded-xs before:bg-linear-to-r before:from-brand-600 before:to-brand-500 before:content-['']">
-{{ .Inner }}
+{{- /*
+  Renders a page's opening paragraphs in larger type, under a short brand bar.
+
+  Params: none.
+
+  Inner: block Markdown, rendered with the page's Markdown settings, so links
+         and emphasis are written in Markdown, never as HTML.
+
+  Usage:
+    {{< intro >}}
+    One or two paragraphs, with a [link]({{< relref "/program" >}}) if needed.
+    {{< /intro >}}
+*/ -}}
+<div class="cag-intro relative my-7 pt-4 text-[1.15rem] leading-8 before:absolute before:top-0 before:left-0 before:h-[3px] before:w-10 before:rounded-xs before:bg-linear-to-r before:from-brand-600 before:to-brand-500 before:content-[''] [&>p:last-child]:mb-0">
+{{ strings.TrimSpace .Inner | .Page.RenderString (dict "display" "block") }}
 </div>

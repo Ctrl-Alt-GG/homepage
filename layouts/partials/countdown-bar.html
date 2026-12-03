@@ -67,27 +67,27 @@
 
 <section
   id="cag-countdown-bar"
-  class="cag-countdown-bar"
+  class="cag-countdown-bar group sticky top-0 z-10 border-y border-border bg-accent-alt text-on-accent"
   aria-labelledby="cag-countdown-heading"
   data-cag-countdown
   data-countdown-target="{{ $stamp }}"
 >
-  <div class="container cag-countdown-bar__inner">
-    <p class="cag-countdown-bar__heading" id="cag-countdown-heading">{{ $text.heading }}</p>
+  <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 xl:max-w-7xl xl:px-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-2 text-center sm:gap-x-6">
+    <p class="m-0 text-xs font-bold tracking-[0.18em] text-on-accent-muted uppercase sm:text-sm" id="cag-countdown-heading">{{ $text.heading }}</p>
 
-    <p class="cag-countdown-bar__units" aria-hidden="true">
+    <p class="m-0 flex items-end justify-center gap-3 sm:gap-5 group-data-[cag-countdown=complete]:hidden group-data-[cag-countdown=invalid]:hidden" aria-hidden="true">
       {{- range $units }}
-      <span class="cag-countdown-unit">
-        <span class="cag-countdown-unit__value" data-countdown-value="{{ .key }}">--</span>
-        <span class="cag-countdown-unit__label" data-countdown-label="{{ .key }}" data-singular="{{ .one }}" data-plural="{{ .many }}">{{ .many }}</span>
+      <span class="flex min-w-[2.75rem] flex-col items-center leading-none sm:min-w-[3.5rem]">
+        <span class="text-2xl font-black tabular-nums sm:text-3xl" data-countdown-value="{{ .key }}">--</span>
+        <span class="mt-1 text-[0.65rem] tracking-wider text-on-accent-muted uppercase sm:text-xs" data-countdown-label="{{ .key }}" data-singular="{{ .one }}" data-plural="{{ .many }}">{{ .many }}</span>
       </span>
       {{- end }}
     </p>
 
-    <p class="cag-countdown-bar__done" aria-hidden="true">{{ $text.complete }}</p>
+    <p class="m-0 hidden text-lg font-black tracking-wide sm:text-xl group-data-[cag-countdown=complete]:block" aria-hidden="true">{{ $text.complete }}</p>
 
     {{- /* The accessible, non-ticking version of the same fact. */ -}}
-    <p class="cag-countdown-bar__readable">
+    <p class="m-0 sr-only text-sm font-semibold group-data-[cag-countdown=invalid]:not-sr-only">
       {{ $text.dateLabel }}
       <time datetime="{{ $stamp }}">{{ $readable }}</time>
     </p>

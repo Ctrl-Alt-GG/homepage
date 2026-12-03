@@ -1,3 +1,20 @@
+{{- /*
+  Renders a one-line notice with an icon beside it.
+
+  Params (named):
+    icon    (string, optional, default "⚡"): an emoji, or "server" for the
+            server icon.
+    align   (string, optional): "center" centres the line.
+    variant (string, optional, default "default"): "warning" for the loud
+            amber banner.
+    class   (string, optional): extra classes for the root.
+
+  Inner: inline Markdown, rendered with the page's Markdown settings, so
+         emphasis and links are written in Markdown, never as HTML.
+
+  Usage:
+    {{< callout icon="🚪" align="center" >}}The entrance is **round the back**.{{< /callout >}}
+*/ -}}
 {{ $icon := .Get "icon" | default "⚡" -}}
 {{ $centered := eq (.Get "align") "center" -}}
 {{ $variant := .Get "variant" | default "default" -}}
@@ -8,5 +25,5 @@
   {{- else -}}
   {{ $icon }}
   {{- end -}}
-  <span class="min-w-0 wrap-break-word">{{ .Inner }}</span>
+  <span class="min-w-0 wrap-break-word">{{ strings.TrimSpace .Inner | .Page.RenderString }}</span>
 </div>

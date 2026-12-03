@@ -7,9 +7,9 @@
   with an unknown group; no name; an order that is missing, not a whole number
   or taken by another game in its group; no description in one of the site
   languages; a url that is not an https address, or a Steam address that is
-  not a store page; a steam address unless the url is the game's official
-  site; or a tournament or lan_server status other than planned, not_planned
-  and undecided. A slip in the data file stops the deploy instead of shipping
+  not a store page; or a tournament or lan_server status outside the two
+  values below.
+  A slip in the data file stops the deploy instead of shipping
   a card that says nothing, or the wrong thing.
 
   Params (dict keys):
@@ -19,15 +19,13 @@
     slug         the data/games.yaml key, which also finds the cover
     name         the title on the card
     description  the text in the current language
-    tournament   planned, not_planned or undecided
-    lan_server   planned, not_planned or undecided
-    store        the card's button: a dict of `url` and `via`, which is
+    tournament   planned or not_planned
+    lan_server   planned or not_planned
+    store        where the card links to: a dict of `url` and `via`, which is
                  "steam", "gog" or "site" (the game's official site)
-    site         the official site when the button goes to Steam instead,
-                 for a small text link; "" otherwise
 */ -}}
 {{- $groups := slice "free" "paid" -}}
-{{- $statuses := slice "planned" "not_planned" "undecided" -}}
+{{- $statuses := slice "planned" "not_planned" -}}
 {{- $https := `^https://[a-z0-9-]+(\.[a-z0-9-]+)+(/\S*)?$` -}}
 {{- $steamStore := `^https://store\.steampowered\.com/app/[0-9]+/` -}}
 {{- $gog := `^https://(www\.)?gog\.com/` -}}
@@ -75,32 +73,17 @@
     {{- end -}}
 
     {{- $url := $game.url | default "" -}}
-    {{- $steam := $game.steam | default "" -}}
     {{- $onSteam := findRE $steamStore $url -}}
     {{- if not (findRE $https $url) -}}
-      {{- errorf "data/games.yaml: %q needs a url, the https address its button opens, not %q" $slug $url -}}
+      {{- errorf "data/games.yaml: %q needs a url, the https address its card links to, not %q" $slug $url -}}
     {{- else if and (strings.Contains $url "steampowered.com") (not $onSteam) -}}
       {{- errorf "data/games.yaml: %q links to Steam at %s; use its store page, https://store.steampowered.com/app/<id>/..." $slug $url -}}
     {{- end -}}
-    {{- with $steam -}}
-      {{- if not (findRE $steamStore .) -}}
-        {{- errorf "data/games.yaml: %q has steam %q; use its store page, https://store.steampowered.com/app/<id>/..." $slug . -}}
-      {{- else if $onSteam -}}
-        {{- errorf "data/games.yaml: %q has a steam address, but its url is already a Steam page; drop steam" $slug -}}
-      {{- else if findRE $gog $url -}}
-        {{- errorf "data/games.yaml: %q has a steam address beside a GOG url; steam is only for a game whose url is its official site" $slug -}}
-      {{- end -}}
-    {{- end -}}
-
-    {{- $store := dict "url" $url "via" "site" -}}
-    {{- $site := "" -}}
+    {{- $provider := "site" -}}
     {{- if $onSteam -}}
-      {{- $store = dict "url" $url "via" "steam" -}}
-    {{- else if $steam -}}
-      {{- $store = dict "url" $steam "via" "steam" -}}
-      {{- $site = $url -}}
+      {{- $provider = "steam" -}}
     {{- else if findRE $gog $url -}}
-      {{- $store = dict "url" $url "via" "gog" -}}
+      {{- $provider = "gog" -}}
     {{- end -}}
 
     {{- $games = $games | append (dict
@@ -110,8 +93,7 @@
       "description" (index $descriptions site.Language.Lang)
       "tournament" $game.tournament
       "lan_server" $game.lan_server
-      "store" $store
-      "site" $site
+      "store" (dict "url" $url "via" $provider)
     ) -}}
   {{- end -}}
 {{- end -}}

@@ -20,7 +20,7 @@
 {{ $linkClass := "font-medium text-on-accent-muted no-underline transition-colors hover:text-on-accent" }}
 
 <footer id="cag-site-footer" class="bg-accent py-6 mt-12 border-t border-border text-on-accent-muted text-sm [color-scheme:dark]">
-    <div class="container flex flex-col items-center gap-4 text-center">
+    <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 xl:max-w-7xl xl:px-12 flex flex-col items-center gap-4 text-center">
         {{ with $channels }}
             <nav aria-label="{{ i18n `footer_social_label` }}">
                 <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-2 p-0">

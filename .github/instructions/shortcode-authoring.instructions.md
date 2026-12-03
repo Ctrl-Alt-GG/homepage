@@ -39,9 +39,12 @@ and their root CSS class. Treat every rename as a breaking change.
 
 ## Styling contract
 
-- Root elements use a semantic class prefix `cag-*` (e.g. `cag-intro`,
-  `cag-features`, `cag-grid`, `cag-faq`). Do not rename existing ones.
-- Tailwind utilities are allowed alongside the `cag-*` class.
+- Style with Tailwind utility classes on the shortcode's own elements;
+  there is no component stylesheet to add rules to. Markdown in the body
+  carries no classes, so style it from the root with descendant variants
+  (`[&_h2]:text-brand-500`).
+- Root elements keep a semantic `cag-*` class (e.g. `cag-intro`,
+  `cag-features`, `cag-faq`) as an identifier. Do not rename existing ones.
 - Never inline brand hexes; use the `@theme` tokens declared in
   `assets/css/main.css`.
 - Images go through the `cag/image` shortcode; galleries through

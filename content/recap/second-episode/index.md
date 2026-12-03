@@ -43,7 +43,7 @@ Egy kifejezetten elvetemült csapat például rögtön indított magának egy Fa
 
 Persze máshol sem állt meg az élet. Volt, aki ipari birodalmat épített OpenTTD-ben, máshol ment a folyamatos röhögés TF2-ben, de a jó öreg CS: Source és a LoL is pörgött ezerrel. A végére mindenki, a szervezőket is beleértve, hulla fáradtan dőlt ki, de a hétvége akkora siker volt, hogy legszívesebben még napokig toltuk volna.
 
-{{< cag/gallery type="masonry" >}}
+{{< cag/gallery >}}
   {{< cag/image class="rounded-lg" src="2026-01.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-02.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-03.jpg" breakpoints=true >}}

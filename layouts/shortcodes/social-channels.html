@@ -1,13 +1,9 @@
 {{- /*
-  social-channels: card row linking to the community's social channels.
-
-  Renders visually branded channel cards with platform handle, short
-  description, and external link. The brand icons are assets/icons/social-*.svg,
-  shared with the footer. All strings are localised via i18n keys.
-  Active channels and their URLs are configured in hugo.yaml under
-  params.cag.social_channels.<platform>.enabled / .url
-
-  Supported platforms: youtube, twitch, kick, facebook, discord, x, steam
+  Renders the community's social channels as a row of link cards (see
+  partials/link-card.html). Which channels show, and where they point, is set
+  in hugo.yaml under params.cag.social_channels.<platform>.enabled / .url;
+  each card's label, handle and description come from the i18n tables
+  (social_<platform>_label, _handle, _desc).
 
   Params: none.
 
@@ -16,149 +12,33 @@
   Usage:
     {{< social-channels >}}
 */ -}}
-
-{{- $channels := site.Params.cag.social_channels -}}
-{{- $iconClass := "cag-social-card__icon flex size-11 shrink-0 items-center justify-center rounded-card bg-(--card-brand) text-white [box-shadow:0_4px_14px_color-mix(in_srgb,var(--card-brand)_20%,transparent)]" -}}
-{{- $iconSvgClass := "size-[22px]" -}}
-{{- $descClass := "cag-social-card__desc text-[0.8rem] opacity-65" -}}
-
+{{- /* Order, name and brand colours of every supported platform. */ -}}
+{{- $platforms := slice
+  (dict "id" "youtube" "name" "YouTube" "brand" "[--card-brand:#ff0000] [--card-handle:#cc0000]")
+  (dict "id" "twitch" "name" "Twitch" "brand" "[--card-brand:#9146ff] [--card-handle:#7c3aed]")
+  (dict "id" "kick" "name" "Kick" "brand" "[--card-brand:#53fc18] [--card-handle:#3db800]")
+  (dict "id" "facebook" "name" "Facebook" "brand" "[--card-brand:#1877f2] [--card-handle:#1877f2]")
+  (dict "id" "discord" "name" "Discord" "brand" "[--card-brand:#5865f2] [--card-handle:#4752c4]")
+  (dict "id" "x" "name" "X" "brand" "[--card-brand:#000000] [--card-handle:var(--color-on-surface)]")
+  (dict "id" "steam" "name" "Steam" "brand" "[--card-brand:#1b2838] [--card-handle:#2a475e] dark:[--card-handle:#66c0f4]")
+-}}
 <section class="cag-social-channels my-10" aria-label="{{ i18n `social_channels_heading` }}">
-  <h2 class="cag-social-channels__heading text-center text-on-surface after:left-1/2 after:-translate-x-1/2">{{ i18n "social_channels_heading" }}</h2>
-  <div class="cag-social-channels__grid mx-auto flex max-w-[860px] flex-wrap justify-center gap-4">
-
-    {{/* ── YouTube ── */}}
-    {{- with $channels.youtube -}}{{- if .enabled -}}
-    <a class="cag-social-card cag-social-card--youtube [--card-brand:#ff0000] [--card-handle:#cc0000]"
-       href="{{ .url }}"
-       target="_blank"
-       rel="noopener noreferrer external"
-       aria-label="{{ i18n `social_youtube_label` }} ({{ i18n `opens_new_tab` }})">
-      <span class="{{ $iconClass }}" aria-hidden="true">
-        {{ partial "icon.html" (dict "name" "social-youtube" "class" $iconSvgClass) }}
-      </span>
-      <span class="cag-social-card__body">
-        <span class="cag-social-card__platform">YouTube</span>
-        <span class="cag-social-card__handle">{{ i18n "social_youtube_handle" }}</span>
-        <span class="{{ $descClass }}">{{ i18n "social_youtube_desc" }}</span>
-      </span>
-      <span class="cag-social-card__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-    </a>
-    {{- end -}}{{- end }}
-
-    {{/* ── Twitch ── */}}
-    {{- with $channels.twitch -}}{{- if .enabled -}}
-    <a class="cag-social-card cag-social-card--twitch [--card-brand:#9146ff] [--card-handle:#7c3aed]"
-       href="{{ .url }}"
-       target="_blank"
-       rel="noopener noreferrer external"
-       aria-label="{{ i18n `social_twitch_label` }} ({{ i18n `opens_new_tab` }})">
-      <span class="{{ $iconClass }}" aria-hidden="true">
-        {{ partial "icon.html" (dict "name" "social-twitch" "class" $iconSvgClass) }}
-      </span>
-      <span class="cag-social-card__body">
-        <span class="cag-social-card__platform">Twitch</span>
-        <span class="cag-social-card__handle">{{ i18n "social_twitch_handle" }}</span>
-        <span class="{{ $descClass }}">{{ i18n "social_twitch_desc" }}</span>
-      </span>
-      <span class="cag-social-card__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-    </a>
-    {{- end -}}{{- end }}
-
-    {{/* ── Kick ── */}}
-    {{- with $channels.kick -}}{{- if .enabled -}}
-    <a class="cag-social-card cag-social-card--kick [--card-brand:#53fc18] [--card-handle:#3db800]"
-       href="{{ .url }}"
-       target="_blank"
-       rel="noopener noreferrer external"
-       aria-label="{{ i18n `social_kick_label` }} ({{ i18n `opens_new_tab` }})">
-      <span class="{{ $iconClass }} text-black" aria-hidden="true">
-        {{ partial "icon.html" (dict "name" "social-kick" "class" $iconSvgClass) }}
-      </span>
-      <span class="cag-social-card__body">
-        <span class="cag-social-card__platform">Kick</span>
-        <span class="cag-social-card__handle">{{ i18n "social_kick_handle" }}</span>
-        <span class="{{ $descClass }}">{{ i18n "social_kick_desc" }}</span>
-      </span>
-      <span class="cag-social-card__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-    </a>
-    {{- end -}}{{- end }}
-
-    {{/* ── Facebook ── */}}
-    {{- with $channels.facebook -}}{{- if .enabled -}}
-    <a class="cag-social-card cag-social-card--facebook [--card-brand:#1877f2] [--card-handle:#1877f2]"
-       href="{{ .url }}"
-       target="_blank"
-       rel="noopener noreferrer external"
-       aria-label="{{ i18n `social_facebook_label` }} ({{ i18n `opens_new_tab` }})">
-      <span class="{{ $iconClass }}" aria-hidden="true">
-        {{ partial "icon.html" (dict "name" "social-facebook" "class" $iconSvgClass) }}
-      </span>
-      <span class="cag-social-card__body">
-        <span class="cag-social-card__platform">Facebook</span>
-        <span class="cag-social-card__handle">{{ i18n "social_facebook_handle" }}</span>
-        <span class="{{ $descClass }}">{{ i18n "social_facebook_desc" }}</span>
-      </span>
-      <span class="cag-social-card__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-    </a>
-    {{- end -}}{{- end }}
-
-    {{/* ── Discord ── */}}
-    {{- with $channels.discord -}}{{- if .enabled -}}
-    <a class="cag-social-card cag-social-card--discord [--card-brand:#5865f2] [--card-handle:#4752c4]"
-       href="{{ .url }}"
-       target="_blank"
-       rel="noopener noreferrer external"
-       aria-label="{{ i18n `social_discord_label` }} ({{ i18n `opens_new_tab` }})">
-      <span class="{{ $iconClass }}" aria-hidden="true">
-        {{ partial "icon.html" (dict "name" "social-discord" "class" $iconSvgClass) }}
-      </span>
-      <span class="cag-social-card__body">
-        <span class="cag-social-card__platform">Discord</span>
-        <span class="cag-social-card__handle">{{ i18n "social_discord_handle" }}</span>
-        <span class="{{ $descClass }}">{{ i18n "social_discord_desc" }}</span>
-      </span>
-      <span class="cag-social-card__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-    </a>
-    {{- end -}}{{- end }}
-
-    {{/* ── X (Twitter) ── */}}
-    {{- with $channels.x -}}{{- if .enabled -}}
-    <a class="cag-social-card cag-social-card--x [--card-brand:#000000] [--card-handle:var(--on-surface)]"
-       href="{{ .url }}"
-       target="_blank"
-       rel="noopener noreferrer external"
-       aria-label="{{ i18n `social_x_label` }} ({{ i18n `opens_new_tab` }})">
-      <span class="{{ $iconClass }}" aria-hidden="true">
-        {{ partial "icon.html" (dict "name" "social-x" "class" $iconSvgClass) }}
-      </span>
-      <span class="cag-social-card__body">
-        <span class="cag-social-card__platform">X</span>
-        <span class="cag-social-card__handle">{{ i18n "social_x_handle" }}</span>
-        <span class="{{ $descClass }}">{{ i18n "social_x_desc" }}</span>
-      </span>
-      <span class="cag-social-card__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-    </a>
-    {{- end -}}{{- end }}
-
-    {{/* ── Steam ── */}}
-    {{/* Steam's navy is too dark to read as text on the dark card, so the handle switches to Steam's light blue there. */}}
-    {{- with $channels.steam -}}{{- if .enabled -}}
-    <a class="cag-social-card cag-social-card--steam [--card-brand:#1b2838] [--card-handle:#2a475e] dark:[--card-handle:#66c0f4]"
-       href="{{ .url }}"
-       target="_blank"
-       rel="noopener noreferrer external"
-       aria-label="{{ i18n `social_steam_label` }} ({{ i18n `opens_new_tab` }})">
-      <span class="{{ $iconClass }}" aria-hidden="true">
-        {{ partial "icon.html" (dict "name" "social-steam" "class" $iconSvgClass) }}
-      </span>
-      <span class="cag-social-card__body">
-        <span class="cag-social-card__platform">Steam</span>
-        <span class="cag-social-card__handle">{{ i18n "social_steam_handle" }}</span>
-        <span class="{{ $descClass }}">{{ i18n "social_steam_desc" }}</span>
-      </span>
-      <span class="cag-social-card__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-    </a>
-    {{- end -}}{{- end }}
-
+  <h2 class="text-center text-on-surface after:left-1/2 after:-translate-x-1/2">{{ i18n "social_channels_heading" }}</h2>
+  <div class="mx-auto flex max-w-[860px] flex-wrap justify-center gap-4">
+    {{- range $p := $platforms }}
+    {{- with index site.Params.cag.social_channels $p.id }}{{ if .enabled }}
+    {{ partial "link-card.html" (dict
+      "href" .url
+      "newTab" true
+      "label" (printf "%s (%s)" (i18n (printf "social_%s_label" $p.id)) (i18n "opens_new_tab"))
+      "brand" $p.brand
+      "tile" "bg-(--card-brand) text-white"
+      "icon" (partial "icon.html" (dict "name" (printf "social-%s" $p.id) "class" "size-[22px]"))
+      "caption" $p.name
+      "handle" (i18n (printf "social_%s_handle" $p.id))
+      "desc" (i18n (printf "social_%s_desc" $p.id))
+    ) }}
+    {{- end }}{{ end }}
+    {{- end }}
   </div>
 </section>

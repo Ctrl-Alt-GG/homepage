@@ -63,8 +63,11 @@ Compose pages out of the project shortcode library rather than raw HTML:
   combos.
 - Consult `layouts/shortcodes/` for the current parameter contract; extend
   rather than fork when a shortcode almost fits.
-- **Never paste multi-line raw `<div>`/`<ul>`/`<iframe>` blocks into a
-  content file.** If no existing shortcode fits a repeated pattern (a
+- **No HTML in a content file**, not even a `<strong>` or an `<a>` inside a
+  shortcode's body: write Markdown (`**bold**`, `[text](url)`), which every
+  shortcode that takes text renders. `npm run check` fails on any tag or
+  comment.
+  If no existing shortcode fits a repeated pattern (a
   list of items, an embedded map, a pair of CTA buttons, ...), add a new
   one under `layouts/shortcodes/cag/` (see
   `.github/instructions/shortcode-authoring.instructions.md`) instead of

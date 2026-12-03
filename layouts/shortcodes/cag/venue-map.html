@@ -32,13 +32,16 @@
          cag-venue-map.js gives up (no WebGL2, blocked tiles), so a browser
          that cannot run the map shows an explanation instead of an empty
          box. */ -}}
-  <div class="cag-venue-map__frame cag-contrast-keep relative min-h-[220px] w-full flex-1 overflow-hidden rounded-lg border border-border bg-gray-100 dark:bg-gray-900"
+  <div class="cag-venue-map__frame cag-contrast-keep group/map relative min-h-[220px] w-full flex-1 overflow-hidden rounded-lg border border-border bg-gray-100 dark:bg-gray-900 [&_.maplibregl-ctrl-group]:rounded-lg [&_.maplibregl-ctrl-group]:border [&_.maplibregl-ctrl-group]:border-border [&_.maplibregl-ctrl-group]:shadow-none"
        data-cag-venue-map
        data-lat="{{ $lat }}"
        data-lng="{{ $lng }}"
        data-zoom="{{ $zoom }}">
     <noscript><span class="cag-venue-map__fallback absolute inset-0 flex items-center justify-center p-6 text-center text-sm opacity-70">{{ i18n "venue_map_noscript" }}</span></noscript>
-    <p class="cag-venue-map__error">{{ i18n "venue_map_failed" }}</p>
+    {{- /* Shown once cag-venue-map.js reports that the map could not start. It
+           paints its own surface colours because the frame is exempt from the
+           high-contrast repaint. */}}
+    <p class="absolute inset-0 m-0 hidden items-center justify-center bg-surface p-6 text-center text-sm text-on-surface group-data-[cag-venue-map=failed]/map:flex">{{ i18n "venue_map_failed" }}</p>
   </div>
   <p class="cag-venue-map__address mb-4 shrink-0">{{ i18n "venue_address_label" }} <strong>{{ $address }}</strong></p>
 </div>

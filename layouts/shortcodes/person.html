@@ -1,4 +1,18 @@
-<div class="cag-person bg-surface-alt border border-border border-l-[3px] border-l-brand-700 rounded-r-card py-5 px-6 mb-6 transition-shadow hover:shadow-person-hover">
+{{- /*
+  Renders one organiser's card on the About page: a `###` heading with the
+  name, then a few lines about them.
+
+  Params: none.
+
+  Inner: block Markdown.
+
+  Usage:
+    {{< person >}}
+    ### Name
+    A few lines about them.
+    {{< /person >}}
+*/ -}}
+<div class="cag-person mb-6 rounded-r-card border border-l-[3px] border-border border-l-brand-700 bg-surface-alt px-6 py-5 [&_h3]:mt-0 [&_h3]:mb-5 [&_h3]:border-l-0 [&_h3]:pl-0 [&_h3]:text-[1.1rem] [&_h3]:font-bold [&_h3]:text-brand-500">
 
 {{ .Inner | .Page.RenderString }}
 

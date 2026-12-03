@@ -35,7 +35,7 @@ A nap végén a Prop Huntban széknek és hűtőnek álcáztuk magunkat. Közben
 
 Ahogy egy LAN-partin illik, közös pizzarendelés is volt, mellé üdítő és sör. Mi pedig már most várjuk a következő alkalmat...
 
-{{< cag/gallery type="masonry" >}}
+{{< cag/gallery >}}
   {{< cag/image class="rounded-lg" src="2025-01.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2025-02.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2025-03.jpg" breakpoints=true >}}

@@ -31,7 +31,7 @@ summary: "Mit hozz a Ctrl-Alt-GG LAN-ra és mit hagyj otthon, hány konnektor ju
 {{< /stuff-skip >}}
 {{< /stuff-columns >}}
 
-{{< callout icon="⚡" >}}<strong>Áramforrás:</strong> Résztvevőnként legfeljebb <strong>két hálózati aljzatot</strong> tudunk biztosítani. Ha több eszközt hozol, hozz elosztót is!{{< /callout >}}
+{{< callout icon="⚡" >}}**Áramforrás:** Résztvevőnként legfeljebb **két hálózati aljzatot** tudunk biztosítani. Ha több eszközt hozol, hozz elosztót is!{{< /callout >}}
 
 [Érkezés előtt: játékok, frissítések és szoftveres felkészülés](https://care.ctrl-alt-gg.hu/software/before-you-arrive/)
 

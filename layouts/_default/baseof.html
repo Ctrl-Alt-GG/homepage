@@ -4,14 +4,47 @@
 {{ $lang := site.LanguageCode }}
 
 <!doctype html>
-<html {{ if $dark }} data-theme="dark" {{ end }} {{ with $lang }} lang="{{ . }}" {{ end }}>
+{{- /* Site-wide styling lives on <html>, one group per concern:
+       - colour scheme and the A-/A/A+ text size (head.html sets the data
+         attributes before first paint, cag-a11y-toggle.js changes them);
+       - pinned countdown bar: anchor targets clear it;
+       - focus outline for every focusable element;
+       - dark and high-contrast colour values (the light ones are the @theme
+         defaults in assets/css/main.css);
+       - high contrast repaints everything black on yellow, except anything
+         under .cag-contrast-keep: pictures that are unreadable once flattened
+         (transit pictograms, map logos, the live map);
+       - forced colours (Windows High Contrast) win over every theme. */}}
+<html {{ if $dark }} data-theme="dark" {{ end }} {{ with $lang }} lang="{{ . }}" {{ end }} class="
+  scheme-light-dark data-[theme=light]:scheme-light data-[theme=dark]:scheme-dark data-[theme=contrast]:scheme-light
+  data-[text-size=sm]:[font-size:87.5%] data-[text-size=lg]:[font-size:118.75%]
+  has-[.cag-countdown-bar]:scroll-pt-[5.5rem]
+  [&_:focus-visible]:outline-[0.1875rem] [&_:focus-visible]:outline-current [&_:focus-visible]:outline-offset-[0.1875rem]
+  dark:[--color-surface:var(--color-gray-900)] dark:[--color-on-surface:var(--color-gray-200)] dark:[--color-surface-alt:var(--color-gray-800)] dark:[--color-surface-card:var(--color-gray-800)] dark:[--color-border:var(--color-gray-600)] dark:[--color-link:var(--color-blue-400)] dark:[--color-link-hover:var(--color-blue-300)] dark:[--color-accent:#130404] dark:[--color-accent-alt:#1e0606]
+  data-[theme=contrast]:[--color-surface:#000] data-[theme=contrast]:[--color-on-surface:#ff0] data-[theme=contrast]:[--color-surface-alt:#000] data-[theme=contrast]:[--color-surface-card:#000] data-[theme=contrast]:[--color-border:#ff0] data-[theme=contrast]:[--color-link:#ff0] data-[theme=contrast]:[--color-link-hover:#ff0] data-[theme=contrast]:[--color-accent:#000] data-[theme=contrast]:[--color-accent-alt:#000] data-[theme=contrast]:[--color-on-accent:#ff0] data-[theme=contrast]:[--color-on-accent-muted:#ff0] data-[theme=contrast]:[--color-focus-ring:#ff0] data-[theme=contrast]:[--color-logo-panel:var(--color-on-surface)] data-[theme=contrast]:[--color-logo-glyph:var(--color-surface)]
+  data-[theme=contrast]:bg-surface data-[theme=contrast]:text-on-surface
+  data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))]:bg-none data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))]:[box-shadow:none] data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))]:text-shadow-none data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))]:border-border
+  data-[theme=contrast]:[&_:where(body,body_*):not(:where(svg,svg_*,img,video,canvas,iframe,.cag-contrast-keep,.cag-contrast-keep_*))]:bg-surface data-[theme=contrast]:[&_:where(body,body_*):not(:where(svg,svg_*,img,video,canvas,iframe,.cag-contrast-keep,.cag-contrast-keep_*))]:text-on-surface
+  data-[theme=contrast]:[&_:where(svg,img):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))]:text-on-surface
+  data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::before]:[background:none] data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::before]:border-border data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::before]:text-on-surface data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::before]:[box-shadow:none] data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::before]:text-shadow-none
+  data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::after]:[background:none] data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::after]:border-border data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::after]:text-on-surface data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::after]:[box-shadow:none] data-[theme=contrast]:[&_:where(body,body_*):not(:where(.cag-contrast-keep,.cag-contrast-keep_*))::after]:text-shadow-none
+  data-[theme=contrast]:[&_::marker]:text-on-surface
+  data-[theme=contrast]:[&_:where(a,.cag-card-desc,.cag-care-cta\_\_desc,.cag-transport-distance,.cag-timeline\_\_note)]:opacity-100
+  data-[theme=contrast]:[&_.cag-card-icon]:hidden
+  data-[theme=contrast]:[&_a:not(:where(.cag-contrast-keep,.cag-contrast-keep_*))]:[text-decoration:underline] data-[theme=contrast]:[&_a:not(:where(.cag-contrast-keep,.cag-contrast-keep_*))]:underline-offset-[0.1875rem]
+  data-[theme=contrast]:[&_:where(button,input,select,textarea,summary,[role=button]):not(:where(.cag-contrast-keep,.cag-contrast-keep_*,.cag-a11y-control))]:[border:0.125rem_solid_var(--color-border)]
+  data-[theme=contrast]:[&_.cag-venue-map\_\_frame]:[border:0.125rem_solid_var(--color-border)]
+  data-[theme=contrast]:[&_:focus-visible]:outline-[0.25rem] data-[theme=contrast]:[&_:focus-visible]:outline-focus-ring
+  forced-colors:[&&]:[--color-surface:Canvas] forced-colors:[&&]:[--color-on-surface:CanvasText] forced-colors:[&&]:[--color-surface-alt:Canvas] forced-colors:[&&]:[--color-surface-card:Canvas] forced-colors:[&&]:[--color-border:ButtonText] forced-colors:[&&]:[--color-link:LinkText] forced-colors:[&&]:[--color-link-hover:LinkText] forced-colors:[&&]:[--color-accent:Canvas] forced-colors:[&&]:[--color-accent-alt:Canvas] forced-colors:[&&]:[--color-on-accent:CanvasText] forced-colors:[&&]:[--color-on-accent-muted:CanvasText] forced-colors:[&&]:[--color-focus-ring:Highlight] forced-colors:[&&]:[--color-logo-panel:CanvasText] forced-colors:[&&]:[--color-logo-glyph:Canvas] forced-colors:[&&]:[--color-contrast-icon-surface:CanvasText] forced-colors:[&&]:[--color-contrast-icon-dots:Canvas]
+  forced-colors:[&&_:where(body,body_*)]:bg-none forced-colors:[&&_:where(body,body_*)]:[box-shadow:none] forced-colors:[&&_:where(body,body_*)]:text-shadow-none
+  forced-colors:[&&_:where(button,input,select,textarea,summary,[role=button])]:[border:0.125rem_solid_var(--color-border)]">
   {{ partial "head.html" $page }}
   <body class="font-sans antialiased bg-surface text-on-surface">
     {{- /* Ctrl-Alt-GG family hairline: the shared brand signature across all three CAG sites. */ -}}
     <div class="h-1 bg-brand-600" aria-hidden="true"></div>
     {{ partial "header.html" $page }}
     {{ partial "countdown-bar.html" $page }}
-    <div class="container">
+    <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 xl:max-w-7xl xl:px-12">
       <div class="mt-6" id="cag-site">
         {{ block "main" $page }}{{ end }}
       </div>

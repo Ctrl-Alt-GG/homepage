@@ -35,7 +35,7 @@ We ended the day with Prop Hunt. One player tried to blend in as a fridge while 
 
 As any LAN party should, it had a shared pizza order, with soft drinks and beer on the side. And we're already looking forward to the next one...
 
-{{< cag/gallery type="masonry" >}}
+{{< cag/gallery >}}
   {{< cag/image class="rounded-lg" src="2025-01.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2025-02.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2025-03.jpg" breakpoints=true >}}

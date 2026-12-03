@@ -48,15 +48,11 @@ Inputs:
    (460x215, Smart by default) cuts off a logo, add `anchor: "Top"` (or
    `Bottom`, `Left`, ...) to the entry.
 
-4. Reference it from the Games page as a Markdown image in the card list,
-   in both `content/program/_index.md` and `_index.en.md`:
-
-   ```markdown
-   - ![Game name](${input:slug}.jpg) [Game name](https://store.example/...)
-   ```
-
-   Append `*` to the link text if we host a server for it. Schedule rows can
-   use it too: `{{< schedule-entry ... game="${input:slug}" >}}`.
+4. For a listed game, set `tournament` and `lan_server` in `data/games.yaml`
+   to `planned` or `not_planned` according to the organisers' decisions for
+   the next LAN. Both languages read these fields. The data file header
+   lists the other fields a card needs. Schedule rows can use the same slug
+   (`game="${input:slug}"`).
 
 5. Run `npm run build` and `npm run check`. A `game-image: cannot fetch`
    error names the slug whose URL needs fixing.

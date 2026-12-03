@@ -27,7 +27,7 @@
   if (typeof HTMLDialogElement !== 'function') return;
 
   var SWIPE_THRESHOLD   = 60;   // px of drag required to trigger a slide
-  var ANIM_DURATION_MS  = 320;  // must match the #cag-lb-track transition in cag.css
+  var ANIM_DURATION_MS  = 320;  // must match the track's duration-320 class below
   var BOUNCE_PX         = 38;   // how far the track overshoots on edge bounce
   var RUBBER_BAND_RATIO = 3;    // divides drag distance past an edge
 
@@ -58,9 +58,19 @@
       path + '</svg>';
   }
 
-  function makeButton(id, iconHTML, onClick) {
+  // The viewer's Tailwind classes. Each string must appear whole in this file,
+  // or Tailwind will not generate it.
+  var CLASS_DIALOG = 'fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-black/82 backdrop:backdrop-blur-[6px] motion-safe:open:animate-cag-fade-in motion-safe:open:backdrop:animate-cag-fade-in';
+  var CLASS_STATUS = 'fixed top-4 left-4 z-[1061] m-0 rounded-full bg-white/12 px-3 py-1.5 text-sm font-semibold tabular-nums text-white backdrop-blur-[4px]';
+  var CLASS_CLOSE = 'fixed top-4 right-4 z-[1061] flex size-11 cursor-pointer items-center justify-center rounded-full border-none bg-white/12 text-white backdrop-blur-[4px] transition-[background,transform] duration-200 ease-brand hover:scale-110 hover:bg-white/24 [&_svg]:size-5';
+  var CLASS_ARROW = 'fixed top-1/2 z-[1061] flex h-20 w-12 -translate-y-1/2 cursor-pointer items-center justify-center border-none bg-white/10 text-white backdrop-blur-[4px] transition-[background,opacity] duration-200 ease-brand hover:bg-white/22 max-[576px]:h-16 max-[576px]:w-9 [&_svg]:size-6 max-[576px]:[&_svg]:size-[1.1rem]';
+  var CLASS_SLIDE = 'cag-lb-slide box-border flex shrink-0 basis-full items-center justify-center p-[3rem_5vw] max-[576px]:p-[4rem_2.5rem]';
+  var CLASS_IMAGE = 'pointer-events-none max-h-full max-w-full rounded-md object-contain shadow-lb-slide select-none [-webkit-user-drag:none]';
+
+  function makeButton(id, className, iconHTML, onClick) {
     var btn = document.createElement('button');
     btn.id = id;
+    btn.className = className;
     btn.type = 'button';
     btn.innerHTML = iconHTML;
     btn.addEventListener('click', onClick);
@@ -72,10 +82,12 @@
 
     dialog = document.createElement('dialog');
     dialog.id = 'cag-lb';
+    dialog.className = CLASS_DIALOG;
     dialog.setAttribute('aria-describedby', 'cag-lb-status');
 
     var status = document.createElement('p');
     status.id = 'cag-lb-status';
+    status.className = CLASS_STATUS;
     status.setAttribute('aria-live', 'polite');
     status.setAttribute('aria-atomic', 'true');
     count = document.createElement('span');
@@ -86,17 +98,19 @@
 
     var viewport = document.createElement('div');
     viewport.id = 'cag-lb-viewport';
+    viewport.className = 'fixed inset-0 touch-none overflow-hidden';
     track = document.createElement('div');
     track.id = 'cag-lb-track';
+    track.className = 'flex size-full will-change-transform transition-transform duration-320 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] motion-reduce:transition-none';
     viewport.appendChild(track);
 
-    btnClose = makeButton('cag-lb-close',
+    btnClose = makeButton('cag-lb-close', CLASS_CLOSE,
       svgIcon('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>'),
       function () { dialog.close(); });
-    btnPrev = makeButton('cag-lb-prev',
+    btnPrev = makeButton('cag-lb-prev', CLASS_ARROW + ' left-0 rounded-r-md',
       svgIcon('<polyline points="15 18 9 12 15 6"/>'),
       function () { navigate(-1); });
-    btnNext = makeButton('cag-lb-next',
+    btnNext = makeButton('cag-lb-next', CLASS_ARROW + ' right-0 rounded-l-md',
       svgIcon('<polyline points="9 18 15 12 9 6"/>'),
       function () { navigate(1); });
 
@@ -136,8 +150,9 @@
     slides = links.map(function (link) {
       var thumb = link.querySelector('img');
       var el = document.createElement('div');
-      el.className = 'cag-lb-slide';
+      el.className = CLASS_SLIDE;
       var img = document.createElement('img');
+      img.className = CLASS_IMAGE;
       img.alt = thumb ? thumb.alt : '';
       img.draggable = false;
       img.decoding = 'async';
@@ -147,7 +162,7 @@
     });
     current = index;
 
-    document.body.classList.add('cag-lb-active');
+    document.body.classList.add('overflow-hidden');
     dialog.showModal();
     setTrackPosition(false);
     update();
@@ -155,7 +170,7 @@
   }
 
   function onClose() {
-    document.body.classList.remove('cag-lb-active');
+    document.body.classList.remove('overflow-hidden');
     var link = links[current];
     track.textContent = '';
     slides = [];
@@ -215,7 +230,8 @@
   }
 
   function setHidden(btn, hide) {
-    btn.classList.toggle('cag-lb-hidden', hide);
+    btn.classList.toggle('opacity-0', hide);
+    btn.classList.toggle('pointer-events-none', hide);
     btn.disabled = hide;
     if (hide) {
       btn.setAttribute('aria-hidden', 'true');

@@ -16,7 +16,7 @@ The place closed at the turn of the millennium and the building was rebuilt from
 {{< /cag/polaroid >}}
 
 {{< callout icon="🚪" align="center" >}}
-The entrance for the event <strong>isn't the building's main entrance</strong>. Access is via the two-sided staircase on Nagymihály utca.
+The entrance for the event **isn't the building's main entrance**. Access is via the two-sided staircase on Nagymihály utca.
 {{< /callout >}}
 
 {{< features heading="Getting there" variant="split" >}}

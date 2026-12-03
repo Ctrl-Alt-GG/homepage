@@ -15,8 +15,11 @@ contract.
   `en`, both required; the build fails without them) and, optionally,
   `anchor` (where the 460x215 card crop comes from, e.g. `Top`, when the
   default Smart crop cuts off a logo).
-- The slug is the image filename stem used on the Games page
-  (`![Factorio](factorio.jpg)`) and in `schedule-entry` (`game="factorio"`).
+- A game on the Games page also carries its card: `name`, `group`,
+  `order`, `url`, `tournament`, `lan_server` and `description`, explained in
+  the file's header and checked by `layouts/partials/func/games.html`.
+  `{{< game-cards group="free" >}}` renders one group of them.
+- `schedule-entry` takes the slug for its artwork (`game="factorio"`).
   Renaming a slug orphans every reference, so treat it as a breaking change
   and grep `content/` first.
 - Covers are fetched at build time and never committed: the repository

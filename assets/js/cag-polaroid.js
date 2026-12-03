@@ -46,9 +46,13 @@
 
     dialog = document.createElement('dialog');
     dialog.id = 'cag-polaroid-lb';
+    // Tailwind classes; each string must appear whole in this file. `flex` is
+    // set for [open] only: on the closed dialog it would beat display: none.
+    dialog.className = 'group/lb fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden border-0 bg-transparent p-0 backdrop:bg-black/82 backdrop:backdrop-blur-[6px] open:flex open:items-center open:justify-center motion-safe:open:animate-cag-fade-in motion-safe:open:backdrop:animate-cag-fade-in [&_.cag-polaroid-print]:select-none [&_.cag-polaroid-print_img]:pointer-events-none [&_.cag-polaroid-print_img]:[-webkit-user-drag:none]';
 
     closeBtn = document.createElement('button');
     closeBtn.id = 'cag-polaroid-lb-close';
+    closeBtn.className = 'fixed top-4 right-4 z-[1061] flex size-11 cursor-pointer items-center justify-center rounded-full border-none bg-white/12 text-white backdrop-blur-[4px] transition-[background,transform] duration-200 ease-brand hover:scale-110 hover:bg-white/24 [&_svg]:size-5';
     closeBtn.type = 'button';
     closeBtn.innerHTML =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" ' +
@@ -59,6 +63,7 @@
 
     stage = document.createElement('div');
     stage.id = 'cag-polaroid-lb-stage';
+    stage.className = 'relative z-[1] motion-safe:group-open/lb:animate-cag-zoom-in';
 
     dialog.appendChild(closeBtn);
     dialog.appendChild(stage);
@@ -104,13 +109,13 @@
     stage.appendChild(clone);
 
     trigger = link;
-    document.body.classList.add('cag-lb-active');
+    document.body.classList.add('overflow-hidden');
     dialog.showModal();
     closeBtn.focus();
   }
 
   function onClose() {
-    document.body.classList.remove('cag-lb-active');
+    document.body.classList.remove('overflow-hidden');
     stage.textContent = '';
     if (trigger) trigger.focus();
     trigger = null;

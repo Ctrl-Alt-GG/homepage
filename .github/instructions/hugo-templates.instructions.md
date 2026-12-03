@@ -17,8 +17,8 @@ applyTo: 'layouts/**/*.html'
 - Read parameters with `.Param "cag.site.color"` so values cascade site to
   section to page.
 - Respect site-wide `params.cag.*` flags: when a flag such as
-  `cag.site.disable_breadcrumbs` is true, the corresponding partial must
-  no-op. Gate render logic with `{{ if not (.Param "cag.site.disable_x") }}`.
+  `cag.countdown.enabled` is false, the corresponding partial must no-op.
+  Read them with `.Param` so a page can override the site value.
 - Pipe user-provided text through `markdownify | plainify | htmlUnescape`
   before embedding into attributes (`<title>`, `<meta content="...">`,
   `alt`, `content` in OpenGraph meta).

@@ -42,7 +42,7 @@ If a change would contradict any of these, update the pinned source.
   slugs; each entry holds the cover's source URL and its alt text).
 - `layouts/_default/`: site-wide templates (`baseof`, `list`, `single`).
 - `layouts/partials/`: reusable template fragments. Nested folders group
-  related partials (`head/`, `footer/`, `chroma/` for code highlighting).
+  related partials (`head/`, `footer/`, `func/` for partials that return data).
 - `layouts/shortcodes/`: the marketing component library
   (`intro`, `features`, `card`, `faq`, `countdown`, `maps`, `person`,
   `stuff-*`, `cag/image`, `cag/gallery`, `cag/email`). Content authors
@@ -80,8 +80,8 @@ downloads (outside the repo), so later local builds are fast.
 `npm run check` expects a production build in `public/` (the CI command is
 `hugo --environment production --minify`). It fails on broken local links
 and images, third-party images, a missing 404 page, pages missing from one
-language, drafts in the artifact, and pages without their own description
-or share image.
+language, drafts in the artifact, pages without their own description
+or share image, and raw HTML in any Markdown file under `content/`.
 
 ## 5. Content invariants
 
@@ -97,7 +97,7 @@ or share image.
   Pages without one share the homepage's. The image's `params.alt` becomes
   `og:image:alt`, so it needs one in each language.
 - The `params.cag.*` tree in `hugo.yaml` encodes site-wide behaviour flags
-  (`disable_breadcrumbs`, `disable_authors`, schema toggles, and so on).
+  (`cag.countdown.enabled`, `cag.site.external_link_new_tab`, and so on).
   Respect them when writing templates: a feature that is disabled at the
   site level must not render unconditionally in a partial.
 - Don't set page-level `url` / `slug` / `aliases` unless you are
@@ -107,6 +107,10 @@ or share image.
   in `.github/instructions/prose-style.instructions.md`; they apply to
   page copy, `i18n/` strings, code comments, docs, and commit messages
   alike.
+- Content Markdown holds no HTML, not even a `<strong>` or an `<a>` inside
+  a shortcode's body: every shortcode that takes text renders it as
+  Markdown, and any other markup belongs in a shortcode template.
+  `npm run check` fails on it.
 
 ## 6. Shortcode contracts
 
@@ -141,9 +145,11 @@ General rules:
 ## 7. Data files
 
 - `data/games.yaml` maps a slug to `image` (where the artwork comes from)
-  and `alt` (one description per site language). The slug is the filename
-  stem used on the Games page, as a Markdown image in the card list
-  (`![Factorio](factorio.jpg)`), and in `schedule-entry` (`game="factorio"`).
+  and `alt` (one description per site language). A game on the Games page
+  also carries its card there (`name`, `group`, `order`, `url`,
+  `tournament`, `lan_server`, `description`; the file's header explains
+  each), and `{{< game-cards group="free" >}}` renders one group of them.
+  `schedule-entry` takes the slug for its artwork (`game="factorio"`).
   Add the entry here **first**, then reference it.
 - Every entry needs a non-empty `alt.hu` and `alt.en`. `game-image.html`
   aborts the build otherwise, on purpose: an undescribed image is a bug.
@@ -175,12 +181,19 @@ General rules:
 
 ## 9. Styling (Tailwind CSS v4)
 
-- Entry: `assets/css/main.css` (`@import "tailwindcss"`, `@plugin
-  "@tailwindcss/typography"`, and the `@theme` token block).
-- Never touch `assets/css/compiled/**`.
-- Shortcodes use their own semantic class prefixes (`cag-*`, e.g.
-  `cag-intro`, `cag-features`). Keep that naming so
-  content-authored CSS selectors keep working.
+- Styling is Tailwind utility classes in templates and scripts, and nothing
+  else: no stylesheet rules, `@apply`, `@utility`, `@layer` or inline
+  `style`. Full rules in `.github/instructions/tailwind-css.instructions.md`.
+- `assets/css/main.css` holds only Tailwind setup: the import, the `dark`
+  variant, the Inter `@font-face` and the `@theme` tokens. Never touch
+  `assets/css/compiled/**`.
+- Theme switches (dark, high contrast, forced colours, text size) and the
+  focus outline are classes on `<html>` in `layouts/_default/baseof.html`;
+  Markdown typography is variants on the content container in
+  `layouts/partials/page.html`.
+- Shortcode roots keep their `cag-*` class (`cag-intro`, `cag-features`) as an
+  identifier; `cag-contrast-keep` exempts a subtree from the high-contrast
+  repaint.
 - Dark mode is expressed via the `dark:` variant with a custom variant
   declaration; do not introduce `prefers-color-scheme` media queries.
 

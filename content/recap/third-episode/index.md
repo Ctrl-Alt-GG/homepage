@@ -48,7 +48,7 @@ A legkreatívabb setup díját egy Steam Deck vitte el, amely egy cipősdoboz te
 
 Éjfél után előkerült az SCP: Secret Laboratory, és több teremben lekapcsolták a villanyt. Onnantól a monitorok és az RGB-csíkok adták a fényt. Fél hatra már csak négyen maradtak a nagyteremben az üres pizzásdobozok között. Köszönjük, hogy ott voltatok!
 
-{{< cag/gallery type="masonry" >}}
+{{< cag/gallery >}}
   {{< cag/image class="rounded-lg" src="2026-11.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-12.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-13.jpg" breakpoints=true >}}

@@ -31,7 +31,7 @@ summary: "What to bring to the Ctrl-Alt-GG LAN and what to leave at home, how ma
 {{< /stuff-skip >}}
 {{< /stuff-columns >}}
 
-{{< callout icon="⚡" >}}<strong>Power outlets:</strong> We can offer at most <strong>two outlets per person</strong>. If you need more, bring a power strip.{{< /callout >}}
+{{< callout icon="⚡" >}}**Power outlets:** We can offer at most **two outlets per person**. If you need more, bring a power strip.{{< /callout >}}
 
 [Before you arrive: games, updates and software preparation](https://care.ctrl-alt-gg.hu/en/software/before-you-arrive/)
 

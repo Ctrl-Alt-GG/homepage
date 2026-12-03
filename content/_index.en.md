@@ -5,7 +5,7 @@ images:
   - "recap/third-episode/2026-16.jpg"
 ---
 
-{{< cag/image breakpoints=true class="mt-3 object-cover rounded-lg shadow" fetchpriority="high" height="20rem" loading="eager" width="100%" src="gamingroom.webp" alt="A fully set up LAN party gaming room with PCs and chairs" >}}
+{{< cag/image breakpoints=true class="mt-3 h-80 w-full object-cover rounded-lg shadow" fetchpriority="high" loading="eager" src="gamingroom.webp" alt="A fully set up LAN party gaming room with PCs and chairs" >}}
 
 {{< intro >}}
 Ready for the biggest gaming event of the year, the ultimate LAN party where everyone who matters will be there? Well, this isn't that. But don't worry, you matter to us. <3

@@ -16,7 +16,7 @@ Az ezredfordulón bezárt a hely, az épületet teljesen újjáépítették, és
 {{< /cag/polaroid >}}
 
 {{< callout icon="🚪" align="center" >}}
-Az esemény bejárata <strong>nem az épület főbejárata</strong>, hanem a Nagymihály utcai kétoldalú lépcső.
+Az esemény bejárata **nem az épület főbejárata**, hanem a Nagymihály utcai kétoldalú lépcső.
 {{< /callout >}}
 
 {{< features heading="Megközelítés" variant="split" >}}

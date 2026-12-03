@@ -33,25 +33,15 @@
 - id: language_switch_to
   translation: "Váltás erre a nyelvre: {{ .Language }}"
 - id: game_tournament_planned
-  translation: "Versenyt rendezünk belőle"
-- id: game_tournament_not_planned
-  translation: "Nem tervezünk versenyt"
-- id: game_tournament_undecided
-  translation: "A versenyről még nem döntöttünk"
+  translation: "Lesz verseny"
 - id: game_lan_server_planned
-  translation: "Szervert indítunk hozzá"
-- id: game_lan_server_not_planned
-  translation: "Nem indítunk hozzá szervert"
-- id: game_lan_server_undecided
-  translation: "A szerverről még nem döntöttünk"
+  translation: "Lesz hozzá szerver"
 - id: game_view_on_steam
   translation: "Megnézem a Steamen"
 - id: game_view_on_gog
   translation: "Megnézem a GOG-on"
 - id: game_view_on_site
-  translation: "Megnézem a hivatalos oldalon"
-- id: game_official_site
-  translation: "Hivatalos oldal"
+  translation: "A játék honlapja"
 - id: home
   translation: "Főoldal"
 - id: menu

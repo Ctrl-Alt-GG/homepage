@@ -1,8 +1,7 @@
 {{- /*
   Renders the "Google Maps" / "Apple Maps" / "Waze" navigation buttons shown
-  below a venue map, styled like the .cag-social-card channel cards
-  (brand-colour top bar, icon badge, platform caption + handle, arrow
-  affordance), plus a localised hint line above them.
+  below a venue map, as link cards like the social channels (see
+  partials/link-card.html).
 
   Params (named):
     google (string, required): Google Maps deep link.
@@ -17,39 +16,16 @@
 {{- $waze := .Get "waze" | default "" -}}
 {{- if not (and $google $apple) }}{{ errorf "cag/map-links: 'google' and 'apple' are both required (page: %s)" .Page.File.Path }}{{ end -}}
 {{- $action := i18n "map_link_action" -}}
-{{- $iconClass := "cag-map-link__icon cag-contrast-keep flex size-11 shrink-0 items-center justify-center rounded-card bg-white [box-shadow:0_4px_14px_color-mix(in_srgb,var(--card-brand)_20%,transparent)]" -}}
-{{- $iconImageClass := "cag-map-link__icon-img block bg-contain bg-center bg-no-repeat" -}}
+{{- /* The logos sit on a white tile in every theme; cag-contrast-keep keeps the
+       high-contrast view from flattening them. */ -}}
+{{- $tile := "cag-contrast-keep bg-white" -}}
 <div class="cag-map-links mx-auto mt-6 flex max-w-[56rem] flex-wrap justify-center gap-4">
-  <a class="cag-map-link cag-map-link--google [--card-brand:#4285f4] [--card-handle:#4285f4]" href="{{ $google }}">
-    <span class="{{ $iconClass }}" aria-hidden="true">
-      <span class="{{ $iconImageClass }} cag-map-link__icon-img--google size-[26px] bg-[url('/icons/google-maps-official.svg')]" aria-hidden="true"></span>
-    </span>
-    <span class="cag-map-link__body">
-      <span class="cag-map-link__platform">{{ $action }}</span>
-      <span class="cag-map-link__handle">Google Maps</span>
-    </span>
-    <span class="cag-map-link__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-  </a>
-  <a class="cag-map-link cag-map-link--apple [--card-brand:#000000] [--card-handle:var(--on-surface)]" href="{{ $apple }}">
-    <span class="{{ $iconClass }}" aria-hidden="true">
-      <span class="{{ $iconImageClass }} cag-map-link__icon-img--apple size-8 bg-[url('/icons/apple-maps-official.svg')]" aria-hidden="true"></span>
-    </span>
-    <span class="cag-map-link__body">
-      <span class="cag-map-link__platform">{{ $action }}</span>
-      <span class="cag-map-link__handle">Apple Maps</span>
-    </span>
-    <span class="cag-map-link__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" . }}</span>
-  </a>
+  {{ partial "link-card.html" (dict "href" $google "brand" "[--card-brand:#4285f4] [--card-handle:#4285f4]" "tile" $tile "caption" $action "handle" "Google Maps"
+    "icon" `<span class="block size-[26px] bg-[url('/icons/google-maps-official.svg')] bg-contain bg-center bg-no-repeat"></span>`) }}
+  {{ partial "link-card.html" (dict "href" $apple "brand" "[--card-brand:#000000] [--card-handle:var(--color-on-surface)]" "tile" $tile "caption" $action "handle" "Apple Maps"
+    "icon" `<span class="block size-8 bg-[url('/icons/apple-maps-official.svg')] bg-contain bg-center bg-no-repeat"></span>`) }}
   {{- with $waze }}
-  <a class="cag-map-link cag-map-link--waze [--card-brand:#33ccff] [--card-handle:var(--on-surface)]" href="{{ . }}">
-    <span class="{{ $iconClass }}" aria-hidden="true">
-      <span class="{{ $iconImageClass }} cag-map-link__icon-img--waze size-8 bg-[url('/icons/waze-official.svg')]" aria-hidden="true"></span>
-    </span>
-    <span class="cag-map-link__body">
-      <span class="cag-map-link__platform">{{ $action }}</span>
-      <span class="cag-map-link__handle">Waze</span>
-    </span>
-    <span class="cag-map-link__arrow" aria-hidden="true">{{ partial "social-card-arrow.html" $ }}</span>
-  </a>
+  {{ partial "link-card.html" (dict "href" . "brand" "[--card-brand:#33ccff] [--card-handle:var(--color-on-surface)]" "tile" $tile "caption" $action "handle" "Waze"
+    "icon" `<span class="block size-8 bg-[url('/icons/waze-official.svg')] bg-contain bg-center bg-no-repeat"></span>`) }}
   {{- end }}
 </div>

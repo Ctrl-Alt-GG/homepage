@@ -5,7 +5,7 @@ images:
   - "recap/third-episode/2026-16.jpg"
 ---
 
-{{< cag/image breakpoints=true class="mt-3 object-cover rounded-lg shadow" fetchpriority="high" height="20rem" loading="eager" width="100%" src="gamingroom.webp" alt="Berendezett gaming terem gépekkel és székekkel" >}}
+{{< cag/image breakpoints=true class="mt-3 h-80 w-full object-cover rounded-lg shadow" fetchpriority="high" loading="eager" src="gamingroom.webp" alt="Berendezett gaming terem gépekkel és székekkel" >}}
 
 {{< intro >}}
 Felkészültél az év legnagyobb, minden képzeletet felülmúló, nagyszabású gaming eseményére, ahol mindenki ott lesz, aki számít? Nos, ez nem az. De ne bánkódj, nekünk te is számítasz. <3

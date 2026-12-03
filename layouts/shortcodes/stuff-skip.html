@@ -1,4 +1,18 @@
-<div class="cag-stuff-skip rounded-card py-5 px-6 border border-border border-t-[3px] border-t-stuff-skip bg-surface">
+{{- /*
+  Renders the "leave at home" column of the Practical information page: a `###`
+  heading and a list. Goes inside {{< stuff-columns >}}.
+
+  Params: none.
+
+  Inner: block Markdown.
+
+  Usage:
+    {{< stuff-skip >}}
+    ### Heading
+    - Item
+    {{< /stuff-skip >}}
+*/ -}}
+<div class="cag-stuff-skip rounded-card border border-t-[3px] border-border border-t-stuff-skip bg-surface px-6 py-5 [&_h3]:mt-0 [&_h3]:mb-3 [&_h3]:border-l-0 [&_h3]:pl-0 [&_h3]:text-base [&_h3]:font-bold [&_h3]:text-stuff-skip [&_ul]:m-0 [&_ul]:list-disc [&_ul]:pl-5 [&_li]:mb-[0.2rem] [&_li]:text-[0.9rem] [&_li]:leading-[1.6] [&_ul>li::marker]:content-['']">
 
 {{ .Inner | .Page.RenderString }}
 

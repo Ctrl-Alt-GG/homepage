@@ -61,6 +61,6 @@ Rules:
 1. Add a one-line usage example to the leading comment (above).
 2. Exercise the shortcode on at least one page (both HU and EN if the
    page pair exists) so the production build covers it.
-3. If the shortcode introduces new styling patterns, add them under
-   `@layer components` in `assets/css/main.css` rather than inline.
+3. Style it with Tailwind utility classes in the template only; a new
+   colour or radius goes into the `@theme` tokens in `assets/css/main.css`.
 4. Run `npm run build` and confirm no template or CSS errors.

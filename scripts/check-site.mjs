@@ -12,8 +12,8 @@
 //   - a published content page without its own description or summary in
 //     front matter, or whose description, Open Graph and Twitter tags
 //     disagree, run long, look like a placeholder, or lack a share image;
-//   - raw HTML (a tag or a comment) in the Markdown source of a page that has
-//     to stay Markdown and shortcode calls, reported with its file and line.
+//   - raw HTML (a tag or a comment) in any Markdown file under content/,
+//     drafts included, reported with its file and line.
 //
 // On GitHub Actions the findings also become annotations and a job summary.
 
@@ -25,10 +25,6 @@ const PUBLIC = resolvePath(ROOT, process.argv[2] || 'public');
 const CONTENT = join(ROOT, 'content');
 const MAX_DESCRIPTION = 160;
 
-// Pages whose source must stay Markdown and shortcode calls. The game cards on
-// the Recommended games page, icons and store links included, are rendered by
-// layouts/shortcodes/game-cards.html from data/games.yaml.
-const MARKDOWN_ONLY = ['content/program/_index.md', 'content/program/_index.en.md'];
 
 // `where` is an optional { file, line } in the repository.
 const errors = [];
@@ -313,15 +309,13 @@ function rawHtml(source) {
   return [...found].map((line) => ({ line, excerpt: lines[line - 1].trim() }));
 }
 
-for (const file of MARKDOWN_ONLY) {
-  const path = join(ROOT, file);
-  if (!existsSync(path)) {
-    error(`${file} is missing; check-site.mjs lists it as a Markdown-only page`);
-    continue;
-  }
+// Content is Markdown and shortcode calls only. Markup belongs in a template
+// (a shortcode or a render hook), where it can be reviewed once and reused.
+for (const path of walk(CONTENT).filter((file) => file.endsWith('.md')).sort()) {
+  const file = relative(ROOT, path);
   for (const { line, excerpt } of rawHtml(readFileSync(path, 'utf8'))) {
     const shown = excerpt.length > 80 ? `${excerpt.slice(0, 77)}...` : excerpt;
-    error(`raw HTML in a Markdown-only page; use Markdown, or a shortcode that renders the markup from a template: \`${shown}\``, { file, line });
+    error(`raw HTML in Markdown; use Markdown, or a shortcode that renders the markup from a template: \`${shown}\``, { file, line });
   }
 }
 

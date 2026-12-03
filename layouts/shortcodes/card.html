@@ -28,14 +28,14 @@
 {{- $href  := .Get "href" -}}
 {{- if not $title }}{{ errorf "card shortcode: required parameter 'title' is missing (page: %s)" .Page.File.Path }}{{ end -}}
 {{ if $href -}}
-<a class="cag-card cag-card-frame cag-card-link block text-on-surface no-underline transition-card hover:-translate-y-[3px] hover:border-game-card-hover-border hover:text-on-surface hover:no-underline hover:shadow-game-card-hover" href="{{ relLangURL $href }}">
+<a class="cag-card relative block overflow-hidden rounded-card border border-border bg-surface-card px-[1.6rem] py-6 text-on-surface no-underline transition-[transform,box-shadow,border-color] duration-250 ease-brand before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-card before:bg-linear-to-r before:from-brand-600 before:to-brand-500 hover:-translate-y-[3px] hover:border-game-card-hover-border hover:shadow-game-card-hover" href="{{ relLangURL $href }}">
 {{- else -}}
-<div class="cag-card cag-card-frame">
+<div class="cag-card relative flex flex-col overflow-hidden rounded-card border border-border bg-surface-card px-[1.6rem] py-6 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-card before:bg-linear-to-r before:from-brand-600 before:to-brand-500">
 {{- end }}
   {{- if $icon -}}
   <span class="cag-card-icon mb-[0.85rem] block text-center text-[2.1rem] leading-none" aria-hidden="true">{{ $icon }}</span>
   {{- end -}}
-  <h3 class="cag-card-title mb-[0.45rem] block text-center text-[1.05rem] font-bold text-brand-500">{{ $title }}</h3>
+  <h3 class="cag-card-title mt-0 mb-[0.45rem] block border-l-0 pl-0 text-center text-[1.05rem] font-bold text-brand-500">{{ $title }}</h3>
   <div class="cag-card-desc text-sm leading-[1.65] m-0 opacity-75 flex-1 flex flex-col">{{ strings.TrimSpace .Inner | .Page.RenderString }}</div>
 {{ if $href -}}
 </a>

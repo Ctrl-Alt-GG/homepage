@@ -43,7 +43,7 @@ A particularly hardcore crew even spun up a Factorio server and, in the 24 hours
 
 Of course, that wasn't all. Someone built an industrial empire in OpenTTD, TF2 had people in stitches non-stop, and the trusty CS: Source and LoL scenes were running at full speed. By the end everyone, organisers included, collapsed from exhaustion, but the weekend was such a success we honestly could've kept going for days.
 
-{{< cag/gallery type="masonry" >}}
+{{< cag/gallery >}}
   {{< cag/image class="rounded-lg" src="2026-01.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-02.jpg" breakpoints=true >}}
   {{< cag/image class="rounded-lg" src="2026-03.jpg" breakpoints=true >}}
