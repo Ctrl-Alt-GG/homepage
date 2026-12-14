@@ -17,11 +17,10 @@
     fetchpriority (string, optional): e.g. "high" for the hero image.
     title         (string, optional).
 
-  Inside {{< cag/gallery >}} the image becomes that gallery's trigger: a link
-  to the full-size WebP, so it is reachable with the keyboard and still opens
-  without JavaScript. It is lazy loaded, always gets a srcset sized for gallery
-  thumbnails, and cag/gallery replaces its `sizes` with the width of the slot
-  it is laid out in. assets/js/cag-gallery.js opens the link in a viewer.
+  In a gallery the full-size file stays reachable by keyboard and without
+  JavaScript. The viewer opens it in a dialog. Gallery slots supply sizes
+  for generated candidates and replace an explicit sizes hint. A srcset
+  alone does not request a hint.
 
   Inner: none.
 
@@ -76,6 +75,7 @@
 {{ $intrinsicHeight := "" }}
 {{ $computedSrcset := "" }}
 {{ $computedSizes := "" }}
+{{ $slotHint := false }}
 
 {{ if and $resource (ne $resource.MediaType.SubType "svg") }}
     {{/* Raster image processing */}}
@@ -103,9 +103,7 @@
 
     {{/* WebP compresses better; animated GIFs would lose their animation, and
          WebP sources have nothing to gain. Each output below is encoded once,
-         straight from the source, at `quality` (Hugo's default when unset).
-         Re-encoding an already encoded WebP at q100 is what used to make the
-         gallery candidates several times heavier than the full-size file. */}}
+         straight from the source, at `quality` (Hugo's default when unset). */}}
     {{ $format := cond (in (slice "gif" "webp") $resource.MediaType.SubType) "" "webp" }}
 
     {{ $full := $resource }}
@@ -136,8 +134,8 @@
         {{/* Candidates come from the untouched source, or from the processed
              image when `process` changed its geometry. Each pair is an image
              width and the widest viewport that default `sizes` assigns it to;
-             gallery slots are narrower, and cag/gallery rewrites `sizes`. */}}
-        {{ $candidateSource := cond (not (not $process)) $full $resource }}
+             gallery slots get their widths from the row layout. */}}
+        {{ $candidateSource := cond $process $full $resource }}
         {{ $steps := slice (slice 550 576) (slice 696 768) (slice 936 992) (slice 1116 1200) (slice 1296 1400) }}
         {{ if $inGallery }}
             {{ $steps = slice (slice 320 0) (slice 480 0) (slice 640 0) (slice 800 0) (slice 1024 0) (slice 1296 0) }}
@@ -155,7 +153,9 @@
             {{ $resized := $candidateSource.Resize (print $imageWidth "x " $format " " $quality) | fingerprint }}
             {{ $maxW = $imageWidth }}
             {{ $bpSrcset = $bpSrcset | append (printf "%s %dw" $resized.RelPermalink $imageWidth) }}
-            {{ $bpSizes = $bpSizes | append (printf "(max-width: %dpx) %dpx" $viewWidth $imageWidth) }}
+            {{ if not $inGallery }}
+                {{ $bpSizes = $bpSizes | append (printf "(max-width: %dpx) %dpx" $viewWidth $imageWidth) }}
+            {{ end }}
             {{/* In a gallery, `src` is a mid-sized candidate: the full-size file
                  is what the link and the viewer are for. */}}
             {{ if and $inGallery (le $imageWidth 800) }}
@@ -166,15 +166,14 @@
         {{ if $bpSrcset }}
             {{ $computedSrcset = delimit $bpSrcset ", " }}
             {{ if $inGallery }}
-                {{/* A placeholder: cag/gallery replaces it with the width of
-                     the slot the image lands in. */}}
-                {{ $computedSizes = "(min-width: 1280px) 1184px, calc(100vw - 2rem)" }}
+                {{ $slotHint = true }}
             {{ else }}
                 {{ $bpSizes = $bpSizes | append (print $maxW "px") }}
                 {{ $computedSizes = delimit $bpSizes ", " }}
             {{ end }}
         {{ end }}
     {{ else }}
+        {{ if and $inGallery $sizes }}{{ $slotHint = true }}{{ end }}
         {{ $computedSizes = $sizes }}
         {{ $computedSrcset = $srcset }}
     {{ end }}
@@ -188,16 +187,18 @@
     {{ $fullSrc = $imgSrc }}
 {{ end }}
 
-{{/* The <img> attributes stay in alphabetical order: cag/gallery reads height
-     before width. The link's hint text makes its name "<alt> (open full size)".
-     A height class in `class` replaces the default h-auto. In a gallery the
-     wrapper's exact markup is what cag/gallery splits the images on. */}}
 {{ $imgClass := printf "max-w-full %s %s" (cond (findRE `(^|\s)h-` $class | len | lt 0) "" "h-auto") $class }}
 {{ if $inGallery }}
     {{ $imgClass = printf "%s relative block w-full cursor-zoom-in transition-[transform,box-shadow] duration-250 ease-brand hover:z-[1] hover:scale-[1.04] hover:shadow-gallery-hover group-focus-visible:shadow-gallery-hover" $imgClass }}
 {{ end }}
-<div class="{{ if $inGallery }}cag-shortcode-image{{ else }}mb-4{{ end }}">
-{{- if $inGallery }}<a class="cag-gallery-link group block" href="{{ $fullSrc }}">{{ end -}}
-<img alt="{{ $alt }}" class="{{ $imgClass | strings.TrimSpace }}" crossorigin="anonymous" {{ if $inGallery }} decoding="async" {{ end }} {{ if and $priority (ne $priority "auto") }} fetchpriority="{{ $priority }}" {{ end }} {{ with $intrinsicHeight }} height="{{ . }}" {{ end }} {{ if ne $loading "eager" }} loading="{{ $loading }}" {{ end }} referrerpolicy="no-referrer" {{ with $computedSizes }} sizes="{{ . }}" {{ end }} src="{{ $imgSrc }}" {{ with $computedSrcset }} {{ printf `srcset="%s"` . | safeHTMLAttr }} {{ end }} {{ with $title }} title="{{ . }}" {{ end }} {{ with $intrinsicWidth }} width="{{ . }}" {{ end }}>
-{{- if $inGallery }}<span class="sr-only"> {{ i18n "image_open_full" }}</span></a>{{ end -}}
-</div>
+{{- $photo := dict
+    "src" $imgSrc "full" $fullSrc "width" $intrinsicWidth "height" $intrinsicHeight
+    "alt" $alt "title" $title "class" (strings.TrimSpace $imgClass)
+    "loading" $loading "priority" $priority
+    "srcset" $computedSrcset "sizes" $computedSizes "slotHint" $slotHint
+-}}
+{{- if $inGallery -}}
+    {{- .Parent.Store.Add "photos" (slice $photo) -}}
+{{- else -}}
+    {{- partial "image.html" (dict "photo" $photo) -}}
+{{- end -}}

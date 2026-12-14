@@ -12,21 +12,10 @@
   Usage:
     {{< social-channels >}}
 */ -}}
-{{- /* Order, name and brand colours of every supported platform. */ -}}
-{{- $platforms := slice
-  (dict "id" "youtube" "name" "YouTube" "brand" "[--card-brand:#ff0000] [--card-handle:#cc0000]")
-  (dict "id" "twitch" "name" "Twitch" "brand" "[--card-brand:#9146ff] [--card-handle:#7c3aed]")
-  (dict "id" "kick" "name" "Kick" "brand" "[--card-brand:#53fc18] [--card-handle:#3db800]")
-  (dict "id" "facebook" "name" "Facebook" "brand" "[--card-brand:#1877f2] [--card-handle:#1877f2]")
-  (dict "id" "discord" "name" "Discord" "brand" "[--card-brand:#5865f2] [--card-handle:#4752c4]")
-  (dict "id" "x" "name" "X" "brand" "[--card-brand:#000000] [--card-handle:var(--color-on-surface)]")
-  (dict "id" "steam" "name" "Steam" "brand" "[--card-brand:#1b2838] [--card-handle:#2a475e] dark:[--card-handle:#66c0f4]")
--}}
 <section class="cag-social-channels my-10" aria-label="{{ i18n `social_channels_heading` }}">
   <h2 class="text-center text-on-surface after:left-1/2 after:-translate-x-1/2">{{ i18n "social_channels_heading" }}</h2>
   <div class="mx-auto flex max-w-[860px] flex-wrap justify-center gap-4">
-    {{- range $p := $platforms }}
-    {{- with index site.Params.cag.social_channels $p.id }}{{ if .enabled }}
+    {{- range $p := partialCached "func/social-channels.html" site }}
     {{ partial "link-card.html" (dict
       "href" .url
       "newTab" true
@@ -38,7 +27,6 @@
       "handle" (i18n (printf "social_%s_handle" $p.id))
       "desc" (i18n (printf "social_%s_desc" $p.id))
     ) }}
-    {{- end }}{{ end }}
     {{- end }}
   </div>
 </section>

@@ -2,26 +2,11 @@
 
 {{ $copyright := and ($page.Param "cag.site.disable_copyright" | not) (site.Copyright | markdownify) }}
 
-{{/* A short footer on purpose: links only, no descriptions beside them. The
-     navs keep their names for screen readers through aria-label.
-
-     Social channels follow params.cag.social_channels in hugo.yaml, in the
-     same order as the "Follow us" cards, and only while enabled. */}}
-{{ $names := dict "youtube" "YouTube" "twitch" "Twitch" "kick" "Kick" "facebook" "Facebook" "discord" "Discord" "x" "X" "steam" "Steam" }}
-{{ $channels := slice }}
-{{ range $key := slice "youtube" "twitch" "kick" "facebook" "discord" "x" "steam" }}
-    {{ with index site.Params.cag.social_channels $key }}
-        {{ if and .enabled .url }}
-            {{ $channels = $channels | append (dict "key" $key "name" (index $names $key) "url" .url) }}
-        {{ end }}
-    {{ end }}
-{{ end }}
-
 {{ $linkClass := "font-medium text-on-accent-muted no-underline transition-colors hover:text-on-accent" }}
 
 <footer id="cag-site-footer" class="bg-accent py-6 mt-12 border-t border-border text-on-accent-muted text-sm [color-scheme:dark]">
     <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 xl:max-w-7xl xl:px-12 flex flex-col items-center gap-4 text-center">
-        {{ with $channels }}
+        {{ with partialCached "func/social-channels.html" site }}
             <nav aria-label="{{ i18n `footer_social_label` }}">
                 <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-2 p-0">
                     {{ range . }}
@@ -30,8 +15,8 @@
                                href="{{ .url }}"
                                target="_blank"
                                rel="noopener noreferrer external"
-                               aria-label="{{ i18n (printf `social_%s_label` .key) }} ({{ i18n `opens_new_tab` }})">
-                                {{- partial "icon.html" (dict "name" (printf "social-%s" .key) "class" "size-4 shrink-0") -}}
+                               aria-label="{{ i18n (printf `social_%s_label` .id) }} ({{ i18n `opens_new_tab` }})">
+                                {{- partial "icon.html" (dict "name" (printf "social-%s" .id) "class" "size-4 shrink-0") -}}
                                 {{ .name }}
                             </a>
                         </li>

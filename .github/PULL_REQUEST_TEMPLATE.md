@@ -13,7 +13,7 @@ Keep this short. If a section doesn't apply, delete it.
 - [ ] Data (`data/games.yaml` or other `data/`)
 - [ ] Presentation (layouts, shortcodes, CSS under `assets/css/`)
 - [ ] Configuration (`hugo.yaml`, `package.json`, workflows)
-- [ ] Docs / agent files (`AGENTS.md`, `.github/instructions/`, `.github/prompts/`)
+- [ ] Docs / agent files (`AGENTS.md`, `.github/instructions/`, `.github/skills/`)
 
 ## Checks
 

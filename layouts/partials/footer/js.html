@@ -1,78 +1,16 @@
 {{- $page := . -}}
-
-{{- /*
-  High-contrast + text-size toggle. Site-wide (every page has the header
-  control), so unlike the shortcode scripts below it isn't gated behind a
-  Store flag.
-*/ -}}
-{{- with resources.Get "js/cag-a11y-toggle.js" }}
-  {{- if eq hugo.Environment "development" }}
-    {{- with . | js.Build }}
-      <script src="{{ .RelPermalink }}" defer></script>
-    {{- end }}
-  {{- else }}
-    {{- $opts := dict "minify" true }}
-    {{- with . | js.Build $opts | fingerprint }}
-      <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer></script>
-    {{- end }}
-  {{- end }}
-{{- end }}
-
-{{- /*
-  Global countdown bar. Gated on the same site flag as the markup, so a
-  disabled countdown ships no JavaScript at all.
-*/ -}}
+{{- partial "footer/deferred.html" "js/cag-a11y-toggle.js" }}
 {{- if $page.Param "cag.countdown.enabled" }}
-  {{- with resources.Get "js/cag-countdown-bar.js" }}
-    {{- if eq hugo.Environment "development" }}
-      {{- with . | js.Build }}
-        <script src="{{ .RelPermalink }}" defer></script>
-      {{- end }}
-    {{- else }}
-      {{- $opts := dict "minify" true }}
-      {{- with . | js.Build $opts | fingerprint }}
-        <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer></script>
-      {{- end }}
-    {{- end }}
-  {{- end }}
+  {{- partial "footer/deferred.html" "js/cag-countdown-bar.js" }}
 {{- end }}
-
-{{- /*
-  Gallery lightbox. In development we ship the source unminified so the
-  browser devtools show readable stacks; in production we minify + fingerprint
-  and emit a subresource integrity hash.
-*/ -}}
-{{- with resources.Get "js/cag-gallery.js" }}
-  {{- if $page.Store.Get "cag-shortcode-gallery-script" | default false }}
-    {{- if eq hugo.Environment "development" }}
-      {{- with . | js.Build }}
-        <script src="{{ .RelPermalink }}" defer></script>
-      {{- end }}
-    {{- else }}
-      {{- $opts := dict "minify" true }}
-      {{- with . | js.Build $opts | fingerprint }}
-        <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer></script>
-      {{- end }}
-    {{- end }}
-  {{- end }}
+{{- if $page.Store.Get "cag-shortcode-gallery-script" }}
+  {{- partial "footer/deferred.html" "js/cag-gallery.js" }}
 {{- end }}
 
 {{ partial "schema.html" $page }}
 
-{{- /* Polaroid viewer. Same build treatment as the gallery lightbox. */ -}}
-{{- with resources.Get "js/cag-polaroid.js" }}
-  {{- if $page.Store.Get "cag-shortcode-polaroid-script" | default false }}
-    {{- if eq hugo.Environment "development" }}
-      {{- with . | js.Build }}
-        <script src="{{ .RelPermalink }}" defer></script>
-      {{- end }}
-    {{- else }}
-      {{- $opts := dict "minify" true }}
-      {{- with . | js.Build $opts | fingerprint }}
-        <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer></script>
-      {{- end }}
-    {{- end }}
-  {{- end }}
+{{- if $page.Store.Get "cag-shortcode-polaroid-script" }}
+  {{- partial "footer/deferred.html" "js/cag-polaroid.js" }}
 {{- end }}
 
 {{- /*

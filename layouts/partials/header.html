@@ -1,6 +1,5 @@
 {{ $page := . }}
 
-{{ $basePath := path.Clean (urls.Parse (relLangURL "")).Path }}
 {{ $description := "" }}
 {{ if ($page.Param "cag.site.disable_description" | not) }}
     {{ $description = ($page.Param "cag.site.description" | markdownify) }}
@@ -8,11 +7,6 @@
 {{ $menu := $page.Param "cag.site.disable_menu" | not }}
 {{ $title := and ($page.Param "cag.site.disable_title" | not) (site.Title | markdownify) }}
 
-{{ if eq $basePath "/" }}
-    {{ $basePath = "" }}
-{{ end }}
-
-{{ $pagePath := strings.TrimPrefix $basePath $page.RelPermalink }}
 {{/* Shared look for every control in the toolbar. The border lives on the
      surrounding group, so the row reads as three segmented objects rather
      than seven loose boxes. `cursor-pointer` is explicit because the UA
@@ -118,16 +112,6 @@
         {{ end }}
 
         {{ if $menu }}
-            {{ $pages := site.Sections }}
-
-            {{ range $name, $taxonomy := site.Taxonomies }}
-                {{ if and $taxonomy.Page $taxonomy.Page.RelPermalink }}
-                    {{ $pages = $pages | append $taxonomy.Page }}
-                {{ end }}
-            {{ end }}
-
-            {{ $pages = sort $pages "LinkTitle" }}
-
             {{/* Shared class list for every header nav link (active state via aria-current). */}}
             {{ $navLinkBaseClass := "block no-underline transition-colors text-sm tracking-[0.04em] font-normal py-[0.4rem] px-[0.85rem] rounded-md" }}
             {{ $navLinkInteractionClass := "text-on-accent-muted hover:text-on-accent hover:bg-on-accent/15" }}
@@ -144,19 +128,9 @@
                         <a {{ if $active }} aria-current="page" {{ end }} class="{{ $navLinkClass }}" href="{{ relLangURL `` }}">{{ i18n "home" }}</a>
                     </li>
 
-                    {{ range $pages }}
-                        {{ $menuPath := strings.TrimPrefix $basePath .RelPermalink }}
-                        {{ $children := slice }}
-                        {{ with .RegularPages }}
-                            {{ $children = sort . "Weight" }}
-                        {{ end }}
-
-                        {{ $home := and (eq $menuPath "/") (eq $page.Section "") }}
-                        {{ $menuMatch := and (ne $menuPath "/") (hasPrefix $pagePath $menuPath) }}
-                        {{ $section := and (ne $menuPath "/") (hasPrefix $menuPath (printf "/%s/" $page.Section)) }}
-
-                        {{ $active := or $home $menuMatch $section }}
-
+                    {{ range sort site.Sections "LinkTitle" }}
+                        {{ $active := or (eq $page .) (.IsAncestor $page) }}
+                        {{ $children := sort .RegularPages "Weight" }}
                         {{ $parent := . }}
                         <li class="{{ if $children }}relative group{{ end }}">
                             <a {{ if $active }} aria-current="page" {{ end }} class="{{ $navLinkClass }}" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>

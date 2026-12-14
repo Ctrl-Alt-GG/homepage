@@ -16,16 +16,18 @@ Inputs:
 ## Steps
 
 1. Create the folder `content/${input:section}/`.
-2. Pick a `weight`: if the section should appear in main navigation,
-   read existing top-level `_index.md` files and choose the next free
-   multiple of 10 after the current max. Otherwise omit `weight`.
+2. Check the translated link titles. The header includes every published
+   top-level section after Home and sorts them by `LinkTitle` in each
+   language. This defaults to the translated page title. Set matching
+   weights on the two section indexes. The header uses weights to order
+   the regular pages in each submenu, starting with the lowest weight.
 3. Create `content/${input:section}/_index.md` (Hungarian default):
 
    ```markdown
    ---
    title: "${input:titleHu}"
    summary: "${input:summaryHu}"
-   weight: <chosen weight or omit>
+   weight: <chosen weight>
    ---
 
    {{< intro >}}

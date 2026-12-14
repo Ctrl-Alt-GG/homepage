@@ -53,9 +53,13 @@ Compose pages out of the project shortcode library rather than raw HTML:
   {{< card icon="🏆" title="Tournament" >}}Compete with your team.{{< /card >}}
 {{< /features >}}
 
-{{< cag/image src="gamingroom.webp" width="100%" height="20rem"
-    class="rounded-4 shadow" loading="eager" fetchpriority="high"
-    breakpoints=true >}}
+{{< cag/image breakpoints=true class="mt-3 h-80 w-full object-cover rounded-lg shadow" fetchpriority="high" loading="eager" src="gamingroom.webp" alt="Berendezett gaming terem gépekkel és székekkel" >}}
+```
+
+Use the English description on the English homepage.
+
+```markdown
+{{< cag/image breakpoints=true class="mt-3 h-80 w-full object-cover rounded-lg shadow" fetchpriority="high" loading="eager" src="gamingroom.webp" alt="A fully set up LAN party gaming room with PCs and chairs" >}}
 ```
 
 - Use `cag/image` for every image (handles WebP + responsive breakpoints).

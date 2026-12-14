@@ -228,5 +228,5 @@ page links to every language's homepage.
 - `.github/instructions/*.instructions.md`: path-scoped rules (templates,
   content, CSS, workflows, shortcodes, data files, prose style)
   auto-applied by glob.
-- `.github/prompts/*.prompt.md`: reusable slash-command scaffolds for
-  recurring tasks.
+- `.github/skills/` holds the `new-section`, `new-shortcode` and
+  `new-game-entry` scaffolds. Each has a `SKILL.md` file.

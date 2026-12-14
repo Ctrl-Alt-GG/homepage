@@ -7,7 +7,7 @@
 //     file the build did not produce;
 //   - an image served from another host (game covers must be local);
 //   - a missing 404 page, for Azure's 404 override and for every language;
-//   - a page that exists in one language but not in the other;
+//   - a page, feature card or gallery photo missing from one language;
 //   - a draft page, in either language, that reached the artifact;
 //   - a published content page without its own description or summary in
 //     front matter, or whose description, Open Graph and Twitter tags
@@ -188,17 +188,28 @@ for (const lang of languages) {
 
 // ── Language parity ────────────────────────────────────────────────────────
 
-const routesByLanguage = new Map(languages.map((lang) => [lang, new Set()]));
-for (const [page, { isAlias }] of pages) {
+const translations = new Map();
+for (const [page, { isAlias, tags }] of pages) {
   if (isAlias) continue;
   const lang = otherLanguages.find((other) => page.startsWith(`/${other}/`)) || defaultLanguage;
   const route = lang === defaultLanguage ? routeOf(page) : routeOf(page.slice(lang.length + 1));
-  routesByLanguage.get(lang).add(route);
+  if (!translations.has(route)) translations.set(route, new Map());
+  translations.get(route).set(lang, tags);
 }
-const allRoutes = new Set([...routesByLanguage.values()].flatMap((routes) => [...routes]));
-for (const route of [...allRoutes].sort()) {
-  const missing = languages.filter((lang) => !routesByLanguage.get(lang).has(route));
-  if (missing.length) error(`${route} is published without a translation in: ${missing.join(', ')}`);
+for (const [route, localized] of translations) {
+  const missing = languages.filter((lang) => !localized.has(lang));
+  if (missing.length) {
+    error(`${route} is published without a translation in: ${missing.join(', ')}`);
+    continue;
+  }
+  for (const marker of ['cag-card', 'cag-gallery-link']) {
+    const counts = languages.map((lang) =>
+      localized.get(lang).filter(({ attrs }) => attrs.class?.split(/\s+/).includes(marker)).length);
+    if (new Set(counts).size > 1) {
+      const details = languages.map((lang, i) => `${lang} ${counts[i]}`).join(', ');
+      error(`${route} has different ${marker} counts (${details})`);
+    }
+  }
 }
 
 // ── Content pages: drafts and descriptions ─────────────────────────────────
