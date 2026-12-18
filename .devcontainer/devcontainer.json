@@ -2,11 +2,10 @@
   "name": "Ctrl-Alt-GG Homepage",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
   "features": {
-    // Keep the Hugo version in sync with the one pinned in
-    // .github/workflows/azure-static-web-apps-*.yml (the source of truth per AGENTS.md §2).
+    // Keep the Hugo version in sync with the "Install Hugo" step of
+    // .github/workflows/azure-static-web-apps-*.yml, which builds the live site.
     "ghcr.io/devcontainers/features/hugo:1": {
-      "extended": true,
-      "version": "0.160.0"
+      "version": "0.172.3"
     },
     "ghcr.io/devcontainers/features/git:1": {}
   },

@@ -19,7 +19,7 @@ does, runs every check and ends with a list of what failed. From a fresh
 clone the first run takes about a minute and a half (`npm ci` and the game
 covers); later runs take about 20 seconds.
 
-It needs Node (version in `.nvmrc`) and Hugo extended at the version the
+It needs Node (version in `.nvmrc`) and Hugo at the version the
 "Install Hugo" step of `.github/workflows/azure-static-web-apps-*.yml` pins.
 Without Hugo, in a cloud session, install that release the way the workflow
 does, into `~/.local/bin`. Don't swap in another Hugo version.

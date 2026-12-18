@@ -10,5 +10,5 @@
 
   Returns plain text.
 */ -}}
-{{- $text := .Description | default .Params.summary | default site.Params.description -}}
+{{- $text := .Description | default .RawSummary | default site.Params.description -}}
 {{- return ($text | markdownify | plainify | htmlUnescape | strings.TrimSpace) -}}

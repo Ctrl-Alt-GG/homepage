@@ -6,7 +6,7 @@ This is the marketing front door: it tells people what Ctrl-Alt-GG is, where it 
 
 ## Stack
 
-Hugo (extended) + Tailwind CSS v4 + Node.js, deployed to Azure Static Web Apps.
+Hugo + Tailwind CSS v4 + Node.js, deployed to Azure Static Web Apps.
 
 Tool versions and build commands are pinned in the repo, so don't copy them into docs. Read them from:
 

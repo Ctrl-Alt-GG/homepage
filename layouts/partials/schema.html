@@ -18,7 +18,7 @@
         "@type" "Article"
         "headline" ($page.Title | markdownify | plainify | htmlUnescape)
         "description" (partial "func/page-description.html" $page)
-        "inLanguage" site.LanguageCode
+        "inLanguage" site.Language.Locale
         "url" $page.Permalink
         "isAccessibleForFree" true
         "publisher" (dict "@type" "Organization" "name" (site.Title | markdownify | plainify | htmlUnescape) "url" site.Home.Permalink)

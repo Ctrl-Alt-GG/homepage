@@ -333,7 +333,9 @@ lol:
   alt:
     hu: "A League of Legends aranyszínű logója sötét, ködös hegyvidék előtt, körülötte kéken izzó energiacsíkok kavarognak"
     en: "The golden League of Legends logo over a dark misty mountain valley swirling with glowing blue energy trails"
-# OpenArena: copy of the logo on a personal blog
+# OpenArena: copy of the logo on a personal blog. The blog serves it from
+# 4.bp.blogspot.com, which Hugo's default policy refuses because the host
+# starts like an IP address, so this is the same file from Google's image host.
 openarena:
   name: "OpenArena"
   group: "free"
@@ -344,7 +346,7 @@ openarena:
   description:
     hu: "A Quake III nyílt forrású klónja. Aki régen Quake-ezett, annak itt semmit nem kell újratanulnia."
     en: "An open-source clone of Quake III. If you played Quake back in the day, there's nothing to relearn."
-  image: "https://4.bp.blogspot.com/_X56mregoBL4/TIMjeiFkHXI/AAAAAAAAB60/pEG6r8j24To/s1600/openarenalogo.png"
+  image: "https://lh3.googleusercontent.com/_X56mregoBL4/TIMjeiFkHXI/AAAAAAAAB60/pEG6r8j24To/s1600/openarenalogo.png"
   alt:
     hu: "Az OpenArena fehér felirata és karcsú, A alakú emblémája mélyvörös háttéren, tükröződve, alatta az ingyenes játékot hirdető apró sorral"
     en: "The OpenArena wordmark and slim A shaped emblem on a deep red background, mirrored below, with a small tagline calling it a free game"

@@ -56,7 +56,7 @@ the site. The npm scripts encode the same order locally (`package.json`,
 ## Versions
 
 - The Hugo version is pinned in the workflow's "Install Hugo" step
-  (`HUGO_VERSION`, the extended Linux build from the Hugo releases page).
+  (`HUGO_VERSION`, the linux-amd64 archive from the Hugo releases page).
   Keep `.devcontainer/devcontainer.json` on the same version.
 - Node version is read from `.nvmrc` via `actions/setup-node`'s
   `node-version-file`. Do not hard-code a Node version inline.

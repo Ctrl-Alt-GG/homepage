@@ -85,8 +85,8 @@
                         href="{{ .RelPermalink }}"
                         lang="{{ .Language.Lang }}"
                         hreflang="{{ .Language.Lang }}"
-                        aria-label="{{ i18n `language_switch_to` (dict `Language` .Language.LanguageName) }}"
-                        title="{{ i18n `language_switch_to` (dict `Language` .Language.LanguageName) }}"
+                        aria-label="{{ i18n `language_switch_to` (dict `Language` .Language.Label) }}"
+                        title="{{ i18n `language_switch_to` (dict `Language` .Language.Label) }}"
                     >{{ .Language.Lang }}</a>
                 {{ end }}
             {{ end }}

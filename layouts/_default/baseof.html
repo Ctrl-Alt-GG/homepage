@@ -1,7 +1,7 @@
 {{ $page := . }}
 
 {{ $dark := eq ($page.Param "cag.site.color_scheme") "dark" }}
-{{ $lang := site.LanguageCode }}
+{{ $lang := site.Language.Locale }}
 
 <!doctype html>
 {{- /* Site-wide styling lives on <html>, one group per concern:

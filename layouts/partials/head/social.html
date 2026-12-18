@@ -21,9 +21,9 @@
 <meta property="og:description" content="{{ . }}">
 {{- end }}
 <meta property="og:url" content="{{ $page.Permalink }}">
-<meta property="og:locale" content="{{ partial "func/og-locale.html" site.Language.LanguageCode }}">
+<meta property="og:locale" content="{{ partial "func/og-locale.html" site.Language.Locale }}">
 {{- range $page.Translations }}
-<meta property="og:locale:alternate" content="{{ partial "func/og-locale.html" .Language.LanguageCode }}">
+<meta property="og:locale:alternate" content="{{ partial "func/og-locale.html" .Language.Locale }}">
 {{- end }}
 {{- with $share }}
 <meta property="og:image" content="{{ .image.Permalink }}">

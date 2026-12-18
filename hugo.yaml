@@ -11,15 +11,15 @@ disableKinds: ["taxonomy", "term"]
 # English copy uses British spelling, hence en-gb.
 languages:
   hu:
-    languageCode: "hu-hu"
-    languageName: "Magyar"
+    locale: "hu-hu"
+    label: "Magyar"
     title: "Ctrl-Alt-GG"
     weight: 1
     params:
       description: "Ctrl-Alt-GG: baráti LAN-parti, ahová a saját gépedet hozod, a hálózatot pedig mi adjuk."
   en:
-    languageCode: "en-gb"
-    languageName: "English"
+    locale: "en-gb"
+    label: "English"
     title: "Ctrl-Alt-GG"
     weight: 2
     params:
