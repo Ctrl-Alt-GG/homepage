@@ -3,5 +3,4 @@ public/
 .hugo_build.lock
 _gen/
 resources/
-assets/css/compiled/
 node_modules/

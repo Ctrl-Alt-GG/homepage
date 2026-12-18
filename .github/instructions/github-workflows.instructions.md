@@ -14,18 +14,17 @@ this directory. Treat it as load-bearing.
 ## Build order (must not change)
 
 1. `npm ci`
-2. `npm run build:css`
-3. `hugo --environment production --minify`: fetches every game cover in
+2. `hugo --environment production --minify`: builds the stylesheet with the
+   Tailwind CLI from `node_modules`, fetches every game cover in
    `data/games.yaml` and fails if one cannot be fetched.
-4. `npm run check`: links, images, the 404 target, language parity, drafts
+3. `npm run check`: links, images, the 404 target, language parity, drafts
    and page descriptions in `public/`, also written to the job summary.
-5. `npm run check:drafts`: builds the drafts in memory and fails on a
+4. `npm run check:drafts`: builds the drafts in memory and fails on a
    missing translation, since draft pages are not in the artifact.
 
 The `build` job runs these steps once and uploads `public/` as the `site`
 artifact. Deployment jobs must consume that artifact instead of rebuilding
-the site. The npm scripts encode the same order locally (`package.json`,
-`scripts.build`); keep them consistent.
+the site. `scripts/check.sh` runs the same steps locally; keep the two consistent.
 
 ## Azure Static Web Apps deploy
 

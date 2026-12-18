@@ -3,7 +3,7 @@
 /* Tailwind setup only: the dark variant, the font files and the design tokens.
    All styling is utility classes in the templates; the theme switches (dark,
    high contrast, forced colours, text size) are classes on <html> in
-   layouts/_default/baseof.html. */
+   layouts/baseof.html. */
 
 @custom-variant dark {
   /* Respect an explicit opt-in (class or data-theme attribute) */

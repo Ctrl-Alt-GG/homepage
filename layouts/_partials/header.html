@@ -77,18 +77,16 @@
                  one says everything two buttons did, in half the width. This is
                  now the only language control on the site, so it stays visible
                  rather than folding into a menu. */}}
-            {{ range $page.AllTranslations }}
-                {{ if ne .Language.Lang $page.Language.Lang }}
-                    <a
-                        id="cag-language-switch"
-                        class="inline-flex items-center rounded-md border border-on-accent {{ $controlClass }} uppercase"
-                        href="{{ .RelPermalink }}"
-                        lang="{{ .Language.Lang }}"
-                        hreflang="{{ .Language.Lang }}"
-                        aria-label="{{ i18n `language_switch_to` (dict `Language` .Language.Label) }}"
-                        title="{{ i18n `language_switch_to` (dict `Language` .Language.Label) }}"
-                    >{{ .Language.Lang }}</a>
-                {{ end }}
+            {{ range $page.Translations }}
+                <a
+                    id="cag-language-switch"
+                    class="inline-flex items-center rounded-md border border-on-accent {{ $controlClass }} uppercase"
+                    href="{{ .RelPermalink }}"
+                    lang="{{ .Language.Name }}"
+                    hreflang="{{ .Language.Name }}"
+                    aria-label="{{ i18n `language_switch_to` (dict `Language` .Language.Label) }}"
+                    title="{{ i18n `language_switch_to` (dict `Language` .Language.Label) }}"
+                >{{ .Language.Name }}</a>
             {{ end }}
 
             <div id="cag-a11y-announce" class="sr-only" role="status"></div>

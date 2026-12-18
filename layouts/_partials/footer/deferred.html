@@ -1,5 +1,5 @@
 {{- with resources.Get . }}
-  {{- if eq hugo.Environment "development" }}
+  {{- if hugo.IsDevelopment }}
     {{- with . | js.Build }}
       <script src="{{ .RelPermalink }}" defer></script>
     {{- end }}

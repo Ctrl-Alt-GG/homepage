@@ -20,7 +20,7 @@ contract.
   default Smart crop cuts off a logo).
 - A game on the Games page also carries its card: `name`, `group`,
   `order`, `url`, `tournament`, `lan_server` and `description`, explained in
-  the file's header and checked by `layouts/partials/func/games.html`.
+  the file's header and checked by `layouts/_partials/func/games.html`.
   `{{< game-cards group="free" >}}` renders one group of them.
 - `schedule-entry` takes the slug for its artwork (`game="factorio"`).
   Renaming a slug orphans every reference, so treat it as a breaking change

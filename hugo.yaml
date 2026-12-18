@@ -6,7 +6,7 @@ defaultContentLanguage: "hu"
 disableKinds: ["taxonomy", "term"]
 
 # `description` is the fallback for a page without its own `description` or
-# `summary` front matter (layouts/partials/func/page-description.html). Every
+# `summary` front matter (layouts/_partials/func/page-description.html). Every
 # content page should have its own; `npm run check` fails on one that does not.
 # English copy uses British spelling, hence en-gb.
 languages:
@@ -46,6 +46,18 @@ module:
       files:
         - "inter-latin-wght-normal.woff2"
         - "inter-latin-ext-wght-normal.woff2"
+
+build:
+  # `hugo server` rebuilds the stylesheet when a file that can hold a Tailwind
+  # class changes.
+  cachebusters:
+    - source: "^(layouts|content|assets/js)/"
+      target: "css"
+
+# The only programs Hugo runs for this site: the Tailwind CLI, through Node.
+security:
+  exec:
+    allow: ['^node$', '^tailwindcss$']
 
 params:
   assets:

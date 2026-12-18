@@ -1,7 +1,6 @@
 {{ $page := . }}
 
 {{ $dark := eq ($page.Param "cag.site.color_scheme") "dark" }}
-{{ $lang := site.Language.Locale }}
 
 <!doctype html>
 {{- /* Site-wide styling lives on <html>, one group per concern:
@@ -15,7 +14,7 @@
          under .cag-contrast-keep: pictures that are unreadable once flattened
          (transit pictograms, map logos, the live map);
        - forced colours (Windows High Contrast) win over every theme. */}}
-<html {{ if $dark }} data-theme="dark" {{ end }} {{ with $lang }} lang="{{ . }}" {{ end }} class="
+<html {{ if $dark }}data-theme="dark" {{ end }}lang="{{ site.Language.Locale }}" class="
   scheme-light-dark data-[theme=light]:scheme-light data-[theme=dark]:scheme-dark data-[theme=contrast]:scheme-light
   data-[text-size=sm]:[font-size:87.5%] data-[text-size=lg]:[font-size:118.75%]
   has-[.cag-countdown-bar]:scroll-pt-[5.5rem]

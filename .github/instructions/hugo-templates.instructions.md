@@ -10,9 +10,12 @@ paths:
 
 ## Entry points
 
-- `layouts/_default/baseof.html` wraps every page.
-- `layouts/_default/list.html` and `single.html` specialise it.
-- Prefer adding a partial over forking a `_default` template.
+- `layouts/baseof.html` wraps every page.
+- `layouts/all.html` fills its `main` block for every kind of page, and
+  `layouts/404.html` for the not-found page.
+- Prefer adding a partial over adding a template for one kind of page.
+- Partials live in `layouts/_partials/`, shortcodes in `layouts/_shortcodes/`
+  and render hooks in `layouts/_markup/`.
 
 ## Idioms
 
@@ -26,6 +29,9 @@ paths:
   before embedding into attributes (`<title>`, `<meta content="...">`,
   `alt`, `content` in OpenGraph meta).
 - Icons are rendered via `{{ partial "icon.html" (dict "name" "..." "size" 18) }}`.
+- A language's key, locale and display name are `.Language.Name`,
+  `.Language.Locale` and `.Language.Label`. The old `Lang`, `LanguageCode`
+  and `LanguageName` are deprecated, and Hugo does not warn about them.
 
 ## Partials vs shortcodes
 
@@ -43,7 +49,7 @@ paths:
 
 ## Remote resources
 
-- Game covers resolve through `layouts/partials/game-image.html` only. It
+- Game covers resolve through `layouts/_partials/game-image.html` only. It
   fetches the `data/games.yaml` source with `resources.GetRemote` and fails
   the build when it cannot, and returns the entry's crop `anchor`. Use that
   partial instead of fetching covers yourself, and never emit the source

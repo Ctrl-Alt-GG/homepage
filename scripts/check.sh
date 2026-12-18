@@ -21,7 +21,6 @@ step() {
 }
 
 built=yes
-step "css build" npm run --silent build:css || built=no
 # CI's command; a clean destination keeps deleted pages from passing the link check.
 step "hugo build" hugo --environment production --minify --cleanDestinationDir || built=no
 if [ "$built" = yes ]; then

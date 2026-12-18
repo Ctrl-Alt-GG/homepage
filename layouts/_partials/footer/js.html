@@ -19,7 +19,7 @@
   the map scrolls into view, so pages that use the shortcode still ship no
   map code up front.
 */ -}}
-{{- if $page.Store.Get "cag-shortcode-venue-map-script" | default false }}
+{{- if $page.Store.Get "cag-shortcode-venue-map-script" }}
   <link rel="stylesheet" href="{{ "vendor/maplibre-gl/maplibre-gl.css" | relURL }}">
   {{- /* OpenFreeMap's `dark` style labels streets at ~2.2:1 contrast, so the
          light basemap is used in both themes. */ -}}
@@ -39,8 +39,8 @@
   }}
   {{- with resources.Get "js/cag-venue-map.js" }}
     {{- /* The locale strings are baked in, so each language needs its own build. */ -}}
-    {{- $target := printf "js/cag-venue-map.%s.js" site.Language.Lang }}
-    {{- if eq hugo.Environment "development" }}
+    {{- $target := printf "js/cag-venue-map.%s.js" site.Language.Name }}
+    {{- if hugo.IsDevelopment }}
       {{- with . | js.Build (dict "format" "esm" "params" $mapParams "targetPath" $target) }}
         <script type="module" src="{{ .RelPermalink }}"></script>
       {{- end }}

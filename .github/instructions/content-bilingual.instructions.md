@@ -68,7 +68,7 @@ Use the English description on the English homepage.
 - Use `cag/image` for every image (handles WebP + responsive breakpoints).
 - Use `cag/gallery` for galleries; do not hand-roll `<figure>` + `<img>`
   combos.
-- Consult `layouts/shortcodes/` for the current parameter contract; extend
+- Consult `layouts/_shortcodes/` for the current parameter contract; extend
   rather than fork when a shortcode almost fits.
 - **No HTML in a content file**, not even a `<strong>` or an `<a>` inside a
   shortcode's body: write Markdown (`**bold**`, `[text](url)`), which every
@@ -76,7 +76,7 @@ Use the English description on the English homepage.
   comment.
   If no existing shortcode fits a repeated pattern (a
   list of items, an embedded map, a pair of CTA buttons, ...), add a new
-  one under `layouts/shortcodes/cag/` (see
+  one under `layouts/_shortcodes/cag/` (see
   `.github/instructions/shortcode-authoring.instructions.md`) instead of
   inlining HTML. This keeps content files translatable/diffable and
   keeps presentation changes to one template instead of every page that

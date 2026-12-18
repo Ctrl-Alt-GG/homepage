@@ -2,7 +2,7 @@
   render-link.html: Markdown link render hook.
 
   Marks links to other sites with rel="external", and opens them in a new tab
-  when `cag.site.external_link_new_tab` is on (layouts/partials/func/link-target.html),
+  when `cag.site.external_link_new_tab` is on (layouts/_partials/func/link-target.html),
   telling screen readers so.
 */ -}}
 {{- $link := partial "func/link-target.html" (dict "url" .Destination "page" .Page) -}}

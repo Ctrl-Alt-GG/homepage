@@ -8,10 +8,7 @@
   {{- errorf "The %q shortcode requires a non-empty %q parameter at %s" "countdown" "target" .Position -}}
 {{- end -}}
 {{- $targetDate := time.AsTime $target -}}
-{{- if $targetDate.IsZero -}}
-  {{- errorf "The %q shortcode requires %q to be a valid date/time value at %s" "countdown" "target" .Position -}}
-{{- end -}}
-{{- $lang := $page.Language.Lang -}}
+{{- $lang := $page.Language.Name -}}
 {{- $formattedTargetDate := cond (eq $lang "hu") ($targetDate | time.Format "2006. 01. 02.") ($targetDate | time.Format "January 2, 2006") -}}
 {{- $countdownLabels := cond (eq $lang "hu") (dict
   "singular" " ezredmásodperc| másodperc| perc| óra| nap| hét| hónap| év| évtized| évszázad| évezred"
@@ -46,7 +43,7 @@
     which wires up all countdown shortcodes on the page.
   */ -}}
   {{- with resources.Get "js/countdown.min.js" }}
-    {{- if eq hugo.Environment "development" }}
+    {{- if hugo.IsDevelopment }}
       <script src="{{ .RelPermalink }}"></script>
     {{- else }}
       {{- with . | fingerprint }}

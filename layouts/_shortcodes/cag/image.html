@@ -37,7 +37,7 @@
 {{ $sizes := .Get "sizes" }}
 {{ $src := .Get 0 | default (.Get "src") }}
 {{ if not $src }}
-    {{ errorf "layouts/shortcodes/cag/image.html: no src" }}
+    {{ errorf "layouts/_shortcodes/cag/image.html: no src" }}
 {{ end }}
 {{ $srcset := .Get "srcset" }}
 {{ $title := .Get "title" }}
@@ -66,7 +66,7 @@
 {{ end }}
 
 {{ if not $alt }}
-    {{ errorf "layouts/shortcodes/cag/image.html: %q has no alt text. Pass alt=\"...\" or give the resource a params.alt in the page front matter, describing what the image shows." $src }}
+    {{ errorf "layouts/_shortcodes/cag/image.html: %q has no alt text. Pass alt=\"...\" or give the resource a params.alt in the page front matter, describing what the image shows." $src }}
 {{ end }}
 
 {{ $imgSrc := "" }}

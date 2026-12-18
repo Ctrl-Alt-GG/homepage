@@ -1,10 +1,10 @@
 {{- /*
-  Loads the Tailwind bundle, css/compiled/main.css: a plain <link> in
-  development, minified, fingerprinted and with subresource integrity in
-  production.
+  Loads the stylesheet, which the Tailwind CLI builds from assets/css/main.css:
+  a plain <link> in development, minified, fingerprinted and with subresource
+  integrity in production.
 */ -}}
-{{- with resources.Get "css/compiled/main.css" -}}
-  {{- if eq hugo.Environment "development" -}}
+{{- with resources.Get "css/main.css" | css.TailwindCSS -}}
+  {{- if hugo.IsDevelopment -}}
     <link rel="stylesheet" href="{{ .RelPermalink }}">
   {{- else -}}
     {{- with . | resources.Minify | resources.Fingerprint -}}

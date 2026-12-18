@@ -11,9 +11,7 @@ the "Install Hugo" step of `.github/workflows/azure-static-web-apps-*.yml`.
 
 ## Non-negotiables
 
-- Run Tailwind before Hugo. Use `npm run build` / `npm run dev`; never run
-  `hugo` without first running `npm run build:css`.
-- Never commit generated artefacts: `public/`, `resources/`, `assets/css/compiled/`,
+- Never commit generated artefacts: `public/`, `resources/`,
   `.hugo_build.lock`, `hugo_stats.json`. All in `.gitignore`.
 - Bilingual parity: every `content/**/<slug>.md` (Hungarian) has a matching
   `<slug>.en.md`. `weight`, `draft`, `date`, and slugs stay in sync; only
@@ -21,13 +19,12 @@ the "Install Hugo" step of `.github/workflows/azure-static-web-apps-*.yml`.
 - Respect the `params.cag.*` flags in `hugo.yaml` (`countdown.enabled`,
   `site.external_link_new_tab`, `pages.disable_auto_schema`, etc.). A feature
   disabled at the site level must not render unconditionally in a template.
-- Shortcode API stability: parameter names under `layouts/shortcodes/**` are
+- Shortcode API stability: parameter names under `layouts/_shortcodes/**` are
   a public contract that existing content relies on. Extend rather than
   rename.
 - Tailwind v4, utility classes only: no stylesheet rules, `@apply` or
   inline styles. `assets/css/main.css` holds only `@import "tailwindcss"`,
-  `@custom-variant`, `@font-face` and `@theme`; never touch
-  `assets/css/compiled/**`.
+  `@custom-variant`, `@font-face` and `@theme`.
 - Semantic class prefix `cag-*` on shortcode roots is an identifier; keep
   existing ones.
 - User-facing strings go through `{{ i18n "key" }}`, with the key added to

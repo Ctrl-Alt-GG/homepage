@@ -18,7 +18,7 @@
 #                friend: what the game is like, who it suits, or what you need to join
 #                in (an edition, a mod). It has to stay true after the next LAN, so no
 #                stories from past events, and nothing the tags or other pages say.
-# layouts/partials/func/games.html fails the build on a listed game with no name,
+# layouts/_partials/func/games.html fails the build on a listed game with no name,
 # order or description, a url that does not fit the rules above,
 # or a group or status it does not know.
 #
@@ -30,7 +30,7 @@
 #   alt     what the artwork actually shows, one description per site language. It
 #           lives here rather than in i18n/ so it stays attached to the image it
 #           describes. Every game MUST carry a non-empty alt for every language:
-#           layouts/partials/game-image.html fails the build otherwise, which is what
+#           layouts/_partials/game-image.html fails the build otherwise, which is what
 #           keeps the site free of undescribed images.
 #   anchor  optional: where the cover is cropped from (Top, Bottom, Left, Right,
 #           Center, and the corners). Defaults to Smart; set it when a logo near

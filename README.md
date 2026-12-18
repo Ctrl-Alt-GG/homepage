@@ -24,7 +24,7 @@ npm ci
 npm run dev
 ```
 
-Tailwind runs in watch mode alongside `hugo server`; the site is served at <http://localhost:1313/>.
+The site is served at <http://localhost:1313/>, and Hugo rebuilds the Tailwind stylesheet as you edit.
 
 The build fetches every game cover at build time via `resources.GetRemote` (see `data/games.yaml`), and fails if one cannot be fetched. Hugo caches the downloads, so the first build is the slow one. Both `resources/` and the cache are git-ignored.
 
@@ -34,7 +34,7 @@ The build fetches every game cover at build time via `resources.GetRemote` (see 
 npm run build
 ```
 
-Builds the Tailwind stylesheet first, then runs Hugo. Output is written to `public/`. Never run `hugo` directly without `npm run build:css` first; templates reference classes that only exist in the compiled stylesheet.
+Runs Hugo, which also builds the stylesheet, and writes the site to `public/`.
 
 ```bash
 npm run check         # checks public/: links, images, 404 page, language parity, drafts, descriptions,
@@ -49,9 +49,9 @@ CI runs the first two after every build, before anything is deployed.
 
 - `content/`: top-level marketing pages and sections (about, location, program, Q&A, recap, stuff). Each user-facing page ships in both `<slug>.md` (Hungarian) and `<slug>.en.md` (English).
 - `data/games.yaml`: the games on the Games page and their covers. Each slug has the artwork's source URL (`image`), fetched at build time, and its alt text in both languages; a listed game also has its card's name, description, store link and plans for the next LAN. `{{< game-cards group="free" >}}` renders a group of them, and `schedule-entry` takes a slug for its artwork.
-- [`layouts/shortcodes/`](layouts/shortcodes/) contains the templates that define the parameters and inner content for each shortcode.
-- `layouts/_default/` and `layouts/partials/`: site-wide templates and reusable fragments (`head/`, `footer/`, `func/`).
-- `assets/css/main.css`: Tailwind v4 setup and design tokens only; all styling is utility classes in the templates. The compiled output in `assets/css/compiled/` is git-ignored.
+- [`layouts/_shortcodes/`](layouts/_shortcodes/) contains the templates that define the parameters and inner content for each shortcode.
+- `layouts/baseof.html`, `all.html` and `404.html`: the page frame, every page's content and the not-found page. `layouts/_partials/` holds the reusable fragments (`head/`, `footer/`, `func/`).
+- `assets/css/main.css`: Tailwind v4 setup and design tokens only; all styling is utility classes in the templates. Hugo compiles it on every build (`layouts/_partials/head/css.html`).
 - `i18n/hu.yaml`, `i18n/en.yaml`: per-locale string tables for template-owned strings.
 - `static/`: files copied verbatim to the site root.
 
@@ -62,11 +62,11 @@ Site-wide behaviour flags live in `hugo.yaml` under `params.cag.*` (e.g. `countd
 - Use `intro`, `features`, `card`, `callout`, `care-cta`, `social-channels`, `person` and `faq` for page sections and links. The footer and social cards share the same order. Give every enabled channel a URL in `hugo.yaml`.
 - Use `game-cards` for the catalogue and `stuff-columns`, `stuff-bring` and `stuff-skip` for packing advice.
 - Use `cag/image` on its own or inside `cag/gallery`. Gallery photos and `cag/polaroid` keep real links so keyboard users can open them and the full-size files remain available without JavaScript.
-- The venue page uses `cag/venue-map`, `cag/map-links`, `cag/parking-sides`, `cag/transit-list` and `cag/transit-stop`. The legacy [`maps`](layouts/shortcodes/maps.html) shortcode still embeds a fixed Google map.
-- The legacy inline [`countdown`](layouts/shortcodes/countdown.html) takes a `target` date. Configure the separate site-wide bar under `params.cag.countdown`. Leave it disabled between events. When enabled, the bar shows placeholder digits until its script runs.
+- The venue page uses `cag/venue-map`, `cag/map-links`, `cag/parking-sides`, `cag/transit-list` and `cag/transit-stop`. The legacy [`maps`](layouts/_shortcodes/maps.html) shortcode still embeds a fixed Google map.
+- The legacy inline [`countdown`](layouts/_shortcodes/countdown.html) takes a `target` date. Configure the separate site-wide bar under `params.cag.countdown`. Leave it disabled between events. When enabled, the bar shows placeholder digits until its script runs.
 - `cag/email` takes an address and link text. It builds the mail link on click so the full address stays out of the HTML. This needs JavaScript.
 
-After building the CSS, run `node scripts/templates.test.mjs` to exercise temporary social channel and photo fixtures.
+Run `node scripts/templates.test.mjs` to exercise temporary social channel and photo fixtures.
 
 ## Schedule timelines
 

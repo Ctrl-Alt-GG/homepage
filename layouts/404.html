@@ -8,7 +8,7 @@
      which is the same page with English navigation around it. */}}
 {{ $sites := slice site }}
 {{ range hugo.Sites }}
-    {{ if ne .Language.Lang site.Language.Lang }}
+    {{ if ne .Language.Name site.Language.Name }}
         {{ $sites = $sites | append . }}
     {{ end }}
 {{ end }}
@@ -16,10 +16,9 @@
 <main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
     <article class="cag-not-found mx-auto flex max-w-2xl flex-col items-center text-center" id="cag-page">
         {{ range $i, $site := $sites }}
-            {{ $lang := $site.Language.Lang }}
-            {{ $title := partial "i18n-for.html" (dict "lang" $lang "key" "not_found_title") }}
-            {{ $text := partial "i18n-for.html" (dict "lang" $lang "key" "not_found_text") }}
-            {{ $home := partial "i18n-for.html" (dict "lang" $lang "key" "not_found_home") }}
+            {{ $title := $site.Language.Translate "not_found_title" }}
+            {{ $text := $site.Language.Translate "not_found_text" }}
+            {{ $home := $site.Language.Translate "not_found_home" }}
 
             <section class="w-full {{ if $i }}mt-10 border-t border-border pt-8{{ end }}" {{ if $i }}lang="{{ $site.Language.Locale }}"{{ end }}>
                 {{ if eq $i 0 }}

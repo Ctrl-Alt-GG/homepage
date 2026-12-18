@@ -35,8 +35,6 @@ jobs:
           cache: 'npm'
       - name: Install Node dependencies
         run: npm ci
-      - name: Build Tailwind CSS
-        run: npm run build:css
       - name: Build Hugo site
         run: hugo --environment production --minify
       # Links, images, the 404 target, language parity, drafts and page

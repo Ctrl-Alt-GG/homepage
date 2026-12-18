@@ -29,8 +29,8 @@ setup:
 - the `@font-face` declarations for the self-hosted Inter;
 - the `@theme` tokens, including keyframes for `animate-*` utilities.
 
-The compiled output lives under `assets/css/compiled/` and is
-**git-ignored**. Never edit compiled files, never commit them.
+Hugo compiles it on every build, so there is no compiled file to edit or
+commit.
 
 ## Design tokens
 
@@ -39,7 +39,7 @@ The compiled output lives under `assets/css/compiled/` and is
 - Theme-dependent colours (`--color-surface`, `--color-on-surface`,
   `--color-border`, `--color-link`, `--color-accent`, ...) carry their light
   values in `@theme`. The dark, high-contrast and forced-colours values are
-  variant classes on `<html>` in `layouts/_default/baseof.html`.
+  variant classes on `<html>` in `layouts/baseof.html`.
 - Typography: `--font-sans` (Inter-first fallback chain).
 - Radius / elevation / motion: `--radius-*`, `--shadow-*`, `--animate-*`.
 
@@ -50,10 +50,10 @@ properties stay visually coherent.
 ## Site-wide styling
 
 Rules that apply to the whole page live as classes on `<html>` in
-`layouts/_default/baseof.html`: the focus outline, the text-size steps, and
+`layouts/baseof.html`: the focus outline, the text-size steps, and
 the high-contrast repaint (`data-[theme=contrast]:[&_...]:`). A subtree with
 `cag-contrast-keep` is exempt from the repaint. Markdown output carries no
-classes, so `layouts/partials/page.html` styles it from the content
+classes, so `layouts/all.html` styles it from the content
 container with `[:where(&)_p]:mb-4`-style variants; `:where(&)` keeps each at
 the weight of a bare element selector, so a class on the element wins.
 
@@ -73,6 +73,6 @@ Do not add `prefers-color-scheme` media queries alongside it.
 
 ## Build
 
-`npm run build:css` runs the CLI once; `npm run dev:css` watches. Both
-are wired from `package.json`, so do not invoke the Tailwind binary
-directly.
+`layouts/_partials/head/css.html` runs the Tailwind CLI from
+`node_modules` through `css.TailwindCSS`, so `hugo` and `hugo server` need
+nothing else.

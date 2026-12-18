@@ -60,8 +60,8 @@
       {{- $descriptions = dict -}}
     {{- end -}}
     {{- range hugo.Sites -}}
-      {{- if not (index $descriptions .Language.Lang) -}}
-        {{- errorf "data/games.yaml: %q has no description.%s. Every listed game needs one in each site language." $slug .Language.Lang -}}
+      {{- if not (index $descriptions .Language.Name) -}}
+        {{- errorf "data/games.yaml: %q has no description.%s. Every listed game needs one in each site language." $slug .Language.Name -}}
       {{- end -}}
     {{- end -}}
 
@@ -90,7 +90,7 @@
       "slug" $slug
       "name" $game.name
       "order" $game.order
-      "description" (index $descriptions site.Language.Lang)
+      "description" (index $descriptions site.Language.Name)
       "tournament" $game.tournament
       "lan_server" $game.lan_server
       "store" (dict "url" $url "via" $provider)

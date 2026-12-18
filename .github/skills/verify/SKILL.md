@@ -27,14 +27,13 @@ does, into `~/.local/bin`. Don't swap in another Hugo version.
 ## 2. Serve the site
 
 ```bash
-npm run build:css
 hugo server --port 1313 --disableLiveReload   # add --buildDrafts for a draft page
 ```
 
 Run the server in the background and stop it, by its task id, when you are
 done. Hungarian pages are at `http://localhost:1313/<path>/`, English ones
-at `http://localhost:1313/en/<path>/`. After a CSS change, run
-`npm run build:css` again.
+at `http://localhost:1313/en/<path>/`. The server rebuilds the stylesheet
+when a template, script or page changes.
 
 ## 3. Go through what changed
 

@@ -10,25 +10,26 @@ you; `README.md` is the introduction for people.
 
 ```bash
 npm ci                  # install the locked dependencies
-npm run dev             # Tailwind watcher and hugo server on http://localhost:1313/
+npm run dev             # hugo server on http://localhost:1313/
 bash scripts/check.sh   # everything CI checks, then a list of what failed (npm run check:all)
 ```
 
 One piece at a time:
 
-- `npm run build`: Tailwind, then Hugo, which needs the compiled CSS.
+- `npm run build`: Hugo, which also runs the Tailwind CLI for the stylesheet.
 - `npm run check`: the rendered site in `public/` after a production build
   (`hugo --environment production --minify`), plus the source rules.
 - `node scripts/check-source.mjs <file>...`: only the source rules, for the
   files given, with no build. Claude Code runs it after every edit.
 - `npm run check:drafts`: builds the drafts in memory and fails on a
   missing translation.
-- `node --test scripts/templates.test.mjs`: template behaviour, after
-  `npm run build:css`.
+- `node --test scripts/templates.test.mjs`: template behaviour.
 
 Versions are pinned in `.nvmrc`, `engines` in `package.json` and the
 "Install Hugo" step of `.github/workflows/azure-static-web-apps-*.yml`. Read
-them there instead of copying them into docs or code.
+them there instead of copying them into docs or code. Hugo starts the
+Tailwind CLI under Node's permission model, so Node 20 fails the build with
+`bad option: --permission`.
 
 ## What the checks catch
 
@@ -51,7 +52,7 @@ the cause; if a check itself looks wrong, say so instead of editing it.
   (English), with the same `weight`, `draft`, `date` and slug, because Hugo
   pairs translations by file name. Write the Hungarian first.
 - A page's `summary` (or `description`) is its search snippet and its Open
-  Graph and Twitter description (`layouts/partials/func/page-description.html`):
+  Graph and Twitter description (`layouts/_partials/func/page-description.html`):
   one sentence, at most 160 characters, its own on every page.
 - Alt text describes what is visible in the image and lives with the image,
   not in `i18n/`: in the page's front matter, in each language file, or in
@@ -76,8 +77,8 @@ the cause; if a check itself looks wrong, say so instead of editing it.
 - Unknown URLs get the 404 page with a 404 status from both hosts: Azure
   through `static/staticwebapp.config.json`, the image's nginx through
   `nginx/default.conf`. Keep the two in step.
-- `public/`, `resources/` and `assets/css/compiled/` are build output that
-  the next build overwrites; they are never committed. Edit
+- `public/` and `resources/` are build output that the next build
+  overwrites; they are never committed. Edit
   `.github/workflows/` only when the workflow is the task, since it deploys.
 - Prose reads like a native speaker wrote it, in page copy, `i18n/` strings,
   comments, docs and commit messages alike, and never contains em or en

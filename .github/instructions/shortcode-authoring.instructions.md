@@ -1,9 +1,9 @@
 ---
 description: Rules for authoring Hugo shortcodes (the marketing component library)
-applyTo: 'layouts/shortcodes/**/*.html'
+applyTo: 'layouts/_shortcodes/**/*.html'
 # Claude Code reads paths; Copilot reads applyTo.
 paths:
-  - "layouts/shortcodes/**/*.html"
+  - "layouts/_shortcodes/**/*.html"
 ---
 
 # Shortcode authoring
@@ -56,7 +56,7 @@ and their root CSS class. Treat every rename as a breaking change.
 ## Composition
 
 - Do not call shortcodes from other shortcodes. Delegate shared
-  rendering to a partial (`layouts/partials/...`) and call it from both
+  rendering to a partial (`layouts/_partials/...`) and call it from both
   sites.
 - When a new shortcode overlaps an existing one (`card` vs a proposed
   `tile`, `features` vs a proposed `grid`), extend the existing one's

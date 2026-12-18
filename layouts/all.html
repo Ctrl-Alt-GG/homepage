@@ -1,3 +1,4 @@
+{{ define "main" }}
 {{ $page := . }}
 {{ $min := $page.Param `cag.pages.full_width` | not }}
 {{ $title := and ($page.Param "cag.pages.disable_title" | not) ($page.Title | markdownify) }}
@@ -28,9 +29,8 @@
             [:where(&)_ol:not([class])]:mb-4 [:where(&)_ol:not([class])]:list-none [:where(&)_ol:not([class])]:pl-0 [:where(&)_ol:not([class])]:[counter-reset:cag-counter]
             [:where(&)_ol:not([class])>li]:relative [:where(&)_ol:not([class])>li]:mb-[0.9rem] [:where(&)_ol:not([class])>li]:pl-12 [:where(&)_ol:not([class])>li]:[counter-increment:cag-counter]
             [:where(&)_ol:not([class])>li::before]:absolute [:where(&)_ol:not([class])>li::before]:top-[0.1em] [:where(&)_ol:not([class])>li::before]:left-0 [:where(&)_ol:not([class])>li::before]:flex [:where(&)_ol:not([class])>li::before]:size-8 [:where(&)_ol:not([class])>li::before]:items-center [:where(&)_ol:not([class])>li::before]:justify-center [:where(&)_ol:not([class])>li::before]:rounded-full [:where(&)_ol:not([class])>li::before]:bg-linear-to-br [:where(&)_ol:not([class])>li::before]:from-brand-600 [:where(&)_ol:not([class])>li::before]:to-brand-500 [:where(&)_ol:not([class])>li::before]:text-[0.8rem] [:where(&)_ol:not([class])>li::before]:leading-none [:where(&)_ol:not([class])>li::before]:font-bold [:where(&)_ol:not([class])>li::before]:text-white [:where(&)_ol:not([class])>li::before]:content-[counter(cag-counter)]">
-            {{ with $page.Content }}
-                {{ . | safeHTML }}
-            {{ end }}
+            {{ $page.Content }}
         </div>
     </article>
 </main>
+{{ end }}

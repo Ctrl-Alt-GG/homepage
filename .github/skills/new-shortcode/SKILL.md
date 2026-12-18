@@ -1,6 +1,6 @@
 ---
 name: new-shortcode
-description: Create a new Hugo shortcode under layouts/shortcodes/
+description: Create a new Hugo shortcode under layouts/_shortcodes/
 disable-model-invocation: true
 ---
 # New shortcode
@@ -16,7 +16,7 @@ Inputs:
 
 ## Before writing anything
 
-1. List `layouts/shortcodes/` (and `layouts/shortcodes/cag/`). If an
+1. List `layouts/_shortcodes/` (and `layouts/_shortcodes/cag/`). If an
    existing shortcode has overlapping purpose, stop and recommend
    extending it instead of forking.
 2. Confirm you are writing a **shortcode** (called from Markdown with
@@ -26,7 +26,7 @@ Inputs:
    - Plain text for attributes: `{{ .Inner | markdownify | plainify }}`.
    - None (self-closing): omit `Inner` usage.
 
-## Create `layouts/shortcodes/${input:name}.html`
+## Create `layouts/_shortcodes/${input:name}.html`
 
 ```html
 {{- /*

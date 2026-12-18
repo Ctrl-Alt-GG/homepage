@@ -9,12 +9,8 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev:css": "tailwindcss -i ./assets/css/main.css -o ./assets/css/compiled/main.css --watch",
-    "dev:hugo": "hugo server",
-    "dev": "npm run build:css && (npm run dev:css & npm run dev:hugo)",
-    "build:css": "tailwindcss -i ./assets/css/main.css -o ./assets/css/compiled/main.css",
-    "build:hugo": "hugo",
-    "build": "npm run build:css && npm run build:hugo",
+    "dev": "hugo server",
+    "build": "hugo",
     "check": "node scripts/check-site.mjs",
     "check:drafts": "node scripts/check-drafts.mjs",
     "check:all": "bash scripts/check.sh"

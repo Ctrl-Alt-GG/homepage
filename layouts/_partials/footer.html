@@ -27,7 +27,7 @@
 
         <nav aria-label="{{ i18n `footer_family_label` }}">
             <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-2 p-0">
-                <li><a class="{{ $linkClass }}" href="{{ partial `care-url.html` (dict `lang` $page.Language.Lang) }}">{{ i18n "family_care" }}</a></li>
+                <li><a class="{{ $linkClass }}" href="{{ partial `care-url.html` (dict `lang` $page.Language.Name) }}">{{ i18n "family_care" }}</a></li>
                 <li><a class="{{ $linkClass }}" href="https://spawn.ctrl-alt-gg.hu/">{{ i18n "family_spawn" }}</a></li>
                 <li><a class="{{ $linkClass }}" href="https://lobby.ctrl-alt-gg.hu/">{{ i18n "family_lobby" }}</a></li>
             </ul>
