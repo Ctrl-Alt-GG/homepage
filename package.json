@@ -16,7 +16,8 @@
     "build:hugo": "hugo",
     "build": "npm run build:css && npm run build:hugo",
     "check": "node scripts/check-site.mjs",
-    "check:drafts": "node scripts/check-drafts.mjs"
+    "check:drafts": "node scripts/check-drafts.mjs",
+    "check:all": "bash scripts/check.sh"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.3",

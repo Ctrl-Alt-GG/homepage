@@ -37,11 +37,13 @@ npm run build
 Builds the Tailwind stylesheet first, then runs Hugo. Output is written to `public/`. Never run `hugo` directly without `npm run build:css` first; templates reference classes that only exist in the compiled stylesheet.
 
 ```bash
-npm run check         # checks public/: links, images, 404 page, language parity, drafts, descriptions
+npm run check         # checks public/: links, images, 404 page, language parity, drafts, descriptions,
+                      # and the source: HTML in content Markdown, banned characters, styling outside Tailwind
 npm run check:drafts  # builds the drafts in memory and fails on missing translations
+npm run check:all     # the production build, both checks above and the template tests, as one run
 ```
 
-CI runs both after every build, before anything is deployed.
+CI runs the first two after every build, before anything is deployed.
 
 ## Project layout
 

@@ -1,6 +1,11 @@
 ---
 description: Prose and tone rules for everything the agent writes (page copy, i18n strings, code comments, docs, commit messages)
-applyTo: 'content/**/*.md, i18n/*.yaml, **/*.md'
+applyTo: 'content/**/*.md, i18n/*.yaml, data/**/*.yaml, **/*.md'
+# Claude Code reads paths; Copilot reads applyTo.
+paths:
+  - "**/*.md"
+  - "i18n/*.yaml"
+  - "data/**/*.yaml"
 ---
 
 # Prose style
@@ -32,16 +37,11 @@ Exceptions, all narrow:
   button (`care_cta_button` in `i18n/`). That is a design element, not
   prose. Do not introduce new ones.
 
-Before committing, sweep the files you touched. This file is the only
-legitimate home for the glyphs above, so it is excluded:
-
-```bash
-git diff --name-only main \
-  | grep -v 'prose-style.instructions.md' \
-  | while read -r f; do
-      [ -f "$f" ] && grep -Hn $'[\u2013\u2014\u2026\u2018\u2019\u201c\u201d]' "$f"
-    done
-```
+`scripts/check-source.mjs` enforces this table in every text file except
+this one, and `npm run check` runs it, so CI fails on a stray glyph. Check
+the files you touched with `node scripts/check-source.mjs <file>...`. A new
+exception, such as a proper noun, goes into the `ALLOWED` list of that
+script, where a reviewer sees it.
 
 ## Write like a native speaker, not a model
 

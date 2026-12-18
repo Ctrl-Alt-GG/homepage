@@ -45,4 +45,5 @@ the "Install Hugo" step of `.github/workflows/azure-static-web-apps-*.yml`.
 Path-scoped guidance lives in `.github/instructions/*.instructions.md`;
 Copilot auto-applies the right file via its `applyTo` glob. Reusable
 scaffolds live in `.github/skills/` under `new-section`, `new-shortcode` and
-`new-game-entry`.
+`new-game-entry`, next to `verify`, which checks a change by building the
+site and looking at it. `bash scripts/check.sh` runs every check CI runs.

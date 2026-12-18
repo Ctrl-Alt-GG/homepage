@@ -1,6 +1,9 @@
 ---
 description: Rules for editing GitHub Actions workflows
 applyTo: '.github/workflows/*.yml'
+# Claude Code reads paths; Copilot reads applyTo.
+paths:
+  - ".github/workflows/*.yml"
 ---
 
 # Workflow conventions

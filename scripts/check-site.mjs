@@ -12,13 +12,15 @@
 //   - a published content page without its own description or summary in
 //     front matter, or whose description, Open Graph and Twitter tags
 //     disagree, run long, look like a placeholder, or lack a share image;
-//   - raw HTML (a tag or a comment) in any Markdown file under content/,
-//     drafts included, reported with its file and line.
+//   - anything scripts/check-source.mjs finds in the source: raw HTML in
+//     content Markdown, banned characters, styling outside Tailwind; each
+//     reported with its file and line.
 //
 // On GitHub Actions the findings also become annotations and a job summary.
 
 import { existsSync, readFileSync, readdirSync, statSync, appendFileSync } from 'node:fs';
 import { join, relative, resolve as resolvePath, sep, posix } from 'node:path';
+import { checkSource } from './check-source.mjs';
 
 const ROOT = process.cwd();
 const PUBLIC = resolvePath(ROOT, process.argv[2] || 'public');
@@ -281,54 +283,11 @@ for (const file of walk(CONTENT).filter((path) => path.endsWith('.md')).sort()) 
   if (!meta(tags, 'twitter:card')) error(`${page}: no twitter:card`);
 }
 
-// ── Raw HTML in Markdown-only pages ────────────────────────────────────────
+// ── Source rules ───────────────────────────────────────────────────────────
 
-// Spaces out a match but keeps its line breaks, so what is left keeps its line.
-const blank = (text) => text.replace(/[^\n]/g, ' ');
-
-function blankFencedCode(text) {
-  let fence = null; // the opening marker, while inside a fenced block
-  return text.split('\n').map((line) => {
-    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
-    if (fence === null) {
-      if (!marker) return line;
-      fence = marker[1];
-    } else if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) {
-      fence = null;
-    }
-    return blank(line);
-  }).join('\n');
-}
-
-// Finds the lines where CommonMark would pass HTML through: tags, including
-// the start of a block whose attributes run onto the next lines, comments,
-// processing instructions and declarations. Front matter, shortcode calls
-// (Hugo expands them before Markdown is parsed), code, autolinks and escaped
-// `<` are not HTML.
-function rawHtml(source) {
-  let text = source.replace(/^(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(?=\r?\n|$)/, blank);
-  text = blankFencedCode(text);
-  text = text.replace(/\{\{<[\s\S]*?>\}\}|\{\{%[\s\S]*?%\}\}/g, blank);
-  text = text.replace(/(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g, blank);
-  text = text.replace(/\\</g, '  ');
-  text = text.replace(/<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>/g, blank);
-  const lines = source.split('\n');
-  const found = new Set();
-  for (const match of text.matchAll(/<!--|<\?|<![A-Za-z[]|<\/?[A-Za-z][A-Za-z0-9-]*(?=[\s/>]|$)/gm)) {
-    found.add(text.slice(0, match.index).split('\n').length);
-  }
-  return [...found].map((line) => ({ line, excerpt: lines[line - 1].trim() }));
-}
-
-// Content is Markdown and shortcode calls only. Markup belongs in a template
-// (a shortcode or a render hook), where it can be reviewed once and reused.
-for (const path of walk(CONTENT).filter((file) => file.endsWith('.md')).sort()) {
-  const file = relative(ROOT, path);
-  for (const { line, excerpt } of rawHtml(readFileSync(path, 'utf8'))) {
-    const shown = excerpt.length > 80 ? `${excerpt.slice(0, 77)}...` : excerpt;
-    error(`raw HTML in Markdown; use Markdown, or a shortcode that renders the markup from a template: \`${shown}\``, { file, line });
-  }
-}
+// Raw HTML in content Markdown, banned characters and styling outside
+// Tailwind; scripts/check-source.mjs has the rules.
+for (const { message, where } of checkSource()) error(message, where);
 
 // ── Report ─────────────────────────────────────────────────────────────────
 

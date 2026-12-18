@@ -1,6 +1,9 @@
 ---
 description: Rules for structured data files under data/
 applyTo: 'data/**/*.{yaml,yml,toml,json}'
+# Claude Code reads paths; Copilot reads applyTo.
+paths:
+  - "data/**/*.{yaml,yml,toml,json}"
 ---
 
 # Data files

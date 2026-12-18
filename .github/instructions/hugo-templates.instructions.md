@@ -1,6 +1,9 @@
 ---
 description: Conventions for Hugo Go templates under layouts/
 applyTo: 'layouts/**/*.html'
+# Claude Code reads paths; Copilot reads applyTo.
+paths:
+  - "layouts/**/*.html"
 ---
 
 # Hugo template conventions

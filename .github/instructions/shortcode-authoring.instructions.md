@@ -1,6 +1,9 @@
 ---
 description: Rules for authoring Hugo shortcodes (the marketing component library)
 applyTo: 'layouts/shortcodes/**/*.html'
+# Claude Code reads paths; Copilot reads applyTo.
+paths:
+  - "layouts/shortcodes/**/*.html"
 ---
 
 # Shortcode authoring

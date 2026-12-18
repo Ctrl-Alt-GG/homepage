@@ -1,6 +1,9 @@
 ---
 description: Bilingual content rules for Markdown under content/
 applyTo: 'content/**/*.md'
+# Claude Code reads paths; Copilot reads applyTo.
+paths:
+  - "content/**/*.md"
 ---
 
 # Content rules (Hungarian + English)

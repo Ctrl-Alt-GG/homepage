@@ -1,6 +1,9 @@
 ---
 description: Tailwind CSS v4 rules for the site stylesheet source
 applyTo: 'assets/css/**/*.css'
+# Claude Code reads paths; Copilot reads applyTo.
+paths:
+  - "assets/css/**/*.css"
 ---
 
 # Tailwind CSS v4
@@ -12,7 +15,9 @@ scripts, and nothing else. There is no component stylesheet: no selector
 rules, no `@apply`, no `@utility`, no `@layer`, and no inline `style`
 attributes. Pseudo-elements, descendants, states and data attributes all
 have variants (`before:`, `[&_svg]:`, `group-data-[x=y]:`, `open:`,
-`backdrop:`, `motion-safe:`); use them.
+`backdrop:`, `motion-safe:`); use them. `npm run check` fails on a
+stylesheet rule in the CSS source and on a `style` attribute or `<style>`
+element in a template (`scripts/check-source.mjs`).
 
 ## Entry point
 
