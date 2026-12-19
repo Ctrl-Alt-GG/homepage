@@ -1,6 +1,6 @@
 ---
 title: "Gyakori kérdések"
-summary: "Mibe kerül, lesz-e internet és kaja, és hogyan jutsz haza: válaszok a leggyakoribb kérdésekre a Ctrl-Alt-GG LAN-ról."
+summary: "Lesz internet a LAN-on, mit hozz enni, és lehet-e a helyszínen aludni?"
 ---
 
 {{< faq >}}
@@ -13,15 +13,11 @@ Igen, lesz. De ettől függetlenül megkérünk, hogy a játékokat, amikkel já
 
 A terem bérleti díját közösen fizetjük.
 
-## Lesz kaja?
+## Hozzak enni és inni?
 
-Nem, az étkezést mindenki maga oldja meg.
+Igen. A következő LAN-on mindenki maga gondoskodik az ételről, az italról és a nasiról. Hűtő nem lesz.
 
-Ha van rá igény, összedobhatjuk a pénzt egy közös pizzarendelésre vagy hasonlóra. Ezt majd a helyszínen beszéljük meg.
-
-## Lesz bármilyen ellátás?
-
-Nem. A helyszínen sem ételt, sem italt, sem nasit, sem hűtőt nem biztosítunk, ezekről neked kell gondoskodnod.
+Ha többen is rendelnétek pizzát, a helyszínen beszéljétek meg, ki mit kér és ki adja le a rendelést.
 
 ## Csak ezek a játékok lesznek?
 
@@ -33,8 +29,10 @@ Ha pedig pár barátoddal olyan játékkal szeretnél játszani, amire mi nem go
 
 Ebben mi, a szervezők, sajnos nem biztos, hogy közvetlenül tudunk segíteni. De ha ilyen gondod van, mindenképp szólj a többi résztvevőnek is, mert jó eséllyel lesz valaki, aki segíteni tud. Dobd be a témát a Discordon!
 
-## Hol tudok aludni?
+## Alhatok a helyszínen?
 
-A helyszínen nincs lehetőség alvásra. Ha sokáig maradsz, indulás előtt tervezd meg, hogyan jutsz haza: nézd meg, mi jár éjszaka, beszélj össze valakivel, aki autóval jön, vagy foglalj szállást a közelben.
+A következő LAN-on nem lehet a helyszínen aludni. Ha sokáig maradsz, nézd meg előre, mivel jutsz haza éjszaka, beszélj össze valakivel, aki autóval jön, vagy foglalj szállást a közelben.
+
+Ha bármi változik, frissítjük ezt az oldalt, és Discordon is szólunk.
 
 {{< /faq >}}

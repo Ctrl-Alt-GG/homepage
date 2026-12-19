@@ -1,6 +1,6 @@
 ---
 title: "FAQ"
-summary: "What it costs, whether there's internet and food, and how to get home: answers to the most common questions about the Ctrl-Alt-GG LAN."
+summary: "Will there be internet at the LAN, what food should you bring and can you sleep at the venue?"
 ---
 
 {{< faq >}}
@@ -13,15 +13,11 @@ Yes, there will. But we still ask you to download the games you want to play at 
 
 We split the cost of the venue among everyone who comes.
 
-## Will there be food?
+## Should I bring food and drinks?
 
-No, everyone sorts out their own meals.
+Yes. Bring your own food, drinks and snacks to the next LAN. There won't be a fridge.
 
-If people are up for it, we can pool money for a shared pizza order or something similar. We'll figure that out on the day.
-
-## Will there be any refreshments provided?
-
-No. We will not provide food, drinks, snacks, or a fridge at the venue, so please bring what you need.
+If a few of you fancy pizza, decide on the day what you want and who'll place the order.
 
 ## Will these be the only games?
 
@@ -33,8 +29,10 @@ And if you and a few friends want to play a game we didn't think of, nobody's go
 
 Unfortunately, we organisers might not be able to help directly. But if this is a problem for you, do mention it to the other participants, because chances are someone can help. Bring it up on Discord!
 
-## Where can I sleep?
+## Can I sleep at the venue?
 
-Sleeping at the venue isn't possible. If you're staying late, plan your way home before you set off: check what runs at night, team up with someone who's driving, or book somewhere to stay nearby.
+No, there's nowhere to sleep on site for the next LAN. If you're staying late, plan ahead. Check the night buses, arrange a lift home or book somewhere to stay nearby.
+
+If the arrangements for food or overnight stays change, we'll update this page and let you know on Discord.
 
 {{< /faq >}}
