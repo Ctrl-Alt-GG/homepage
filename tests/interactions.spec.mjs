@@ -40,19 +40,43 @@ for (const lang of languages) {
     await expect(html).toHaveAttribute('data-theme', 'dark');
     await auditAccessibility(page);
 
-    await page.locator('#cag-text-size-toggle').click();
+    const sizeToggle = page.locator('#cag-text-size-toggle');
+    const middleSize = page.locator('button[data-text-size="md"]');
+    await sizeToggle.click();
+    const toggleBox = await sizeToggle.boundingBox();
+    const midBox = await middleSize.boundingBox();
+    expect(Math.abs(midBox.x + midBox.width / 2 - (toggleBox.x + toggleBox.width / 2))).toBeLessThanOrEqual(2);
+    expect(midBox.y).toBeGreaterThan(toggleBox.y + toggleBox.height);
+
     await page.locator('button[data-text-size="lg"]').click();
+    const toggleBoxLg = await sizeToggle.boundingBox();
+    const midBoxLg = await middleSize.boundingBox();
+    expect(Math.abs(midBoxLg.x + midBoxLg.width / 2 - (toggleBoxLg.x + toggleBoxLg.width / 2))).toBeLessThanOrEqual(2);
     await page.keyboard.press('Escape');
 
     const contrast = page.locator('#cag-contrast-toggle');
     await contrast.click();
+    const langSwitchStyle = await page.locator('#cag-language-switch').evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { borderTopWidth: style.borderTopWidth, borderTopStyle: style.borderTopStyle, textDecorationLine: style.textDecorationLine };
+    });
+    expect(langSwitchStyle).toEqual({ borderTopWidth: '1px', borderTopStyle: 'solid', textDecorationLine: 'none' });
+
     await page.locator('#cag-language-switch').click();
 
     const other = languages.find((code) => lang !== code);
-    await expect(page).toHaveURL(new URL(prefix(other), base).href);
+    const otherHome = new URL(prefix(other), base);
+    await expect(page).toHaveURL(otherHome.href);
     await expect(html).toHaveAttribute('data-theme', 'contrast');
     await expect(html).toHaveAttribute('data-text-size', 'lg');
     await expect(contrast).toHaveAttribute('aria-pressed', 'true');
+    await auditAccessibility(page);
+
+    await page.goto(new URL('program/', otherHome).href);
+    const filterInputOpacities = await page
+      .locator('.cag-filter-pill input')
+      .evaluateAll((inputs) => inputs.map((el) => getComputedStyle(el).opacity));
+    expect(filterInputOpacities.every((value) => value === '0')).toBe(true);
     await auditAccessibility(page);
 
     await contrast.click();

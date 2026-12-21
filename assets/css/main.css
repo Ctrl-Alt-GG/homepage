@@ -160,10 +160,23 @@
     border: 1px solid rgb(255 255 255 / 16%);
     box-shadow: 0 .5rem 1.5rem rgb(0 0 0 / 22%);
   }
+  #cag-text-size-toggle {
+    anchor-name: --cag-text-size-toggle;
+  }
   .cag-text-size-popover:popover-open {
     position: fixed;
-    inset: 3.75rem 1rem auto auto;
+    inset: auto;
     margin: 0;
+    top: var(--cag-popover-top, 3.75rem);
+    left: var(--cag-popover-left, 50%);
+    transform: translateX(-50%);
+  }
+  @supports (anchor-name: --a) {
+    .cag-text-size-popover:popover-open {
+      position-anchor: --cag-text-size-toggle;
+      top: calc(anchor(bottom) + .375rem);
+      left: anchor(center);
+    }
   }
   .cag-mobile-menu nav { border-radius: 0; border-inline: 0; }
   .cag-nav a {
@@ -389,7 +402,7 @@
     --color-logo-panel: #ff0;
     --color-logo-glyph: #000;
   }
-  [data-theme="contrast"] :where(body, body *):not(:where(svg, svg *, img, canvas, iframe, .cag-contrast-keep, .cag-contrast-keep *)) {
+  [data-theme="contrast"] :where(body, body *):not(:where(svg, svg *, img, canvas, iframe, .cag-filter-pill input, .cag-contrast-keep, .cag-contrast-keep *)) {
     background: #000;
     color: #ff0;
     border-color: #ff0;
@@ -399,10 +412,13 @@
   [data-theme="contrast"] .cag-aboutus .cag-emblem {
     filter: drop-shadow(0 0 1.5px #ff0);
   }
-  [data-theme="contrast"] :is(button, summary, .cag-venue-map__frame, .cag-popover, .cag-line-badge, .cag-filter-pill) {
+  [data-theme="contrast"] :is(button, summary, .cag-control, .cag-venue-map__frame, .cag-popover, .cag-line-badge, .cag-filter-pill) {
     border: 1px solid #ff0;
   }
-  [data-theme="contrast"] :where(a, [aria-pressed="true"], .cag-filter-pill:has(:checked)) {
+  [data-theme="contrast"] :where(a:not(.cag-control), [aria-pressed="true"], .cag-filter-pill:has(:checked)) {
+    text-decoration: underline;
+  }
+  [data-theme="contrast"] a.cag-control:hover {
     text-decoration: underline;
   }
   [data-theme="contrast"] :focus-visible { outline: 4px solid #ff0; }
@@ -413,5 +429,5 @@
     --color-logo-glyph: Canvas;
   }
   :focus-visible { outline: 3px solid Highlight; }
-  :where(button, summary, .cag-popover, .cag-line-badge, .cag-filter-pill) { border: 1px solid ButtonText; }
+  :where(button, summary, .cag-control, .cag-popover, .cag-line-badge, .cag-filter-pill) { border: 1px solid ButtonText; }
 }

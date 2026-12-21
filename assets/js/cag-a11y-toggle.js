@@ -3,6 +3,7 @@ const announce = document.getElementById('cag-a11y-announce')
 const contrast = document.getElementById('cag-contrast-toggle')
 const theme = document.getElementById('cag-theme-toggle')
 const sizeWrap = document.getElementById('cag-text-size')
+const sizeToggle = document.getElementById('cag-text-size-toggle')
 const sizeMenu = document.getElementById('cag-text-size-menu')
 const mobileMenu = document.querySelector('.cag-mobile-menu')
 const schemes = ['auto', 'light', 'dark']
@@ -50,15 +51,27 @@ theme?.addEventListener('click', () => {
   say(theme.getAttribute('data-announce-' + scheme))
 })
 
-if (sizeWrap && sizeMenu) {
+if (sizeWrap && sizeToggle && sizeMenu) {
   const sizes = sizeMenu.querySelectorAll('button[data-text-size]')
+  const syncPopoverAnchor = () => {
+    const rect = sizeToggle.getBoundingClientRect()
+    sizeMenu.style.setProperty('--cag-popover-top', `${rect.bottom + 6}px`)
+    sizeMenu.style.setProperty('--cag-popover-left', `${rect.left + rect.width / 2}px`)
+  }
   const applySize = (size) => {
     if (size === 'md') delete root.dataset.textSize
     else root.dataset.textSize = size
     for (const button of sizes) {
       button.setAttribute('aria-pressed', String(button.dataset.textSize === size))
     }
+    if (sizeMenu.matches(':popover-open')) syncPopoverAnchor()
   }
+  sizeMenu.addEventListener('beforetoggle', (event) => {
+    if (event.newState === 'open') syncPopoverAnchor()
+  })
+  window.addEventListener('resize', () => {
+    if (sizeMenu.matches(':popover-open')) syncPopoverAnchor()
+  })
   for (const button of sizes) {
     button.addEventListener('click', () => {
       applySize(button.dataset.textSize)
