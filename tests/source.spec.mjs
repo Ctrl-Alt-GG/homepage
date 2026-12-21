@@ -3,19 +3,13 @@ import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import sharp from 'sharp';
 import { parse } from 'yaml';
+import { base, buildSite, config, expect, languages, pages, test } from './fixtures.mjs';
 import {
-  base,
-  buildSite,
   checkGamesData,
   checkMarkdown,
   checkScheduleData,
   checkVenueData,
-  config,
-  expect,
-  languages,
-  pages,
-  test,
-} from './source-helpers.mjs';
+} from '../scripts/check-source.mjs';
 
 test('content has bilingual titles, summaries, unique weights and matching front matter', () => {
   const weights = new Map();

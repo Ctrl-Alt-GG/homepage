@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, globSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, extname, join, posix } from 'node:path';
+import { extname, join, posix } from 'node:path';
 import matter from 'gray-matter';
 import { parse } from 'yaml';
 import { test as baseTest, expect } from '@playwright/test';
@@ -247,7 +247,7 @@ export function checkLocalReferences(site, pageUrl, dom) {
   }
   for (const { file, hash, raw } of fragments) {
     const html = readFileSync(file, 'utf8');
-    const escaped = hash.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    expect.soft(new RegExp(`\\bid=["']?${escaped}["'\\s>]`).test(html), `Missing anchor ${raw}`).toBe(true);
+    const ids = new Set(Array.from(html.matchAll(/\bid=["']([^"']+)["']/g), (m) => m[1]));
+    expect.soft(ids.has(hash), `Missing anchor ${raw}`).toBe(true);
   }
 }

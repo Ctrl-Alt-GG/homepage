@@ -8,6 +8,7 @@ import {
   pages,
   schedule,
   test,
+  venue,
 } from './fixtures.mjs';
 
 const draftPages = pages.filter(({ data }) => data.draft);
@@ -34,7 +35,7 @@ for (const entry of draftPages) {
     if (entry.route === 'location') {
       await expect(page.locator('[data-cag-venue-map]')).toHaveCount(1);
       await expect(page.locator('.cag-parking-sides')).toHaveCount(1);
-      await expect(page.locator('.cag-transport-item')).toHaveCount(9);
+      await expect(page.locator('.cag-transport-item')).toHaveCount(venue.transit.length);
       await expect(page.locator('.cag-map-links a')).toHaveCount(3);
       await page.locator('[data-cag-polaroid] a').click();
       await activePhoto(page);
