@@ -20,7 +20,18 @@ theme_light_announce: "Light theme enabled"
 theme_dark_announce: "Dark theme enabled"
 language_switch_to: "Switch to {{ .Language }}"
 
+# Hero & homepage
+hero_kicker: "Friendly LAN party in Budapest"
+hero_chip_byoc: "Bring your own PC"
+hero_chip_servers: "Local LAN servers"
+hero_chip_ping: "<1 ms ping"
+
 # Games catalogue (/program/)
+program_kicker: "LAN catalogue"
+program_console_kicker: "On-site extra"
+games_count:
+  one: "{{ .Count }} game"
+  other: "{{ .Count }} games"
 games_free_heading: "Free games"
 games_paid_heading: "Paid games"
 game_filter_price: "Price"
@@ -35,9 +46,11 @@ game_view_on_gog: "View on GOG"
 game_view_on_site: "Visit the game's website"
 
 # Schedule (/schedule/)
+schedule_kicker: "Event timetable"
 schedule_heading: "Games and breaks"
 
 # Venue & transit (/location/)
+location_kicker: "Venue and directions"
 venue_getting_there_heading: "Getting there"
 venue_map_card_title: "{{ .Name }} on the map"
 venue_parking_card_title: "Free parking"
@@ -64,7 +77,27 @@ transit_mode_bubi: "MOL Bubi"
 transit_approx: "approx."
 transit_lines_aria_suffix: "lines"
 
+# QA (/qa/), practical info (/stuff/) & about (/aboutus/)
+qa_kicker: "Before you set off"
+qa_toc_heading: "Questions on this page"
+qa_more_title: "Still got a question?"
+qa_more_desc: "Ask whoever invited you, or write directly to the organisers."
+qa_more_link: "Contact the organisers"
+stuff_kicker: "Packing list and house rules"
+stuff_jump_label: "Jump to section"
+aboutus_kicker: "The crew and contact"
+
 # Recaps & lightbox (/recap/)
+recap_kicker: "Chronicle and galleries"
+recap_latest_badge: "Latest LAN"
+recap_episode_badge: "LAN #{{ .Number }}"
+recap_read_more: "Read recap and gallery"
+recap_back_all: "All past LANs"
+recap_event_date_label: "Event date"
+recap_gallery_label: "Gallery"
+recap_jump_gallery: "Jump to photos"
+recap_newer_episode: "Newer LAN"
+recap_older_episode: "Earlier LAN"
 recap_episodes_heading: "Episodes"
 recap_photos:
   one: "{{ .Count }} photo"

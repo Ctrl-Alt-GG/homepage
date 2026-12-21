@@ -48,5 +48,9 @@ for (const entry of draftPages) {
     }
 
     await auditAccessibility(page);
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
+    });
+    await auditAccessibility(page);
   });
 }

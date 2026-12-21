@@ -14,7 +14,14 @@
 {{ end }}
 
 <main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
-    <article class="cag-not-found mx-auto flex max-w-2xl flex-col items-center text-center" id="cag-page">
+    <article class="cag-not-found mx-auto flex max-w-2xl flex-col items-center rounded-panel border border-border-strong border-b-3 bg-surface-card p-8 text-center sm:p-12" id="cag-page">
+        <div class="mb-6 flex items-center gap-1.5 font-mono text-xs font-extrabold uppercase tracking-wider" aria-hidden="true">
+            <span class="cag-chip">Ctrl</span>
+            <span class="text-muted">+</span>
+            <span class="cag-chip">Alt</span>
+            <span class="text-muted">+</span>
+            <span class="rounded-md border border-brand-700 border-b-2 bg-brand-600 px-2.5 py-1 text-white">404</span>
+        </div>
         {{ range $i, $site := $sites }}
             {{ $title := $site.Language.Translate "not_found_title" }}
             {{ $text := $site.Language.Translate "not_found_text" }}
@@ -22,12 +29,12 @@
 
             <section class="w-full {{ if $i }}mt-10 border-t border-border pt-8{{ end }}" {{ if $i }}lang="{{ $site.Language.Locale }}"{{ end }}>
                 {{ if eq $i 0 }}
-                    <h1 class="mb-6 text-3xl font-extrabold tracking-tight md:text-5xl" id="cag-page-title">{{ $title }}</h1>
+                    <h1 class="mb-4 text-3xl font-extrabold tracking-tight md:text-4xl" id="cag-page-title">{{ $title }}</h1>
                 {{ else }}
-                    <h2 class="mb-4 text-2xl font-bold">{{ $title }}</h2>
+                    <h2 class="mb-3 text-2xl font-bold">{{ $title }}</h2>
                 {{ end }}
-                <p class="mb-6">{{ $text }}</p>
-                <a class="inline-block rounded-pill bg-brand-600 px-6 py-2.5 font-semibold text-white no-underline transition-colors hover:bg-brand-500" href="{{ $site.Home.RelPermalink }}">{{ $home }}</a>
+                <p class="mb-6 text-muted">{{ $text }}</p>
+                <a class="inline-flex min-h-11 items-center justify-center rounded-lg border border-brand-700 border-b-3 border-b-brand-900 bg-brand-600 px-6 py-2.5 font-bold text-white no-underline transition-colors hover:bg-brand-700" href="{{ $site.Home.RelPermalink }}">{{ $home }}</a>
             </section>
         {{ end }}
     </article>

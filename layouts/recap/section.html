@@ -1,34 +1,64 @@
 {{ define "main" }}
 {{- $page := . -}}
 {{- $format := cond (eq $page.Language.Name "hu") "2006. January 2." "2 January 2006" -}}
+{{- $episodes := sort $page.RegularPages "Params.eventdate" "desc" -}}
+{{- $total := len $episodes -}}
 <main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-recap">
-    <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
-    <div id="cag-page-content" class="prose max-w-none">
-      {{ $page.Content }}
+    <header class="cag-masthead">
+      <div class="not-prose">
+        <span class="cag-kicker">{{ i18n "recap_kicker" }}</span>
+        <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+      </div>
+      <div class="prose max-w-3xl text-lg text-muted [&>:first-child]:mt-0 [&>:last-child]:mb-0">
+        {{ $page.Content }}
+      </div>
+    </header>
 
-      <section class="cag-episodes not-prose my-10">
-        <h2 class="mb-5 text-2xl font-bold tracking-tight">{{ i18n "recap_episodes_heading" }}</h2>
-        <ul class="grid list-none gap-x-6 gap-y-10 p-0 md:grid-cols-3">
-          {{- range sort $page.RegularPages "Params.eventdate" "desc" }}
-            {{- $cover := partial "func/share-image.html" . -}}
-            {{- $date := time.AsTime .Params.eventDate -}}
-            {{- $count := len (.Resources.ByType "image") -}}
-            <li class="min-w-0">
-              <a class="group block rounded-lg text-on-surface no-underline" href="{{ .RelPermalink }}">
+    <div id="cag-page-content" class="prose max-w-none">
+      <section class="cag-episodes not-prose">
+        <h2 class="sr-only">{{ i18n "recap_episodes_heading" }}</h2>
+        <ul class="m-0 grid list-none gap-6 p-0 md:grid-cols-2">
+          {{- range $i, $ep := $episodes }}
+            {{- $featured := eq $i 0 -}}
+            {{- $number := sub $total $i -}}
+            {{- $cover := partial "func/share-image.html" $ep -}}
+            {{- $date := time.AsTime $ep.Params.eventDate -}}
+            {{- $count := len ($ep.Resources.ByType "image") -}}
+            <li class="min-w-0 {{ if $featured }}md:col-span-2{{ end }}">
+              <a class="group overflow-hidden border bg-surface-card text-on-surface no-underline transition-all hover:-translate-y-0.5 hover:border-link hover:shadow-md {{ if $featured }}block rounded-panel border-border-strong border-b-3 lg:grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]{{ else }}flex h-full flex-col rounded-card border-border border-b-2 border-b-border-strong{{ end }}" href="{{ $ep.RelPermalink }}">
                 {{- $small := $cover.resource.Fill "480x252 webp Center" | fingerprint -}}
                 {{- $large := $cover.resource.Fill "960x504 webp Center" | fingerprint -}}
-                {{- partial "image.html" (dict "inline" true "photo" (dict
-                      "src" $small.RelPermalink "alt" $cover.alt "width" $small.Width "height" $small.Height
-                      "class" "block aspect-[40/21] w-full rounded-lg object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.015]" "loading" "lazy"
-                      "srcset" (printf "%s 480w, %s 960w" $small.RelPermalink $large.RelPermalink)
-                      "sizes" "(min-width: 1280px) 379px, (min-width: 768px) 31vw, 100vw")) -}}
-                <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm tabular-nums text-muted">
-                  <time datetime="{{ $date.Format "2006-01-02" }}">{{ $date | time.Format $format }}</time>
-                  <span>{{ i18n "recap_photos" (dict "Count" $count) }}</span>
+                <div class="overflow-hidden bg-surface-alt {{ if $featured }}border-b border-border lg:border-r lg:border-b-0{{ else }}border-b border-border{{ end }}">
+                  {{- partial "image.html" (dict "inline" true "photo" (dict
+                        "src" $small.RelPermalink "alt" $cover.alt "width" $small.Width "height" $small.Height
+                        "class" (printf "block aspect-[40/21] w-full object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.02] %s" (cond $featured "lg:h-full" ""))
+                        "loading" (cond $featured "eager" "lazy")
+                        "srcset" (printf "%s 480w, %s 960w" $small.RelPermalink $large.RelPermalink)
+                        "sizes" (cond $featured "(min-width: 1024px) 680px, 100vw" "(min-width: 768px) 580px, 100vw"))) -}}
                 </div>
-                <h3 class="mt-2 text-xl font-bold tracking-tight text-brand-700 group-hover:underline group-focus-visible:underline dark:text-brand-300">{{ .Title }}</h3>
-                <p class="mt-2 leading-relaxed">{{ .Params.teaser | default .RawSummary }}</p>
+                <div class="flex flex-1 flex-col justify-between gap-4 {{ if $featured }}p-6 sm:p-8{{ else }}p-5 sm:p-6{{ end }}">
+                  <div>
+                    <div class="mb-3 flex flex-wrap items-center gap-2">
+                      {{- if $featured }}
+                      <span class="inline-flex items-center rounded-pill bg-brand-600 px-2.5 py-0.5 text-xs font-bold text-white">{{ i18n "recap_latest_badge" }}</span>
+                      {{- end }}
+                      <span class="cag-chip py-0.5 text-xs">{{ i18n "recap_episode_badge" (dict "Number" $number) }}</span>
+                    </div>
+                    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm font-medium tabular-nums text-muted">
+                      <time datetime="{{ $date.Format "2006-01-02" }}">{{ $date | time.Format $format }}</time>
+                      <span>{{ i18n "recap_photos" (dict "Count" $count) }}</span>
+                    </div>
+                    <h3 class="mt-2.5 font-extrabold tracking-tight text-link group-hover:underline group-focus-visible:underline {{ if $featured }}text-2xl sm:text-3xl{{ else }}text-xl sm:text-2xl{{ end }}">{{ $ep.Title }}</h3>
+                    <p class="mt-2.5 mb-0 leading-relaxed text-on-surface">{{ $ep.Params.teaser | default $ep.RawSummary }}</p>
+                  </div>
+                  <div class="border-t border-border/70 pt-3 text-sm font-bold text-link">
+                    <span class="inline-flex items-center gap-1.5 group-hover:underline">
+                      {{ i18n "recap_read_more" }}
+                      {{ partial "icon.html" (dict "name" "arrow-right" "class" "size-4 shrink-0") }}
+                    </span>
+                  </div>
+                </div>
               </a>
             </li>
           {{- end }}

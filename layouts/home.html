@@ -2,22 +2,35 @@
 {{- $page := . -}}
 {{- $heroPhoto := partial "func/image.html" (dict
     "page" $page "src" "gamingroom.webp" "resourceAlt" true "class" "max-w-full"
-    "breakpoints" true "sizes" "(min-width: 1200px) 640px, (min-width: 900px) 52vw, 100vw"
+    "breakpoints" true "sizes" "(min-width: 1200px) 620px, (min-width: 928px) 50vw, 100vw"
     "loading" "eager" "priority" "high") -}}
 <main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-home">
     <header class="cag-hero not-prose">
-      <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
-      {{ partial "image.html" (dict "photo" $heroPhoto) }}
-      {{- with $page.Params.heroIntro }}
-      <div class="cag-intro">{{ . | $page.RenderString (dict "display" "block") }}</div>
-      {{- end }}
-      <div class="cag-actions flex flex-wrap gap-3">
-        {{- range slice "/program" "/recap" }}
-          {{- with site.GetPage . }}
-            <a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
-          {{- end }}
+      <div class="cag-hero-copy">
+        <span class="cag-kicker">{{ i18n "hero_kicker" }}</span>
+        <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+        {{- with $page.Params.heroIntro }}
+        <div class="cag-intro">{{ . | $page.RenderString (dict "display" "block") }}</div>
         {{- end }}
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="{{ site.Title }}">
+          <li class="cag-chip">{{ partial "icon.html" (dict "name" "monitor" "class" "size-3.5 text-link") }} {{ i18n "hero_chip_byoc" }}</li>
+          <li class="cag-chip">{{ partial "icon.html" (dict "name" "server" "class" "size-3.5 text-link") }} {{ i18n "hero_chip_servers" }}</li>
+          <li class="cag-chip">{{ partial "icon.html" (dict "name" "zap" "class" "size-3.5 text-link") }} {{ i18n "hero_chip_ping" }}</li>
+        </ul>
+        <div class="cag-actions mt-1 flex flex-wrap gap-3">
+          {{- range $i, $path := slice "/program" "/recap" }}
+            {{- with site.GetPage $path }}
+              <a href="{{ .RelPermalink }}">
+                {{- if eq $i 0 }}{{ partial "icon.html" (dict "name" "gamepad-2" "class" "size-4 shrink-0") }}{{ else }}{{ partial "icon.html" (dict "name" "images" "class" "size-4 shrink-0") }}{{ end -}}
+                {{ .LinkTitle }}
+              </a>
+            {{- end }}
+          {{- end }}
+        </div>
+      </div>
+      <div class="cag-hero-media">
+        {{ partial "image.html" (dict "photo" $heroPhoto) }}
       </div>
     </header>
 
@@ -25,37 +38,39 @@
       {{ $page.Content }}
     </div>
 
-    {{- $careHref := partial "care-url.html" (dict "lang" site.Language.Name) -}}
-    {{- $careLink := partial "func/link-target.html" (dict "url" $careHref "page" $page) -}}
-    <a class="cag-care-cta not-prose" href="{{ $careHref }}" rel="{{ $careLink.rel }}"{{ if $careLink.newTab }} target="_blank"{{ end }}>
-      {{ partial "icon.html" (dict "name" "care" "class" "hidden size-12 rounded-lg bg-brand-600 p-2 text-white sm:block") }}
-      <span>
-        <strong class="block text-lg">{{ i18n "care_cta_title" }}</strong>
-        <span class="text-sm text-muted">{{ i18n "care_cta_desc" }}</span>
-      </span>
-      <span class="font-semibold text-link">{{ i18n "care_cta_button" }}{{ if $careLink.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</span>
-    </a>
+    <div class="cag-home-utility not-prose">
+      {{- $careHref := partial "care-url.html" (dict "lang" site.Language.Name) -}}
+      {{- $careLink := partial "func/link-target.html" (dict "url" $careHref "page" $page) -}}
+      <a class="cag-care-cta" href="{{ $careHref }}" rel="{{ $careLink.rel }}"{{ if $careLink.newTab }} target="_blank"{{ end }}>
+        {{ partial "icon.html" (dict "name" "care" "class" "hidden size-11 rounded-lg bg-brand-600 p-2 text-white sm:block") }}
+        <span>
+          <strong class="block text-base font-bold">{{ i18n "care_cta_title" }}</strong>
+          <span class="text-sm text-muted">{{ i18n "care_cta_desc" }}</span>
+        </span>
+        <span class="text-sm font-bold text-link">{{ i18n "care_cta_button" }}{{ if $careLink.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</span>
+      </a>
 
-    {{- with partialCached "func/social-channels.html" site }}
-    <section class="cag-social-channels not-prose">
-      <h2>{{ i18n "social_channels_heading" }}</h2>
-      <div class="flex flex-wrap gap-4">
-        {{- range . }}
-          {{- $link := partial "func/link-target.html" (dict "page" $page "url" .url) }}
-          {{ partial "link-card.html" (dict
-            "href" .url
-            "newTab" $link.newTab
-            "brand" .brand
-            "tile" (printf "bg-(--card-brand) %s" .fg)
-            "icon" (partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-5"))
-            "caption" .name
-            "handle" (i18n (printf "social_%s_handle" .id))
-            "desc" (i18n (printf "social_%s_desc" .id))
-          ) }}
-        {{- end }}
-      </div>
-    </section>
-    {{- end }}
+      {{- with partialCached "func/social-channels.html" site }}
+      <section class="cag-social-channels">
+        <h2>{{ i18n "social_channels_heading" }}</h2>
+        <div class="flex flex-wrap gap-3">
+          {{- range . }}
+            {{- $link := partial "func/link-target.html" (dict "page" $page "url" .url) }}
+            {{ partial "link-card.html" (dict
+              "href" .url
+              "newTab" $link.newTab
+              "brand" .brand
+              "tile" (printf "bg-(--card-brand) %s" .fg)
+              "icon" (partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4"))
+              "caption" .name
+              "handle" (i18n (printf "social_%s_handle" .id))
+              "desc" (i18n (printf "social_%s_desc" .id))
+            ) }}
+          {{- end }}
+        </div>
+      </section>
+      {{- end }}
+    </div>
   </article>
 </main>
 {{ end }}

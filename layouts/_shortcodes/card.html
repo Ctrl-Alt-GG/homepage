@@ -10,13 +10,13 @@
 {{- if not (in (slice "" "positive" "danger") $tone) }}{{ errorf "card: invalid tone %q at %s" $tone .Position }}{{ end -}}
 {{- $href := .Get "href" -}}
 {{- $toneClass := "" -}}
-{{- if eq $tone "positive" }}{{ $toneClass = " text-green-800 dark:text-green-300" }}{{ else if eq $tone "danger" }}{{ $toneClass = " text-brand-700 dark:text-brand-300" }}{{ end -}}
-{{- if $href }}<a class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}" href="{{ relLangURL $href }}">{{ else }}<div class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}">{{ end }}
+{{- if eq $tone "positive" }}{{ $toneClass = " text-emerald-900 dark:text-emerald-200" }}{{ else if eq $tone "danger" }}{{ $toneClass = " text-brand-700 dark:text-brand-200" }}{{ end -}}
+{{- if $href }}<a class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}" href="{{ relLangURL $href }}"{{ with $tone }} data-tone="{{ . }}"{{ end }}>{{ else }}<div class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}"{{ with $tone }} data-tone="{{ . }}"{{ end }}>{{ end }}
   <div class="cag-card-header{{ $toneClass }}">
     {{- with .Get "icon" }}
-      <span class="cag-card-icon{{ $toneClass }}" aria-hidden="true">
+      <span class="cag-card-icon" aria-hidden="true">
         {{- if or (resources.Get (printf "icons/%s.svg" .)) (resources.Get (printf "icons/lucide/%s.svg" .)) (resources.Get (printf "icons/brands/%s.svg" .)) -}}
-          {{ partial "icon.html" (dict "name" . "class" "size-6") }}
+          {{ partial "icon.html" (dict "name" . "class" "size-5") }}
         {{- else }}{{ . }}{{ end -}}
       </span>
     {{- end }}

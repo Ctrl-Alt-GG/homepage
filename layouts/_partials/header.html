@@ -4,60 +4,58 @@
   {{- $links = $links | append (dict "page" . "label" .LinkTitle) -}}
 {{- end -}}
 {{- $menu := dict "links" $links "page" $page -}}
-<header id="cag-site-header" class="relative z-20 border-t-4 border-brand-600 bg-accent text-on-accent">
+<header id="cag-site-header" class="cag-site-header relative z-20 bg-accent text-on-accent">
   <a href="#cag-main" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-surface focus:p-3 focus:text-on-surface">{{ i18n "skip_to_content" }}</a>
-  <div class="cag-container flex items-center justify-between gap-2 py-3 lg:py-4">
+  <div class="cag-container cag-header-bar">
     <a class="cag-logo min-w-0" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} {{ site.Params.cag.site.description }}">
       {{ (resources.Get "img/new_logo_long.svg").Content | safeHTML }}
-      <span class="hidden text-center text-xs italic tracking-wider text-on-accent-muted sm:block" aria-hidden="true">{{ site.Params.cag.site.description }}</span>
+      <span class="cag-logo-tagline hidden text-center text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-on-accent-muted sm:block" aria-hidden="true">{{ site.Params.cag.site.description }}</span>
     </a>
     <nav id="cag-site-menu" class="hidden xl:block" aria-label="{{ i18n `menu` }}">
       {{ template "cag-nav-links" $menu }}
     </nav>
-    <div class="flex shrink-0 items-center gap-0.5">
-      <div id="cag-a11y-controls" class="flex items-center gap-0.5" role="group" aria-label="{{ i18n `a11y_toolbar_label` }}">
-        <button type="button" class="cag-control" id="cag-contrast-toggle" hidden
-                aria-label="{{ i18n `contrast_toggle_label` }}" title="{{ i18n `contrast_toggle_label` }}"
-                aria-pressed="false" data-announce-on="{{ i18n `contrast_toggle_on_announce` }}"
-                data-announce-off="{{ i18n `contrast_toggle_off_announce` }}">
-          {{ partial "icon.html" (dict "name" "contrast" "class" "size-5") }}
-        </button>
-        <button type="button" class="cag-control" id="cag-theme-toggle" hidden
-                aria-label="{{ i18n `theme_auto_label` }}" title="{{ i18n `theme_auto_label` }}"
-                data-label-auto="{{ i18n `theme_auto_label` }}" data-label-light="{{ i18n `theme_light_label` }}" data-label-dark="{{ i18n `theme_dark_label` }}"
-                data-announce-auto="{{ i18n `theme_auto_announce` }}" data-announce-light="{{ i18n `theme_light_announce` }}" data-announce-dark="{{ i18n `theme_dark_announce` }}">
-          <span data-theme-icon="auto">{{ partial "icon.html" (dict "name" "sun-moon" "class" "size-5") }}</span>
-          <span data-theme-icon="light">{{ partial "icon.html" (dict "name" "sun" "class" "size-5") }}</span>
-          <span data-theme-icon="dark">{{ partial "icon.html" (dict "name" "moon" "class" "size-5") }}</span>
-        </button>
-        <div id="cag-text-size" class="relative" hidden>
-          <button type="button" id="cag-text-size-toggle" class="cag-control" popovertarget="cag-text-size-menu"
-                  title="{{ i18n `text_size_label` }}" aria-label="{{ i18n `text_size_label` }}">Aa</button>
-          <div id="cag-text-size-menu" popover="auto" class="cag-popover cag-text-size-popover">
-            <div class="flex gap-1">
-              {{ range slice (slice "sm" "decrease" "A-") (slice "md" "reset" "A") (slice "lg" "increase" "A+") }}
-                <button type="button" class="cag-control" data-text-size="{{ index . 0 }}" aria-pressed="false"
-                        aria-label="{{ i18n (printf `text_size_%s` (index . 1)) }}">{{ index . 2 }}</button>
-              {{ end }}
-            </div>
+    <div id="cag-a11y-controls" class="cag-a11y-toolbar" role="group" aria-label="{{ i18n `a11y_toolbar_label` }}">
+      <button type="button" class="cag-control" id="cag-contrast-toggle" hidden
+              aria-label="{{ i18n `contrast_toggle_label` }}" title="{{ i18n `contrast_toggle_label` }}"
+              aria-pressed="false" data-announce-on="{{ i18n `contrast_toggle_on_announce` }}"
+              data-announce-off="{{ i18n `contrast_toggle_off_announce` }}">
+        {{ partial "icon.html" (dict "name" "contrast" "class" "size-5") }}
+      </button>
+      <button type="button" class="cag-control" id="cag-theme-toggle" hidden
+              aria-label="{{ i18n `theme_auto_label` }}" title="{{ i18n `theme_auto_label` }}"
+              data-label-auto="{{ i18n `theme_auto_label` }}" data-label-light="{{ i18n `theme_light_label` }}" data-label-dark="{{ i18n `theme_dark_label` }}"
+              data-announce-auto="{{ i18n `theme_auto_announce` }}" data-announce-light="{{ i18n `theme_light_announce` }}" data-announce-dark="{{ i18n `theme_dark_announce` }}">
+        <span data-theme-icon="auto">{{ partial "icon.html" (dict "name" "sun-moon" "class" "size-5") }}</span>
+        <span data-theme-icon="light">{{ partial "icon.html" (dict "name" "sun" "class" "size-5") }}</span>
+        <span data-theme-icon="dark">{{ partial "icon.html" (dict "name" "moon" "class" "size-5") }}</span>
+      </button>
+      <div id="cag-text-size" class="relative" hidden>
+        <button type="button" id="cag-text-size-toggle" class="cag-control" popovertarget="cag-text-size-menu"
+                title="{{ i18n `text_size_label` }}" aria-label="Aa: {{ i18n `text_size_label` }}">Aa</button>
+        <div id="cag-text-size-menu" popover="auto" class="cag-popover cag-text-size-popover">
+          <div class="flex gap-1">
+            {{ range slice (slice "sm" "decrease" "A-") (slice "md" "reset" "A") (slice "lg" "increase" "A+") }}
+              <button type="button" class="cag-control" data-text-size="{{ index . 0 }}" aria-pressed="false"
+                      aria-label="{{ index . 2 }}: {{ i18n (printf `text_size_%s` (index . 1)) }}">{{ index . 2 }}</button>
+            {{ end }}
           </div>
         </div>
-        {{ range $page.Translations }}
-          <a id="cag-language-switch" class="cag-control uppercase" href="{{ .RelPermalink }}" lang="{{ .Language.Name }}" hreflang="{{ .Language.Name }}"
-             aria-label="{{ upper .Language.Name }}: {{ i18n `language_switch_to` (dict `Language` .Language.Label) }}">{{ .Language.Name }}</a>
-        {{ end }}
-        <div id="cag-a11y-announce" class="sr-only" role="status"></div>
       </div>
-      <details class="cag-mobile-menu xl:hidden">
-        <summary class="cag-control" aria-label="{{ i18n `menu` }}">
-          <span class="cag-icon-open">{{ partial "icon.html" (dict "name" "menu" "class" "size-6") }}</span>
-          <span class="cag-icon-close">{{ partial "icon.html" (dict "name" "x" "class" "size-6") }}</span>
-        </summary>
-        <nav class="cag-popover absolute inset-x-0 top-full" aria-label="{{ i18n `menu` }}">
-          {{ template "cag-nav-links" $menu }}
-        </nav>
-      </details>
+      {{ range $page.Translations }}
+        <a id="cag-language-switch" class="cag-control cag-lang-switch uppercase" href="{{ .RelPermalink }}" lang="{{ .Language.Name }}" hreflang="{{ .Language.Name }}"
+           aria-label="{{ upper .Language.Name }}: {{ i18n `language_switch_to` (dict `Language` .Language.Label) }}">{{ .Language.Name }}</a>
+      {{ end }}
+      <div id="cag-a11y-announce" class="sr-only" role="status"></div>
     </div>
+    <details class="cag-mobile-menu xl:hidden">
+      <summary class="cag-control cag-menu-toggle" aria-label="{{ i18n `menu` }}">
+        <span class="cag-icon-open">{{ partial "icon.html" (dict "name" "menu" "class" "size-6") }}</span>
+        <span class="cag-icon-close">{{ partial "icon.html" (dict "name" "x" "class" "size-6") }}</span>
+      </summary>
+      <nav class="cag-popover absolute inset-x-0 top-full" aria-label="{{ i18n `menu` }}">
+        {{ template "cag-nav-links" $menu }}
+      </nav>
+    </details>
   </div>
 </header>
 {{- define "cag-nav-links" -}}

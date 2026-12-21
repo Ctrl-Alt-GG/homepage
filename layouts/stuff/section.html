@@ -1,0 +1,39 @@
+{{ define "main" }}
+{{- $page := . -}}
+{{- $headings := slice -}}
+{{- range $page.Fragments.Headings -}}
+  {{- if .ID }}{{ $headings = $headings | append . }}{{ end -}}
+  {{- range .Headings -}}
+    {{- if .ID }}{{ $headings = $headings | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+<main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
+  <article id="cag-page" class="cag-stuff">
+    <header class="cag-masthead not-prose">
+      <span class="cag-kicker">{{ i18n "stuff_kicker" }}</span>
+      <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+      {{- with ($page.RawSummary | default $page.Params.description) }}
+      <p class="cag-masthead-lead">{{ . }}</p>
+      {{- end }}
+      {{- if gt (len $headings) 1 }}
+      <nav class="mt-5" aria-label="{{ i18n `stuff_jump_label` }}">
+        <ul class="m-0 flex list-none flex-wrap gap-2 p-0">
+          {{- range $headings }}
+          <li>
+            <a class="cag-chip text-on-surface no-underline transition-colors hover:border-link hover:text-link" href="#{{ .ID }}">
+              {{ partial "icon.html" (dict "name" "hash" "class" "size-3.5 text-link") }}
+              {{ .Title | plainify | htmlUnescape }}
+            </a>
+          </li>
+          {{- end }}
+        </ul>
+      </nav>
+      {{- end }}
+    </header>
+
+    <div id="cag-page-content" class="prose max-w-none">
+      {{ $page.Content }}
+    </div>
+  </article>
+</main>
+{{ end }}

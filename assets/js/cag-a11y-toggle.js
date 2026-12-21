@@ -55,8 +55,11 @@ if (sizeWrap && sizeToggle && sizeMenu) {
   const sizes = sizeMenu.querySelectorAll('button[data-text-size]')
   const syncPopoverAnchor = () => {
     const rect = sizeToggle.getBoundingClientRect()
+    const half = (sizeMenu.offsetWidth || 152) / 2
+    const center = rect.left + rect.width / 2
+    const clamped = Math.min(Math.max(center, half + 8), Math.max(half + 8, window.innerWidth - half - 8))
     sizeMenu.style.setProperty('--cag-popover-top', `${rect.bottom + 6}px`)
-    sizeMenu.style.setProperty('--cag-popover-left', `${rect.left + rect.width / 2}px`)
+    sizeMenu.style.setProperty('--cag-popover-left', `${clamped}px`)
   }
   const applySize = (size) => {
     if (size === 'md') delete root.dataset.textSize

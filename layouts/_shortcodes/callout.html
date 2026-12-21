@@ -1,8 +1,7 @@
 {{- /*
   A notice with block Markdown and optional icon, align, variant and class.
   icon accepts an icon stem (resolved via icon.html) or a glyph. align defaults
-  to "left" and also accepts "center". variant defaults to "default" and also
-  accepts "warning".
+  to "left" and also accepts "center". variant defaults to "warning" or "default".
 
   Usage:
     {{< callout variant="warning" >}}The entrance is **round the back**.{{< /callout >}}
@@ -15,9 +14,9 @@
 {{- if not (in (slice "default" "warning") $variant) -}}
   {{- errorf "callout: invalid variant %q at %s. Use default or warning." $variant .Position -}}
 {{- end -}}
-<div class="cag-callout my-6 flex max-w-3xl gap-3 rounded-card border border-border bg-surface-alt px-5 py-4 {{ if eq $variant "warning" }}font-semibold{{ end }} {{ if eq $align "center" }}mx-auto justify-center text-center{{ end }} {{ .Get "class" }}">
+<div class="cag-callout my-6 flex max-w-3xl gap-3.5 rounded-card border px-5 py-4 {{ if eq $variant "warning" }}border-amber-700/35 border-l-4 border-l-amber-600 bg-amber-50/75 font-semibold dark:border-amber-400/35 dark:border-l-amber-400 dark:bg-amber-950/35{{ else }}border-border-strong border-l-4 border-l-brand-600 bg-surface-alt dark:border-l-brand-400{{ end }} {{ if eq $align "center" }}mx-auto justify-center text-center{{ end }} {{ .Get "class" }}">
   {{- with .Get "icon" }}
-  <span class="not-prose shrink-0 text-link" aria-hidden="true">
+  <span class="not-prose shrink-0 {{ if eq $variant "warning" }}text-amber-800 dark:text-amber-300{{ else }}text-link{{ end }}" aria-hidden="true">
     {{- if or (resources.Get (printf "icons/%s.svg" .)) (resources.Get (printf "icons/lucide/%s.svg" .)) -}}
       {{ partial "icon.html" (dict "name" . "class" "mt-0.5 size-5") }}
     {{- else }}{{ . }}{{ end -}}

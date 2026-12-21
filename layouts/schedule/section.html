@@ -3,37 +3,44 @@
 {{- $lang := site.Language.Name -}}
 <main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-schedule">
-    <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+    <header class="cag-masthead not-prose">
+      <span class="cag-kicker">{{ i18n "schedule_kicker" }}</span>
+      <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+      {{- with ($page.RawSummary | default $page.Params.description) }}
+      <p class="cag-masthead-lead">{{ . }}</p>
+      {{- end }}
+    </header>
+
     <div id="cag-page-content" class="prose max-w-none">
       {{ $page.Content }}
 
-      <section class="cag-schedule-section my-10 max-w-3xl" aria-labelledby="cag-schedule-heading">
+      <section class="cag-schedule-section my-10" aria-labelledby="cag-schedule-heading">
         <h2 id="cag-schedule-heading">{{ i18n "schedule_heading" }}</h2>
-        <ol class="cag-timeline not-prose list-none divide-y divide-border border-y border-border p-0">
+        <ol class="cag-timeline not-prose list-none divide-y divide-border overflow-hidden rounded-card border border-border-strong border-b-2 bg-surface-card p-0">
           {{- range hugo.Data.schedule.entries }}
             {{- $type := .type | default "play" -}}
             {{- $highlight := eq $type "highlight" -}}
             {{- $title := index .title $lang -}}
             {{- $note := "" -}}
             {{- with .note }}{{ $note = index . $lang }}{{ end -}}
-            <li class="cag-timeline__item cag-timeline__item--{{ $type }} grid items-start gap-x-4 gap-y-2 py-4 sm:grid-cols-[6rem_1fr] sm:items-center {{ if $highlight }}bg-surface-alt px-3{{ end }}">
-              <span class="cag-timeline__time font-bold tabular-nums {{ if eq $type "break" }}text-muted{{ end }}">{{ .time }}</span>
-              <div class="cag-timeline__body flex min-w-0 flex-wrap items-center gap-3">
+            <li class="cag-timeline__item cag-timeline__item--{{ $type }} grid items-start gap-x-5 gap-y-2 px-5 py-4 sm:grid-cols-[6.5rem_1fr] sm:items-center {{ if $highlight }}bg-surface-tint{{ end }}">
+              <span class="cag-timeline__time inline-flex w-fit items-center rounded-md border border-border-strong bg-surface-alt px-2.5 py-1 text-sm font-extrabold tabular-nums {{ if eq $type "break" }}text-muted{{ end }}">{{ .time }}</span>
+              <div class="cag-timeline__body flex min-w-0 flex-wrap items-center gap-4">
                 {{- $gameName := "" -}}
                 {{- with .game }}
                   {{- with index hugo.Data.games . }}{{ $gameName = .name }}{{ end -}}
                   {{- $cover := partial "game-image.html" (dict "slug" . "size" "240x112") -}}
                   {{- with $cover.image }}
-                    <img class="cag-timeline__art h-auto w-28 rounded-md" src="{{ .RelPermalink }}" alt="{{ $cover.alt }}" loading="lazy" decoding="async" width="{{ .Width }}" height="{{ .Height }}">
+                    <img class="cag-timeline__art h-auto w-32 rounded-md border border-border" src="{{ .RelPermalink }}" alt="{{ $cover.alt }}" loading="lazy" decoding="async" width="{{ .Width }}" height="{{ .Height }}">
                   {{- end }}
                 {{- end }}
                 <div class="min-w-0 basis-48 grow space-y-1">
-                  <p class="cag-timeline__title leading-snug {{ if $highlight }}text-lg font-bold{{ else }}font-semibold{{ end }}">
-                    {{ if $highlight }}{{ partial "icon.html" (dict "name" "trophy" "class" "mr-1 inline size-5 text-amber-900 dark:text-amber-300") }}{{ end }}
+                  <p class="cag-timeline__title m-0 leading-snug {{ if $highlight }}text-lg font-extrabold{{ else }}font-bold{{ end }}">
+                    {{ if $highlight }}{{ partial "icon.html" (dict "name" "trophy" "class" "mr-1 inline size-5 text-amber-800 dark:text-amber-300") }}{{ end }}
                     {{ $title }}
                   </p>
-                  {{- with $gameName }}<p class="cag-timeline__label text-sm">{{ . }}</p>{{ end -}}
-                  {{- with $note }}<p class="cag-timeline__note text-sm text-muted">{{ . }}</p>{{ end -}}
+                  {{- with $gameName }}<p class="cag-timeline__label m-0 text-sm font-medium">{{ . }}</p>{{ end -}}
+                  {{- with $note }}<p class="cag-timeline__note m-0 text-sm text-muted">{{ . }}</p>{{ end -}}
                 </div>
               </div>
             </li>

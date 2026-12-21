@@ -41,6 +41,10 @@ test('unknown URLs return HTTP 404 with the bilingual 404 page and pass accessib
   await expect(page.locator('#cag-page-title')).toBeVisible();
   await expect(page.locator('.cag-not-found section')).toHaveCount(languages.length);
   await auditAccessibility(page);
+  await page.evaluate(() => {
+    document.documentElement.dataset.theme = 'dark';
+  });
+  await auditAccessibility(page);
 });
 
 for (const entry of publishedPages) {
@@ -63,6 +67,10 @@ for (const entry of publishedPages) {
     expect(new Set(dom.ids).size, `Duplicate DOM IDs at ${entry.path}`).toBe(dom.ids.length);
     checkPageMetadata(entry, dom);
     checkLocalReferences(prodSite, url, dom);
+    await auditAccessibility(page);
+    await page.evaluate(() => {
+      document.documentElement.dataset.theme = 'dark';
+    });
     await auditAccessibility(page);
   });
 }

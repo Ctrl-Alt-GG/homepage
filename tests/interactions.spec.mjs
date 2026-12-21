@@ -81,8 +81,44 @@ for (const lang of languages) {
 
     await contrast.click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
+    for (const price of ['all', 'free', 'paid']) {
+      await page.locator(`input[name="price"][value="${price}"]`).check();
+      await auditAccessibility(page);
+    }
+    await page.locator('input[name="lan-server"]').check();
+    await auditAccessibility(page);
+
+    const coverWidth = await page
+      .locator('.cag-game-cards li[data-tournament="not_planned"]:visible img')
+      .first()
+      .evaluate((img) => img.getBoundingClientRect().width);
+    expect(coverWidth).toBeGreaterThanOrEqual(340);
+
     await theme.click();
     await expect(html).not.toHaveAttribute('data-color-scheme');
+  });
+
+  test(`${lang} 320px mobile header preserves logo width alongside all five controls`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto(home.href);
+    for (const selector of [
+      '#cag-contrast-toggle',
+      '#cag-theme-toggle',
+      '#cag-text-size-toggle',
+      '#cag-language-switch',
+      '.cag-mobile-menu summary',
+    ]) {
+      await expect(page.locator(selector)).toBeVisible();
+    }
+    const logoBox = await page.locator('#cag-logo-svg').boundingBox();
+    expect(logoBox.width).toBeGreaterThanOrEqual(148);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+
+    await page.locator('#cag-text-size-toggle').click();
+    const menuBox = await page.locator('#cag-text-size-menu').boundingBox();
+    expect(menuBox.x).toBeGreaterThanOrEqual(0);
+    expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(320);
+    await auditAccessibility(page);
   });
 
   test(`${lang} organiser contact reveals a focused mailto link on activation`, async ({ page }) => {

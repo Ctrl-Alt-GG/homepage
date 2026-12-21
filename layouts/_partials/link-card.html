@@ -1,11 +1,11 @@
 {{- /* Shared external link for social channels and map providers. */ -}}
-<a class="not-prose flex min-w-0 grow basis-64 items-center gap-4 rounded-card border border-border bg-surface-card p-4 text-on-surface no-underline hover:border-link {{ .brand }}"
+<a class="not-prose flex min-w-0 grow basis-60 items-center gap-3.5 rounded-card border border-border border-b-2 border-b-border-strong bg-surface-card px-4 py-3 text-on-surface no-underline transition-all hover:-translate-y-0.5 hover:border-link {{ .brand }}"
    href="{{ .href }}"{{ if .newTab }} target="_blank" rel="external noopener noreferrer"{{ else }} rel="external"{{ end }}>
-  <span class="flex size-10 shrink-0 items-center justify-center rounded-lg {{ .tile }}" aria-hidden="true">{{ .icon | safeHTML }}</span>
-  <span class="min-w-0 wrap-anywhere">
-    <span class="block text-xs font-medium text-muted">{{ .caption }}</span>
-    <strong class="block">{{ .handle }}</strong>
-    {{ with .desc }}<span class="block text-sm text-muted">{{ . }}</span>{{ end }}
+  <span class="flex size-9 shrink-0 items-center justify-center rounded-lg {{ .tile }}" aria-hidden="true">{{ .icon | safeHTML }}</span>
+  <span class="min-w-0 wrap-anywhere leading-snug">
+    <span class="block text-[0.7rem] font-semibold uppercase tracking-wider text-muted">{{ .caption }}</span>
+    <strong class="block text-sm font-bold">{{ .handle }}</strong>
+    {{ with .desc }}<span class="block text-xs text-muted">{{ . }}</span>{{ end }}
     {{ if .newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}
   </span>
 </a>

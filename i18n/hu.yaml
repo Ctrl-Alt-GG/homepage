@@ -20,7 +20,18 @@ theme_light_announce: "Világos téma bekapcsolva"
 theme_dark_announce: "Sötét téma bekapcsolva"
 language_switch_to: "Váltás erre a nyelvre: {{ .Language }}"
 
+# Hero & homepage
+hero_kicker: "Baráti LAN-parti Budapesten"
+hero_chip_byoc: "Saját gép (BYOC)"
+hero_chip_servers: "Helyi szerverek"
+hero_chip_ping: "<1 ms ping"
+
 # Games catalogue (/program/)
+program_kicker: "LAN-katalógus"
+program_console_kicker: "Helyszíni extra"
+games_count:
+  one: "{{ .Count }} játék"
+  other: "{{ .Count }} játék"
 games_free_heading: "Ingyenes játékok"
 games_paid_heading: "Fizetős játékok"
 game_filter_price: "Ár"
@@ -35,9 +46,11 @@ game_view_on_gog: "Megnézem a GOG-on"
 game_view_on_site: "A játék honlapja"
 
 # Schedule (/schedule/)
+schedule_kicker: "Programterv"
 schedule_heading: "Játékok és szünetek"
 
 # Venue & transit (/location/)
+location_kicker: "Megközelítés és helyszín"
 venue_getting_there_heading: "Megközelítés"
 venue_map_card_title: "{{ .Name }} térképen"
 venue_parking_card_title: "Ingyenes parkolás"
@@ -64,7 +77,27 @@ transit_mode_bubi: "MOL Bubi"
 transit_approx: "kb."
 transit_lines_aria_suffix: "járatok"
 
+# QA (/qa/), practical info (/stuff/) & about (/aboutus/)
+qa_kicker: "Mielőtt elindulsz"
+qa_toc_heading: "Kérdések ezen az oldalon"
+qa_more_title: "Maradt még kérdésed?"
+qa_more_desc: "Keresd azt, aki meghívott, vagy írj közvetlenül a szervezőknek."
+qa_more_link: "Kapcsolat és szervezők"
+stuff_kicker: "Felszerelés és házirend"
+stuff_jump_label: "Ugrás a fejezethez"
+aboutus_kicker: "A csapat és kapcsolat"
+
 # Recaps & lightbox (/recap/)
+recap_kicker: "Krónika és galériák"
+recap_latest_badge: "Legutóbbi LAN"
+recap_episode_badge: "{{ .Number }}. alkalom"
+recap_read_more: "Beszámoló és galéria"
+recap_back_all: "Minden korábbi LAN"
+recap_event_date_label: "Időpont"
+recap_gallery_label: "Galéria"
+recap_jump_gallery: "Ugrás a képekhez"
+recap_newer_episode: "Újabb alkalom"
+recap_older_episode: "Korábbi alkalom"
 recap_episodes_heading: "Epizódok"
 recap_photos:
   one: "{{ .Count }} kép"
