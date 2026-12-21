@@ -1,132 +1,90 @@
-(function () {
-  'use strict';
+const root = document.documentElement
+const announce = document.getElementById('cag-a11y-announce')
+const contrast = document.getElementById('cag-contrast-toggle')
+const theme = document.getElementById('cag-theme-toggle')
+const sizeWrap = document.getElementById('cag-text-size')
+const sizeMenu = document.getElementById('cag-text-size-menu')
+const mobileMenu = document.querySelector('.cag-mobile-menu')
+const schemes = ['auto', 'light', 'dark']
+let scheme = root.dataset.colorScheme || 'auto'
+let highContrast = root.dataset.theme === 'contrast'
 
-  var THEME_KEY = 'cag-theme';
-  var SCHEME_KEY = 'cag-color-scheme';
-  var SIZE_KEY = 'cag-text-size';
-  var SIZES = ['sm', 'md', 'lg'];
-  // Cycle order of the colour scheme button: back to "follow the system" last.
-  var SCHEMES = ['auto', 'light', 'dark'];
-  var root = document.documentElement;
-  var announce = document.getElementById('cag-a11y-announce');
-
-  // The two colour preferences are independent: high contrast is a temporary
-  // overlay, the manual light/dark choice is what we fall back to when it is
-  // switched off again (and the site-level default when there is no choice).
-  var contrast = root.getAttribute('data-theme') === 'contrast';
-  var scheme = readScheme();
-
-  function readScheme() {
-    var value = root.getAttribute('data-color-scheme');
-    return value === 'light' || value === 'dark' ? value : 'auto';
+function remember(key, value) {
+  try {
+    if (value) localStorage.setItem(key, value)
+    else localStorage.removeItem(key)
+  } catch {
+    // Browsers can disallow local storage.
   }
+}
 
-  function writeStorage(key, value) {
-    try {
-      if (value) {
-        localStorage.setItem(key, value);
-      } else {
-        localStorage.removeItem(key);
-      }
-    } catch {}
+function say(text) {
+  if (announce && text) announce.textContent = text
+}
+
+function applyTheme() {
+  if (scheme === 'auto') delete root.dataset.colorScheme
+  else root.dataset.colorScheme = scheme
+  if (highContrast) root.dataset.theme = 'contrast'
+  else if (scheme === 'auto') delete root.dataset.theme
+  else root.dataset.theme = scheme
+  if (contrast) contrast.setAttribute('aria-pressed', String(highContrast))
+  if (theme) {
+    const label = theme.getAttribute('data-label-' + scheme) || ''
+    theme.title = label
+    theme.setAttribute('aria-label', label)
   }
+}
 
-  function say(message) {
-    if (announce && message) {
-      announce.textContent = message;
+contrast?.addEventListener('click', () => {
+  highContrast = !highContrast
+  remember('cag-theme', highContrast ? 'contrast' : null)
+  applyTheme()
+  say(highContrast ? contrast.dataset.announceOn : contrast.dataset.announceOff)
+})
+
+theme?.addEventListener('click', () => {
+  scheme = schemes[(schemes.indexOf(scheme) + 1) % schemes.length]
+  remember('cag-color-scheme', scheme === 'auto' ? null : scheme)
+  applyTheme()
+  say(theme.getAttribute('data-announce-' + scheme))
+})
+
+if (sizeWrap && sizeMenu) {
+  const sizes = sizeMenu.querySelectorAll('button[data-text-size]')
+  const applySize = (size) => {
+    if (size === 'md') delete root.dataset.textSize
+    else root.dataset.textSize = size
+    for (const button of sizes) {
+      button.setAttribute('aria-pressed', String(button.dataset.textSize === size))
     }
   }
-
-  function applyTheme() {
-    var fallback = root.dataset.defaultTheme;
-
-    if (scheme === 'auto') {
-      root.removeAttribute('data-color-scheme');
-    } else {
-      root.setAttribute('data-color-scheme', scheme);
-    }
-
-    if (contrast) {
-      root.setAttribute('data-theme', 'contrast');
-    } else if (scheme !== 'auto') {
-      root.setAttribute('data-theme', scheme);
-    } else if (fallback === 'dark' || fallback === 'light') {
-      root.setAttribute('data-theme', fallback);
-    } else {
-      root.removeAttribute('data-theme');
-    }
+  for (const button of sizes) {
+    button.addEventListener('click', () => {
+      applySize(button.dataset.textSize)
+      remember('cag-text-size', root.dataset.textSize)
+    })
   }
+  applySize(root.dataset.textSize || 'md')
+}
 
-  function initContrastToggle() {
-    var btn = document.getElementById('cag-contrast-toggle');
-    if (!btn) return;
+applyTheme()
+for (const control of [contrast, theme, sizeWrap]) {
+  if (control) control.hidden = false
+}
 
-    btn.addEventListener('click', function () {
-      contrast = !contrast;
-      applyTheme();
-      writeStorage(THEME_KEY, contrast ? 'contrast' : null);
-      btn.setAttribute('aria-pressed', String(contrast));
-      say(btn.getAttribute(contrast ? 'data-announce-on' : 'data-announce-off'));
-    });
-
-    btn.setAttribute('aria-pressed', String(contrast));
-  }
-
-  function initThemeToggle() {
-    var btn = document.getElementById('cag-theme-toggle');
-    if (!btn) return;
-
-    function sync() {
-      var label = btn.getAttribute('data-label-' + scheme);
-      if (label) {
-        btn.setAttribute('aria-label', label);
-        btn.setAttribute('title', label);
-      }
+// Keep progressive-enhancement dismissal for the no-JS <details> mobile menu.
+if (mobileMenu) {
+  document.addEventListener('click', (event) => {
+    if (mobileMenu.open && !mobileMenu.contains(event.target)) mobileMenu.open = false
+  })
+  mobileMenu.addEventListener('keydown', (event) => {
+    if (mobileMenu.open && event.key === 'Escape') {
+      mobileMenu.open = false
+      mobileMenu.querySelector('summary')?.focus()
     }
-
-    btn.addEventListener('click', function () {
-      scheme = SCHEMES[(SCHEMES.indexOf(scheme) + 1) % SCHEMES.length];
-      applyTheme();
-      writeStorage(SCHEME_KEY, scheme === 'auto' ? null : scheme);
-      sync();
-      say(btn.getAttribute('data-announce-' + scheme));
-    });
-
-    sync();
-  }
-
-  function initTextSize() {
-    var group = document.getElementById('cag-text-size');
-    if (!group) return;
-    var buttons = group.querySelectorAll('[data-text-size]');
-
-    function current() {
-      var size = root.getAttribute('data-text-size');
-      return SIZES.indexOf(size) === -1 ? 'md' : size;
-    }
-
-    function apply(size) {
-      if (size === 'md') {
-        root.removeAttribute('data-text-size');
-      } else {
-        root.setAttribute('data-text-size', size);
-      }
-      writeStorage(SIZE_KEY, size === 'md' ? null : size);
-      buttons.forEach(function (button) {
-        button.setAttribute('aria-pressed', String(button.dataset.textSize === size));
-      });
-    }
-
-    buttons.forEach(function (button) {
-      button.addEventListener('click', function () {
-        apply(button.dataset.textSize);
-      });
-    });
-
-    apply(current());
-  }
-
-  initContrastToggle();
-  initThemeToggle();
-  initTextSize();
-})();
+  })
+  mobileMenu.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !mobileMenu.contains(event.relatedTarget)) mobileMenu.open = false
+  })
+}

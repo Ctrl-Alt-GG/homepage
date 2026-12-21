@@ -1,8 +1,10 @@
 ---
 title: "Helyszín"
-summary: "A Ctrl-Alt-GG a budapesti DISTR3CT Event Cube-ban vár, könnyen elérhető autóval és tömegközlekedéssel."
+linkTitle: "Helyszín"
 weight: 30
+summary: "A Ctrl-Alt-GG a budapesti DISTR3CT Event Cube-ban vár, könnyen elérhető autóval és tömegközlekedéssel."
 draft: true
+transitNote: "Hétvégén a 9-es busz és a 17/19/41-es villamosok 10-15 percenként járnak hajnali fél öttől késő estig, a H5 HÉV pedig 15-20 percenként. Éjszaka a 901, 909, 917, 918 és 960-as buszok veszik át a szerepüket félóránként-óránként. Indulás előtt nézz rá a [BudapestGO](https://go.bkk.hu/) alkalmazásra."
 ---
 
 A Ctrl-Alt-GG következő helyszíne a **DISTR3CT Event Cube** (1037 Budapest, Kalap utca 14.). Az eseménytér autóval és tömegközlekedéssel is könnyen megközelíthető.
@@ -15,37 +17,6 @@ A lépcső mellett egy gigantikus tükör állt, hogy mindenki még egyszer elle
 Az ezredfordulón bezárt a hely, az épületet teljesen újjáépítették, és 2023 óta DISTR3CT Event Cube néven üzemel két szinten. Mi pedig most gépeket viszünk oda, ahol harminc éve hangfalak álltak.
 {{< /cag/polaroid >}}
 
-{{< callout icon="🚪" align="center" >}}
+{{< callout align="center" >}}
 Az esemény bejárata **nem az épület főbejárata**, hanem a Nagymihály utcai kétoldalú lépcső.
 {{< /callout >}}
-
-{{< features heading="Megközelítés" variant="split" >}}
-  {{< card title="DISTR3CT Event Cube térképen" >}}
-{{< cag/venue-map lat="47.5513926" lng="19.0354529" address="1037 Budapest, Kalap utca 14." >}}
-  {{< /card >}}
-
-  {{< card title="Ingyenes parkolás" >}}
-Az utca épület felőli oldalán **mindig ingyenes** a parkolás. Az úttest túloldalán hétvégén (szombaton és vasárnap) szintén díjmentes, hétköznap fizetős.
-
-{{< cag/parking-sides freeSide="Épület felőli oldal" weekendSide="Túloldal" >}}
-  {{< /card >}}
-
-  {{< card title="Közeli tömegközlekedés" >}}
-{{< cag/transit-list >}}
-  {{< cag/transit-stop mode="bus" name="Búza utca" distance="320 m" href="https://go.bkk.hu/stop/BKK_011320" lines="118" nightLines="918" >}}
-  {{< cag/transit-stop mode="bus" name="Óbuda, Bogdáni út (9-es végállomás)" distance="900 m" href="https://go.bkk.hu/stop/BKK_F00575" lines="9" nightLines="909,918" >}}
-  {{< cag/transit-stop mode="tram" name="Bécsi út / Vörösvári út" distance="530 m" href="https://go.bkk.hu/stop/BKK_008365" lines="17,19,41" >}}
-  {{< cag/transit-stop mode="night-bus" name="Bécsi út / Vörösvári út" distance="530 m" href="https://go.bkk.hu/stop/BKK_F00570" nightLines="901,917,960" >}}
-  {{< cag/transit-stop mode="volan" name="Bécsi út / Vörösvári út" distance="530 m" href="https://go.bkk.hu/stop/BKK_F00570" lines="800,820,821,830,832,840,848" >}}
-  {{< cag/transit-stop mode="hev" name="Filatorigát" distance="810 m" href="https://go.bkk.hu/stop/BKK_09118198" lines="H5" >}}
-  {{< cag/transit-stop mode="hev" name="Kaszásdűlő" distance="950 m" href="https://go.bkk.hu/stop/BKK_F00509" lines="H5" >}}
-  {{< cag/transit-stop mode="bubi" name="Bécsi út / Vörösvári út" distance="570 m" href="https://molbubi.hu/hu/allomas" >}}
-  {{< cag/transit-stop mode="bubi" name="Óbudai rendelőintézet" distance="650 m" href="https://molbubi.hu/hu/allomas" >}}
-{{< /cag/transit-list >}}
-  {{< /card >}}
-{{< /features >}}
-
-Hétvégén (szombaton és vasárnap) a legközelebbi megállókat kiszolgáló fő járatok nagyjából a következő sűrűséggel közlekednek: a 9-es busz és a 17/19/41-es villamosok kb. 10-15 percenként járnak kora reggeltől (kb. hajnali 4:30-5:00) az éjszakai szünetig (kb. 23:00-23:30), a H5 HÉV pedig kb. 15-20 percenként. Az éjszakai szünetben a 901, 909, 917, 918 és 960 jelzésű éjszakai buszok veszik át a szerepüket, nagyjából félóránként-óránként. Pontos indulási időkért mindig ellenőrizd a [BudapestGO](https://go.bkk.hu/) alkalmazást vagy a BKK menetrendjét.
-
-{{< cag/map-links google="https://maps.app.goo.gl/FWjhMiLE97Nd53fp6" apple="https://maps.apple.com/?ll=47.5513926,19.0354529&q=DISTR3CT%20Event%20Cube" waze="https://www.waze.com/ul?ll=47.5513926,19.0354529&navigate=yes" >}}
-

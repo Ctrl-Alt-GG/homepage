@@ -1,15 +1,14 @@
 ---
 title: "Praktikus tudnivalók"
+linkTitle: "Tudnivalók"
+weight: 40
 summary: "Mit hozz a Ctrl-Alt-GG LAN-ra és mit hagyj otthon, hány konnektor jut rád, és mi a házirend."
 ---
 
 ## Mit hozz és mit ne
 
-{{< stuff-columns >}}
-{{< stuff-bring >}}
-
-### ✅ Hozd el
-
+{{< features variant="columns" >}}
+{{< card title="Hozd el" icon="circle-check" tone="positive" >}}
 - Saját **gaming PC** (asztali vagy laptop)
 - **Monitor**, ha asztali gépet hozol
 - **A monitorhoz megfelelő képkábel**, például HDMI vagy DisplayPort
@@ -18,20 +17,15 @@ summary: "Mit hozz a Ctrl-Alt-GG LAN-ra és mit hagyj otthon, hány konnektor ju
 - **Ethernet adapter** (ha nincs RJ-45 port)
 - Egér, billentyűzet, egérpad
 - **Fejhallgató** és mikrofon
-
-{{< /stuff-bring >}}
-{{< stuff-skip >}}
-
-### ❌ Hagyd otthon
-
+{{< /card >}}
+{{< card title="Hagyd otthon" icon="ban" tone="danger" >}}
 - Hangfal
 - UTP / hálózati kábel *(mi biztosítjuk)*
 - **UPS** *(szigorúan tilos!)*
+{{< /card >}}
+{{< /features >}}
 
-{{< /stuff-skip >}}
-{{< /stuff-columns >}}
-
-{{< callout icon="⚡" >}}**Áramforrás:** Résztvevőnként legfeljebb **két hálózati aljzatot** tudunk biztosítani. Ha több eszközt hozol, hozz elosztót is!{{< /callout >}}
+{{< callout icon="zap" >}}**Áramforrás:** Résztvevőnként legfeljebb **két hálózati aljzatot** tudunk biztosítani. Ha több eszközt hozol, hozz elosztót is!{{< /callout >}}
 
 [Érkezés előtt: játékok, frissítések és szoftveres felkészülés](https://care.ctrl-alt-gg.hu/software/before-you-arrive/)
 
@@ -48,4 +42,3 @@ Az ülőhelyeket **érkezési sorrendben** osztjuk ki, így akik korábban érke
 5. **Rend és tisztaság** - Ételt, italt csak kijelölt helyen fogyassz, gépnél ne morzsázz.
 6. **Biztonság** - Saját eszközödért te felelsz, más gépéhez ne nyúlj.
 7. **Hangulat** - A cél a közös játék és szórakozás, mindenki legyen fair és jó fej.
-

@@ -1,112 +1,58 @@
-{{ $page := . }}
-{{ $isError := eq $page.Kind "404" }}
-
-{{ $titles := slice }}
-
-{{ if $isError }}
-    {{ $titles = slice (i18n "not_found_title") (site.Title | markdownify | plainify | htmlUnescape) }}
-{{ else if $page.IsHome }}
-    {{ $same := and $page.Title site.Title (eq $page.Title site.Title) }}
-
-    {{ if $same }}
-        {{ $titles = slice (site.Title | markdownify | plainify | htmlUnescape) }}
-    {{ else }}
-        {{ if $page.Title }}
-            {{ $titles = $titles | append ($page.Title | markdownify | plainify | htmlUnescape) }}
-        {{ end }}
-
-        {{ if site.Title }}
-            {{ $titles = $titles | append (site.Title | markdownify | plainify | htmlUnescape) }}
-        {{ end }}
-    {{ end }}
-{{ else }}
-    {{ with $page.Title }}
-        {{ $titles = slice (. | markdownify | plainify | htmlUnescape) }}
-    {{ end }}
-
-    {{ range .Ancestors }}
-        {{ $title := cond .IsHome (site.Title | default .Title) .Title }}
-
-        {{ with $title }}
-            {{ $titles = $titles | append (. | markdownify | plainify | htmlUnescape) }}
-        {{ end }}
-    {{ end }}
-{{ end }}
-
-{{ $title := delimit $titles " · " }}
-
-{{ $color := $page.Param `cag.site.color` | default `#0d6efd` }}
-
-{{/* One description for search results and shares alike. The 404 page has
-     none: it is not meant to be indexed or shared. */}}
-{{ $description := "" }}
-{{ if not $isError }}
-    {{ $description = partial "func/page-description.html" $page }}
-{{ end }}
-
+{{- $page := . -}}
+{{- $isError := eq $page.Kind "404" -}}
+{{- $siteTitle := site.Title | markdownify | plainify | htmlUnescape -}}
+{{- $titles := slice -}}
+{{- if $isError -}}
+  {{- $titles = slice (i18n "not_found_title") $siteTitle -}}
+{{- else if $page.IsHome -}}
+  {{- $pageTitle := $page.Title | default "" | markdownify | plainify | htmlUnescape -}}
+  {{- if and $pageTitle (ne $pageTitle $siteTitle) }}{{ $titles = $titles | append $pageTitle }}{{ end -}}
+  {{- if $siteTitle }}{{ $titles = $titles | append $siteTitle }}{{ end -}}
+{{- else -}}
+  {{- with $page.Title }}{{ $titles = slice (. | markdownify | plainify | htmlUnescape) }}{{ end -}}
+  {{- range $page.Ancestors -}}
+    {{- $ancestor := cond .IsHome $siteTitle (.Title | markdownify | plainify | htmlUnescape) -}}
+    {{- with $ancestor }}{{ $titles = $titles | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- $title := delimit $titles " · " -}}
+{{- $color := $page.Param "cag.site.color" | default "#aa0000" -}}
+{{- $description := "" -}}
+{{- if not $isError }}{{ $description = partial "func/page-description.html" $page }}{{ end -}}
 <head>
-    <meta charset="utf-8">
-
-    {{/* Applies the stored accessibility preferences before the first paint, so
-         the page never flashes the wrong colour scheme or text size. Kept in
-         sync with assets/js/cag-a11y-toggle.js, which owns the same keys.
-         data-color-scheme is the manual light/dark choice and survives the
-         high-contrast view being turned on and off on top of it. */}}
-    <script>
-    (function () {
-        var root = document.documentElement;
-        root.dataset.defaultTheme = root.getAttribute("data-theme") || "";
-        try {
-            var scheme = localStorage.getItem("cag-color-scheme");
-            if (scheme === "light" || scheme === "dark") {
-                root.setAttribute("data-color-scheme", scheme);
-                root.setAttribute("data-theme", scheme);
-            }
-            if (localStorage.getItem("cag-theme") === "contrast") {
-                root.setAttribute("data-theme", "contrast");
-            }
-            var size = localStorage.getItem("cag-text-size");
-            if (size === "sm" || size === "lg") {
-                root.setAttribute("data-text-size", size);
-            }
-        } catch {}
-    })();
-    </script>
-
-    <meta content="{{ site.Title | markdownify | plainify | htmlUnescape }}" name="apple-mobile-web-app-title">
-
-    {{ with $description }}
-        <meta content="{{ . }}" name="description">
-    {{ end }}
-
-    {{ if $isError }}
-        <meta content="noindex" name="robots">
-    {{ end }}
-
-    <meta content="{{ $color }}" name="theme-color">
-    <meta content="width=device-width, initial-scale=1" name="viewport">
-
-    {{- /* Typography: shared Ctrl-Alt-GG Inter font across all three sites.
-           Self-hosted from /vendor/inter/ (see the module mount in hugo.yaml);
-           the @font-face rules live in assets/css/main.css. Only the latin
-           subset is preloaded, latin-ext is fetched on demand via
-           unicode-range. */ -}}
-    <link rel="preload" href="{{ "vendor/inter/inter-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
-
-    {{ if not $isError }}
-        {{ partial "head/social.html" (dict "page" $page "description" $description) }}
-    {{ end }}
-
-    {{ with $title }}
-        <title>{{ . }}</title>
-    {{ end }}
-
-    {{- partial "head/favicon.html" $page -}}
-
-    {{- partial "head/css.html" $page -}}
-
-    {{/* RSS alternate link */}}
-    {{ range $page.AlternativeOutputFormats }}
-        <link href="{{ .RelPermalink }}" rel="{{ .Rel }}" type="{{ .MediaType }}">
-    {{ end }}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {{- with resources.Get "js/theme-init.js" | js.Build (dict "minify" (not hugo.IsDevelopment)) -}}
+    {{- if hugo.IsDevelopment }}
+      <script src="{{ .RelPermalink }}"></script>
+    {{- else }}
+      {{- with . | fingerprint }}
+        <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+      {{- end }}
+    {{- end }}
+  {{- end }}
+  {{- with $description }}
+    <meta name="description" content="{{ . }}">
+  {{- end }}
+  {{- if $isError }}
+    <meta name="robots" content="noindex">
+  {{- end }}
+  <meta name="theme-color" content="{{ $color }}">
+  <link rel="preload" href="{{ "vendor/inter-5.3.0/inter-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{- if eq site.Language.Name "hu" }}
+    <link rel="preload" href="{{ "vendor/inter-5.3.0/inter-latin-ext-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+  {{- end }}
+  {{- if not $isError }}
+    <link rel="canonical" href="{{ .Permalink }}">
+    {{- range .AllTranslations }}
+      <link rel="alternate" hreflang="{{ .Language.Name }}" href="{{ .Permalink }}">
+      {{- if eq .Language.Name "hu" }}<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">{{ end }}
+    {{- end }}
+    {{ partial "head/social.html" (dict "page" $page "description" $description) }}
+  {{- end }}
+  {{- with $title }}
+    <title>{{ . }}</title>
+  {{- end }}
+  {{- partial "head/favicon.html" $page -}}
+  {{- partial "head/css.html" $page -}}
 </head>

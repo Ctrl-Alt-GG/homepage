@@ -1,4 +1,1 @@
-{{- /* Markdown headings get their anchor as id, and their text links to it. */ -}}
-<h{{ .Level }} {{ range $k, $v := merge .Attributes (dict "id" .Anchor) }} {{ printf `%s="%s"` $k $v | safeHTMLAttr }} {{ end }}>
-    <a class="no-underline text-inherit" href="#{{ .Anchor }}">{{ .Text }}</a>
-</h{{ .Level }}>
+<h{{ .Level }} id="{{ .Anchor }}"><a class="cag-heading-link" href="#{{ .Anchor }}">{{ .Text }}</a></h{{ .Level }}>

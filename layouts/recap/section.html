@@ -1,0 +1,40 @@
+{{ define "main" }}
+{{- $page := . -}}
+{{- $format := cond (eq $page.Language.Name "hu") "2006. January 2." "2 January 2006" -}}
+<main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
+  <article id="cag-page" class="cag-recap">
+    <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+    <div id="cag-page-content" class="prose max-w-none">
+      {{ $page.Content }}
+
+      <section class="cag-episodes not-prose my-10">
+        <h2 class="mb-5 text-2xl font-bold tracking-tight">{{ i18n "recap_episodes_heading" }}</h2>
+        <ul class="grid list-none gap-x-6 gap-y-10 p-0 md:grid-cols-3">
+          {{- range sort $page.RegularPages "Params.eventdate" "desc" }}
+            {{- $cover := partial "func/share-image.html" . -}}
+            {{- $date := time.AsTime .Params.eventDate -}}
+            {{- $count := len (.Resources.ByType "image") -}}
+            <li class="min-w-0">
+              <a class="group block rounded-lg text-on-surface no-underline" href="{{ .RelPermalink }}">
+                {{- $small := $cover.resource.Fill "480x252 webp Center" | fingerprint -}}
+                {{- $large := $cover.resource.Fill "960x504 webp Center" | fingerprint -}}
+                {{- partial "image.html" (dict "inline" true "photo" (dict
+                      "src" $small.RelPermalink "alt" $cover.alt "width" $small.Width "height" $small.Height
+                      "class" "block aspect-[40/21] w-full rounded-lg object-cover transition-transform duration-200 motion-safe:group-hover:scale-[1.015]" "loading" "lazy"
+                      "srcset" (printf "%s 480w, %s 960w" $small.RelPermalink $large.RelPermalink)
+                      "sizes" "(min-width: 1280px) 379px, (min-width: 768px) 31vw, 100vw")) -}}
+                <div class="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm tabular-nums text-muted">
+                  <time datetime="{{ $date.Format "2006-01-02" }}">{{ $date | time.Format $format }}</time>
+                  <span>{{ i18n "recap_photos" (dict "Count" $count) }}</span>
+                </div>
+                <h3 class="mt-2 text-xl font-bold tracking-tight text-brand-700 group-hover:underline group-focus-visible:underline dark:text-brand-300">{{ .Title }}</h3>
+                <p class="mt-2 leading-relaxed">{{ .Params.teaser | default .RawSummary }}</p>
+              </a>
+            </li>
+          {{- end }}
+        </ul>
+      </section>
+    </div>
+  </article>
+</main>
+{{ end }}

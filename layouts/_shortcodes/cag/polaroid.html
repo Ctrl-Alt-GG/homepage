@@ -1,80 +1,39 @@
-{{- /*
-  Renders a page-resource photo as a tilted polaroid print next to a short
-  block of text. Meant for supporting visuals (a venue snapshot beside a
-  paragraph of context), not for hero images.
-
-  Params (named):
-    src     (string, required): page-resource filename, e.g. "entrance.webp".
-    alt     (string, required): description of what the photo shows, for
-                                 readers who cannot see it.
-    caption (string, optional, default ""): handwritten-style line printed on
-                                            the polaroid's bottom border.
-    kicker  (string, optional): small eyebrow line above the heading.
-    heading (string, optional): short headline above the body copy.
-    side    (string, optional, default "left"): which side the photo sits on
-                                                (desktop only; on narrow
-                                                screens it always stacks above).
-    tilt    (string, optional, default "left"): rotation direction of the print.
-    class   (string, optional): extra classes appended to the root element.
-
-  Inner: block Markdown (piped through .Page.RenderString).
-
-  The photo is a link to a larger copy, stretched over the whole print, so the
-  print is reachable with the keyboard and opens without JavaScript too.
-  assets/js/cag-polaroid.js shows it in a modal viewer instead; the script is
-  registered via .Page.Store and emitted by _partials/footer/js.html only on
-  pages that use the shortcode.
-
-  Usage:
-    {{< cag/polaroid src="entrance.webp" alt="The venue" caption="Nagymihály utca"
-                     kicker="Óbuda, the nineties" heading="Before us, there was High Life" >}}
-    A paragraph about the place.
-    {{< /cag/polaroid >}}
-*/ -}}
+{{- /* Tilted Polaroid 600 figure beside Markdown copy. */ -}}
 {{- $page := .Page -}}
 {{- $src := .Get "src" -}}
-{{- $alt := .Get "alt" | default "" -}}
-{{- if not $alt }}{{ errorf "cag/polaroid: 'alt' is required and must describe what the photo shows (page: %s)" .Page.File.Path }}{{ end -}}
-{{- $caption := .Get "caption" | default "" -}}
-{{- $kicker := .Get "kicker" | default "" -}}
-{{- $heading := .Get "heading" | default "" -}}
-{{- $side := .Get "side" | default "left" -}}
-{{- $tilt := .Get "tilt" | default "left" -}}
-{{- $class := .Get "class" | default "" -}}
-{{- if not $src }}{{ errorf "cag/polaroid shortcode: required parameter 'src' is missing (page: %s)" $page.File.Path }}{{ end -}}
+{{- $alt := .Get "alt" | default "" | strings.TrimSpace -}}
+{{- if not $alt }}{{ errorf "cag/polaroid: 'alt' is required (page: %s)" $page.File.Path }}{{ end -}}
+{{- if not $src }}{{ errorf "cag/polaroid: 'src' is required (page: %s)" $page.File.Path }}{{ end -}}
 {{- $resource := $page.Resources.GetMatch $src -}}
-{{- if not $resource }}{{ errorf "cag/polaroid shortcode: page resource %q not found (page: %s)" $src $page.File.Path }}{{ end -}}
-{{- /* Polaroid 600 geometry in mm: 88x107 frame, 79x77 image window, 5mm top and
-       4.5mm side borders, 25mm bottom border. The inner wrapper carries the
-       percentages so they resolve against the print width, not the flex row. */ -}}
+{{- if not (and $resource (reflect.IsImageResourceProcessable $resource)) }}{{ errorf "cag/polaroid needs a raster image, got %q on %s" $src $page.File.Path }}{{ end -}}
 {{- $print := $resource.Fill "320x312 webp q78 Center" | fingerprint -}}
 {{- $print2x := $resource.Fill "640x624 webp q62 Center" | fingerprint -}}
 {{- $printFull := $resource.Fill "1100x1072 webp q72 Center" | fingerprint -}}
-{{- $page.Store.Set "cag-shortcode-polaroid-script" true -}}
-<div class="cag-polaroid mx-auto my-8 flex max-w-4xl flex-col items-center gap-5 rounded-2xl bg-surface-alt p-5 ring-1 ring-border sm:items-stretch sm:gap-7 sm:p-7{{ if eq $side "right" }} sm:flex-row-reverse{{ else }} sm:flex-row{{ end }}{{ with $class }} {{ . }}{{ end }}">
-  {{- /* The link is dark on purpose: the print is light paper in both themes,
-         and the focus outline takes the link's colour. Its ::after covers the
-         whole print, so the caption is clickable too. */ -}}
-  <figure class="cag-polaroid-print @container relative m-0 w-60 shrink-0 self-center bg-[#f6f4ef] shadow-[0_14px_28px_-12px_rgb(0_0_0/0.35)] ring-1 ring-black/10 transition-transform duration-300 hover:rotate-0 has-[a:focus-visible]:rotate-0 sm:w-72 lg:w-80 dark:shadow-[0_14px_30px_-10px_rgb(0_0_0/0.55)] {{ if eq $tilt "right" }}rotate-2{{ else }}-rotate-2{{ end }}"
+{{- $side := .Get "side" | default "left" -}}
+{{- $tilt := .Get "tilt" | default "left" -}}
+<div class="cag-polaroid mx-auto my-8 flex max-w-4xl flex-col items-center gap-6 sm:gap-8{{ if eq $side "right" }} sm:flex-row-reverse{{ else }} sm:flex-row{{ end }}{{ with .Get "class" }} {{ . }}{{ end }}">
+  <figure class="cag-polaroid-print not-prose @container relative m-0 w-60 max-w-[90%] shrink-0 self-center bg-white shadow-lg ring-1 ring-black/10 motion-safe:transition-transform hover:rotate-0 has-[a:focus-visible]:rotate-0 sm:w-72 lg:w-80 {{ if eq $tilt "right" }}rotate-2{{ else }}-rotate-2{{ end }}"
           data-cag-polaroid
-          data-cag-polaroid-label="{{ i18n "polaroid_viewer_aria" }}"
-          data-cag-polaroid-close="{{ i18n "polaroid_viewer_close" }}">
+          data-label="{{ i18n "polaroid_viewer_aria" }}" data-close="{{ i18n "polaroid_viewer_close" }}"
+          data-zoom="{{ i18n "gallery_viewer_zoom" }}" data-error="{{ i18n "gallery_viewer_error" }}">
     <div class="px-[5.11%] pt-[5.68%]">
-      <a class="cag-polaroid-link block cursor-zoom-in text-neutral-900 after:absolute after:inset-0 after:content-['']" href="{{ $printFull.RelPermalink }}">
-        <img class="block w-full aspect-[79/77] object-cover shadow-[inset_0_0_0_1px_rgb(0_0_0/0.12)]" src="{{ $print.RelPermalink }}"
-             {{ printf `srcset="%s 1x, %s 2x"` $print.RelPermalink $print2x.RelPermalink | safeHTMLAttr }}
+      <a class="cag-polaroid-link block cursor-zoom-in text-neutral-900 after:absolute after:inset-0" href="{{ $printFull.RelPermalink }}"
+         data-pswp-width="{{ $printFull.Width }}" data-pswp-height="{{ $printFull.Height }}" data-responsive>
+        <img class="block aspect-[79/77] w-full object-cover" src="{{ $print.RelPermalink }}"
+             srcset="{{ $print.RelPermalink }} 320w, {{ $print2x.RelPermalink }} 640w"
+             sizes="(min-width: 1024px) 18rem, (min-width: 640px) 16rem, 14rem"
              width="{{ $print.Width }}" height="{{ $print.Height }}"
              alt="{{ $alt }}" loading="lazy" decoding="async">
         <span class="sr-only"> {{ i18n "image_open_full" }}</span>
       </a>
-      <figcaption class="cag-polaroid-caption flex aspect-[79/25] w-full items-center justify-center text-center text-[max(0.75rem,calc(5.4cqw_-_0.26rem))] font-medium leading-tight tracking-wide text-neutral-600">{{ $caption }}</figcaption>
+      <figcaption class="cag-polaroid-caption flex aspect-[79/25] w-full items-center justify-center text-center text-[max(0.75rem,calc(5.4cqw_-_0.26rem))] font-medium leading-tight tracking-wide text-neutral-600">{{ .Get "caption" }}</figcaption>
     </div>
   </figure>
   <div class="cag-polaroid-body flex-1 self-center">
-    {{- with $kicker }}
-    <p class="cag-polaroid-kicker mt-0 mb-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-brand-500">{{ . }}</p>
+    {{- with .Get "kicker" }}
+    <p class="cag-polaroid-kicker mt-0 mb-1.5 text-[0.72rem] font-semibold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">{{ . }}</p>
     {{- end }}
-    {{- with $heading }}
+    {{- with .Get "heading" }}
     <p class="cag-polaroid-heading mt-0 mb-2.5 text-[1.2rem] font-bold leading-snug">{{ . }}</p>
     {{- end }}
     <div class="cag-polaroid-text text-[0.95rem] leading-[1.7] [&>p:first-child]:mt-0 [&>p:last-child]:mb-0">

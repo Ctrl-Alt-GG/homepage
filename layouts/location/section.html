@@ -1,0 +1,129 @@
+{{ define "main" }}
+{{- $page := . -}}
+{{- $lang := site.Language.Name -}}
+{{- $venue := hugo.Data.venue -}}
+{{- $entrance := index $venue.entrance $lang -}}
+{{- $modes := dict
+  "bus"       (dict "file" "icons/pictograms/bkk-bus-official.svg"       "colour" "bg-sky-800 text-white")
+  "night-bus" (dict "file" "icons/pictograms/bkk-night-bus-official.svg" "colour" "bg-gray-950 text-white")
+  "tram"      (dict "file" "icons/pictograms/bkk-tram-official.svg"      "colour" "bg-yellow-300 text-gray-950")
+  "hev"       (dict "file" "icons/pictograms/bkk-hev-official.svg"       "colour" "bg-purple-800 text-white")
+  "volan"     (dict "file" "icons/pictograms/bkk-volan-official.svg"     "colour" "bg-amber-400 text-gray-950")
+  "bubi"      (dict "file" "icons/pictograms/bkk-bubi-official.png"      "colour" "bg-lime-400 text-gray-950")
+-}}
+{{- $mapLinks := slice
+  (dict "href" $venue.maps.google "name" "Google Maps" "file" "icons/pictograms/google-maps-official.svg")
+  (dict "href" $venue.maps.apple  "name" "Apple Maps"  "file" "icons/pictograms/apple-maps-official.svg")
+  (dict "href" ($venue.maps.waze | default "") "name" "Waze" "file" "icons/pictograms/waze-official.svg")
+-}}
+<main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
+  <article id="cag-page" class="cag-location">
+    <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+    <div id="cag-page-content" class="prose max-w-none">
+      {{ $page.Content }}
+
+      <section class="cag-features not-prose" data-layout="split">
+        <h2>{{ i18n "venue_getting_there_heading" }}</h2>
+        <div class="cag-feature-list">
+          <div class="cag-card">
+            <div class="cag-card-header">
+              <h3 class="cag-card-title">{{ i18n "venue_map_card_title" (dict "Name" $venue.name) }}</h3>
+            </div>
+            <div class="cag-card-desc">
+              <div class="cag-venue-map not-prose flex flex-1 flex-col gap-3">
+                <div class="cag-venue-map__frame cag-contrast-keep group/map relative min-h-64 w-full flex-1 overflow-hidden rounded-card border border-border bg-surface-alt text-on-surface"
+                     data-cag-venue-map data-lat="{{ $venue.lat }}" data-lng="{{ $venue.lng }}" data-zoom="{{ $venue.zoom }}"
+                     data-venue="{{ $venue.name }}" data-entrance="{{ $entrance }}">
+                  <noscript><span class="cag-venue-map__fallback absolute inset-0 flex items-center justify-center p-5 text-center">{{ i18n "venue_map_noscript" }}</span></noscript>
+                  <p class="absolute inset-0 hidden items-center justify-center p-5 text-center group-data-[cag-venue-map=failed]/map:flex">{{ i18n "venue_map_failed" }}</p>
+                </div>
+                <div class="space-y-1 text-sm">
+                  <p class="cag-venue-map__address text-base">{{ i18n "venue_address_label" }} <strong>{{ $venue.address }}</strong></p>
+                  <p class="text-muted">{{ $entrance }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="cag-card">
+            <div class="cag-card-header">
+              <h3 class="cag-card-title">{{ i18n "venue_parking_card_title" }}</h3>
+            </div>
+            <div class="cag-card-desc">
+              <div class="[&>:first-child]:mt-0 [&>:last-child]:mb-0">
+                {{ (index $venue.parking.description $lang) | $page.RenderString }}
+              </div>
+              <dl class="cag-parking-sides not-prose mt-5 grid gap-4 border-t border-border pt-4 sm:grid-cols-2">
+                <div>
+                  <dt class="text-sm">{{ index $venue.parking.freeSide $lang }}</dt>
+                  <dd class="font-semibold text-green-800 dark:text-green-300">{{ i18n "parking_always_free" }}</dd>
+                </div>
+                <div>
+                  <dt class="text-sm">{{ index $venue.parking.weekendSide $lang }}</dt>
+                  <dd class="font-semibold text-amber-900 dark:text-amber-300">{{ i18n "parking_weekend_free" }}</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <div class="cag-card">
+            <div class="cag-card-header">
+              <h3 class="cag-card-title">{{ i18n "venue_transit_card_title" }}</h3>
+            </div>
+            <div class="cag-card-desc">
+              <ul class="cag-transport-list not-prose mt-2 list-none divide-y divide-border pl-0">
+                {{- range $venue.transit }}
+                  {{- $mode := .mode -}}
+                  {{- $modeCfg := index $modes $mode -}}
+                  {{- $stopName := .name -}}
+                  {{- if reflect.IsMap .name }}{{ $stopName = index .name $lang }}{{ end -}}
+                  {{- $stopHref := .href -}}
+                  {{- if reflect.IsMap .href }}{{ $stopHref = index .href $lang }}{{ end -}}
+                  {{- $target := partial "func/link-target.html" (dict "url" $stopHref "page" $page) -}}
+                  {{- $label := i18n (printf "transit_mode_%s" (replace $mode "-" "_")) -}}
+                  {{- $pictogram := resources.Get $modeCfg.file | fingerprint -}}
+                  <li class="cag-transport-item">
+                    <a class="cag-transport-stop grid grid-cols-[2rem_minmax(0,1fr)] items-start gap-3 py-3 hover:bg-surface-alt"
+                       href="{{ $stopHref }}"{{ with $target.rel }} rel="{{ . }}"{{ end }}{{ if $target.newTab }} target="_blank"{{ end }}>
+                      <img class="cag-transport-pictogram cag-contrast-keep size-8 object-contain" src="{{ $pictogram.RelPermalink }}" alt="" width="32" height="32" loading="lazy" decoding="async">
+                      <span class="cag-transport-meta flex min-w-0 flex-col gap-1">
+                        <span class="font-semibold text-link underline underline-offset-4">{{ $label }}: {{ $stopName }}{{ if $target.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</span>
+                        <span class="cag-transport-distance text-sm text-muted">{{ i18n "transit_approx" }} {{ .distance }}</span>
+                        {{- if or .lines .nightLines }}
+                        <span class="cag-line-badges mt-1 flex flex-wrap gap-1.5">
+                          <span class="sr-only">{{ i18n "transit_lines_aria_suffix" }}: </span>
+                          {{- range .lines }}
+                            <span class="cag-line-badge rounded px-2 py-0.5 text-xs font-bold {{ $modeCfg.colour }}">{{ . }}</span>
+                          {{- end }}
+                          {{- $nightCfg := index $modes "night-bus" -}}
+                          {{- range .nightLines }}
+                            <span class="cag-line-badge rounded px-2 py-0.5 text-xs font-bold {{ $nightCfg.colour }}">{{ . }}</span>
+                          {{- end }}
+                        </span>
+                        {{- end }}
+                      </span>
+                    </a>
+                  </li>
+                {{- end }}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="cag-map-links not-prose my-8 flex flex-wrap gap-4">
+        {{- range where $mapLinks "href" "!=" "" }}
+          {{- $target := partial "func/link-target.html" (dict "url" .href "page" $page) -}}
+          {{- $pictogram := resources.Get .file | fingerprint -}}
+          {{- $icon := printf `<img class="block size-7 object-contain" src="%s" alt="" width="28" height="28" loading="lazy" decoding="async">` $pictogram.RelPermalink -}}
+          {{ partial "link-card.html" (dict "href" .href "newTab" $target.newTab "tile" "cag-contrast-keep bg-white" "caption" (i18n "map_link_action") "handle" .name "icon" $icon) }}
+        {{- end }}
+      </div>
+
+      {{- with $page.Params.transitNote }}
+        {{ . | $page.RenderString (dict "display" "block") }}
+      {{- end }}
+    </div>
+  </article>
+</main>
+{{ end }}

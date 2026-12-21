@@ -1,9 +1,9 @@
 ---
 title: "Gyakori kérdések"
+weight: 50
+linkTitle: "GYIK"
 summary: "Lesz internet a LAN-on, mit hozz enni, és lehet-e a helyszínen aludni?"
 ---
-
-{{< faq >}}
 
 ## Lesz internet?
 
@@ -34,5 +34,3 @@ Ebben mi, a szervezők, sajnos nem biztos, hogy közvetlenül tudunk segíteni. 
 A következő LAN-on nem lehet a helyszínen aludni. Ha sokáig maradsz, nézd meg előre, mivel jutsz haza éjszaka, beszélj össze valakivel, aki autóval jön, vagy foglalj szállást a közelben.
 
 Ha bármi változik, frissítjük ezt az oldalt, és Discordon is szólunk.
-
-{{< /faq >}}

@@ -1,40 +1,27 @@
-{{ $page := . }}
-
-{{ $copyright := and ($page.Param "cag.site.disable_copyright" | not) (site.Copyright | markdownify) }}
-
-{{ $linkClass := "font-medium text-on-accent-muted no-underline transition-colors hover:text-on-accent" }}
-
-<footer id="cag-site-footer" class="bg-accent py-6 mt-12 border-t border-border text-on-accent-muted text-sm [color-scheme:dark]">
-    <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 xl:max-w-7xl xl:px-12 flex flex-col items-center gap-4 text-center">
-        {{ with partialCached "func/social-channels.html" site }}
-            <nav aria-label="{{ i18n `footer_social_label` }}">
-                <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-2 p-0">
-                    {{ range . }}
-                        <li>
-                            <a class="{{ $linkClass }} inline-flex items-center gap-1.5"
-                               href="{{ .url }}"
-                               target="_blank"
-                               rel="noopener noreferrer external"
-                               aria-label="{{ i18n (printf `social_%s_label` .id) }} ({{ i18n `opens_new_tab` }})">
-                                {{- partial "icon.html" (dict "name" (printf "social-%s" .id) "class" "size-4 shrink-0") -}}
-                                {{ .name }}
-                            </a>
-                        </li>
-                    {{ end }}
-                </ul>
-            </nav>
+<footer class="mt-6 bg-accent py-8 text-sm text-on-accent">
+  <div class="cag-container flex flex-wrap items-center justify-between gap-6">
+    <p class="text-on-accent-muted">{{ site.Copyright }}</p>
+    {{ with partialCached "func/social-channels.html" site }}
+      <nav aria-label="{{ i18n `footer_social_label` }}">
+        <ul class="flex flex-wrap gap-5">
+          {{ range . }}
+            {{ $link := partial "func/link-target.html" (dict "page" $ "url" .url) }}
+            <li><a class="flex items-center gap-2 hover:underline" href="{{ .url }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>
+              {{ partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4") }}
+              {{ .name }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}
+            </a></li>
+          {{ end }}
+        </ul>
+      </nav>
+    {{ end }}
+    <nav aria-label="{{ i18n `footer_family_label` }}">
+      <ul class="flex flex-wrap gap-5">
+        {{ $care := partial "care-url.html" (dict "lang" site.Language.Name) }}
+        {{ range slice (slice "family_care" $care) (slice "family_spawn" "https://spawn.ctrl-alt-gg.hu/") (slice "family_lobby" "https://lobby.ctrl-alt-gg.hu/") }}
+          {{ $link := partial "func/link-target.html" (dict "page" $ "url" (index . 1)) }}
+            <li><a class="font-semibold hover:underline" href="{{ index . 1 }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>{{ i18n (index . 0) }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</a></li>
         {{ end }}
-
-        <nav aria-label="{{ i18n `footer_family_label` }}">
-            <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-6 gap-y-2 p-0">
-                <li><a class="{{ $linkClass }}" href="{{ partial `care-url.html` (dict `lang` $page.Language.Name) }}">{{ i18n "family_care" }}</a></li>
-                <li><a class="{{ $linkClass }}" href="https://spawn.ctrl-alt-gg.hu/">{{ i18n "family_spawn" }}</a></li>
-                <li><a class="{{ $linkClass }}" href="https://lobby.ctrl-alt-gg.hu/">{{ i18n "family_lobby" }}</a></li>
-            </ul>
-        </nav>
-
-        {{ if $copyright }}
-            <p class="m-0 tracking-wider" id="cag-site-copyright">{{ $copyright }}</p>
-        {{ end }}
-    </div>
+      </ul>
+    </nav>
+  </div>
 </footer>

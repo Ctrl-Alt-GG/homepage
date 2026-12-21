@@ -2,6 +2,9 @@
 title: "First episode"
 summary: "A recap of the first Ctrl-Alt-GG LAN with Counter-Strike, Minecraft, Prop Hunt, and shared pizza."
 weight: 10
+date: 2025-09-20
+eventDate: 2025-05-24
+teaser: "The story of our first downtown meetup with Counter-Strike, Minecraft, Prop Hunt, and shared pizza."
 images:
   - "2025-01.jpg"
 resources:

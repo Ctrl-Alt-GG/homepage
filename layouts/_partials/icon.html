@@ -1,35 +1,39 @@
 {{- /*
-  icon.html: render an inline SVG icon from assets/icons/<name>.svg.
-
-  Usage:
-    {{ partial "icon.html" (dict "name" "server" "class" "w-4 h-4") }}
-    {{ partial "icon.html" (dict "name" "close" "label" "Close") }}
+  icon.html: render an inline SVG icon from assets/icons/, lucide-static
+  (mounted at assets/icons/lucide/), or simple-icons (assets/icons/brands/).
 
   Params (dict keys):
-    name   (required): file stem under assets/icons/, e.g. "server".
+    name   (required): icon stem, e.g. "gamepad-2", "care", or "brands/steam".
     class  (optional): space-separated CSS classes applied to <svg>.
     label  (optional): accessible name; when set, renders role="img"
-                        aria-label; otherwise the icon is aria-hidden.
-    size   (optional): width/height in pixels (applied as attributes).
+                       aria-label; otherwise the icon is aria-hidden.
 */ -}}
-
 {{- $name := .name -}}
 {{- $class := .class | default "" | htmlEscape -}}
-{{- $label := .label | htmlEscape -}}
-{{- $size := .size | htmlEscape -}}
+{{- $label := .label | default "" | htmlEscape -}}
 
-{{- with resources.Get (printf "icons/%s.svg" $name) -}}
-  {{- $svg := .Content -}}
-  {{- $attrs := slice -}}
-  {{- with $class }}{{ $attrs = $attrs | append (printf `class="%s"` .) }}{{ end -}}
-  {{- with $size }}{{ $attrs = $attrs | append (printf `width="%s" height="%s"` . .) }}{{ end -}}
-  {{- if $label -}}
-    {{- $attrs = $attrs | append (printf `role="img" aria-label="%s"` $label) -}}
-  {{- else -}}
-    {{- $attrs = $attrs | append `aria-hidden="true" focusable="false"` -}}
-  {{- end -}}
-  {{- $replacement := printf "<svg %s" (delimit $attrs " ") -}}
-  {{- $svg | replaceRE `^<svg` $replacement | safeHTML -}}
-{{- else -}}
-  {{- errorf "icon.html: asset icons/%s.svg not found" $name -}}
+{{- $res := or (resources.Get (printf "icons/%s.svg" $name)) (resources.Get (printf "icons/lucide/%s.svg" $name)) (resources.Get (printf "icons/brands/%s.svg" $name)) -}}
+{{- if not $res -}}
+  {{- errorf "icon.html: icon %q not found in assets/icons/, lucide-static or simple-icons" $name -}}
 {{- end -}}
+
+{{- $svg := $res.Content
+    | replaceRE `<!--[\s\S]*?-->\s*` ""
+    | replaceRE `<title>[\s\S]*?</title>` "" -}}
+{{- $openTag := index (findRE `<svg[^>]*>` $svg 1) 0 -}}
+{{- $cleanTag := $openTag
+    | replaceRE `\s+(class|role|aria-label|aria-hidden|focusable|width|height)="[^"]*"` "" -}}
+{{- if not (strings.Contains $cleanTag "fill=") -}}
+  {{- $cleanTag = replace $cleanTag "<svg" `<svg fill="currentColor"` 1 -}}
+{{- end -}}
+
+{{- $attrs := slice -}}
+{{- with $class }}{{ $attrs = $attrs | append (printf `class="%s"` .) }}{{ end -}}
+{{- if $label -}}
+  {{- $attrs = $attrs | append (printf `role="img" aria-label="%s"` $label) -}}
+{{- else -}}
+  {{- $attrs = $attrs | append `aria-hidden="true" focusable="false"` -}}
+{{- end -}}
+
+{{- $finalTag := replace $cleanTag "<svg" (printf "<svg %s" (delimit $attrs " ")) 1 -}}
+{{- replace $svg $openTag $finalTag 1 | safeHTML -}}

@@ -22,7 +22,7 @@
 
             <section class="w-full {{ if $i }}mt-10 border-t border-border pt-8{{ end }}" {{ if $i }}lang="{{ $site.Language.Locale }}"{{ end }}>
                 {{ if eq $i 0 }}
-                    <h1 class="mb-6 bg-linear-to-br from-brand-500 to-brand-400 bg-clip-text pb-[0.15em] text-3xl font-bold tracking-normal text-transparent md:text-5xl" id="cag-page-title">{{ $title }}</h1>
+                    <h1 class="mb-6 text-3xl font-extrabold tracking-tight md:text-5xl" id="cag-page-title">{{ $title }}</h1>
                 {{ else }}
                     <h2 class="mb-4 text-2xl font-bold">{{ $title }}</h2>
                 {{ end }}

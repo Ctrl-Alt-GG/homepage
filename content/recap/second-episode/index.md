@@ -2,6 +2,9 @@
 title: "Második epizód"
 summary: "Közel ötvenen voltunk a biatorbágyi LAN-on, ahol egy csapat végigvitte a Factoriót, mi pedig megtartottuk az első teljes CS2-versenyünket."
 weight: 20
+date: 2026-04-29
+eventDate: 2026-02-07
+teaser: "Közel ötvenen Biatorbágyon: egy csapat végigvitte a Factoriót, mi pedig megtartottuk az első teljes CS2-versenyünket."
 images:
   - "2026-10.jpg"
 resources:

@@ -1,19 +1,10 @@
 import params from '@params'
 
 const SELECTOR = '[data-cag-venue-map]'
-
-// How long the style and the first tiles may take before the map counts as
-// failed. A blocked or unreachable tile host otherwise leaves an empty frame.
 const LOAD_TIMEOUT_MS = 15000
 
-// MapLibre needs a WebGL2 context and throws a long way into its own startup
-// when there is none. Firefox hands one out far less readily than Chromium
-// does (a blocklisted driver, software rendering, webgl.disabled or
-// resistFingerprinting are all enough), so check before pulling in ~600 kB of
-// map code we would only throw away.
 function hasWebGL2() {
   if (!('WebGL2RenderingContext' in window)) return false
-
   try {
     const canvas = document.createElement('canvas')
     const gl = canvas.getContext('webgl2')
@@ -23,6 +14,22 @@ function hasWebGL2() {
   } catch {
     return false
   }
+}
+
+function buildPopupNode(venue, entrance) {
+  const box = document.createElement('div')
+  box.className = 'text-xs leading-snug text-gray-900'
+  const title = document.createElement('strong')
+  title.className = 'block font-bold'
+  title.textContent = venue
+  box.append(title)
+  if (entrance) {
+    const note = document.createElement('span')
+    note.className = 'mt-0.5 block text-gray-700'
+    note.textContent = entrance
+    box.append(note)
+  }
+  return box
 }
 
 async function createMap(element) {
@@ -41,23 +48,26 @@ async function createMap(element) {
     zoom,
     locale: params.locale,
     attributionControl: { compact: true },
-    // The card sits inside scrollable prose; wheel-zoom would hijack the page.
     cooperativeGestures: true,
     pitchWithRotate: false,
     dragRotate: false,
   })
 
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right')
-  new maplibregl.Marker({ color: params.markerColor }).setLngLat([lng, lat]).addTo(map)
+  const marker = new maplibregl.Marker({ color: params.markerColor }).setLngLat([lng, lat])
+  if (element.dataset.venue) {
+    const popup = new maplibregl.Popup({ offset: 28, closeButton: false, maxWidth: '220px' })
+      .setDOMContent(buildPopupNode(element.dataset.venue, element.dataset.entrance))
+    marker.setPopup(popup)
+  }
+  marker.addTo(map)
 
-  collapseAttribution(element.querySelector('.maplibregl-ctrl-attrib'))
+  const stopAttributionWatch = collapseAttribution(element.querySelector('.maplibregl-ctrl-attrib'))
 
-  // The constructor returns long before the remote style and tiles arrive.
-  // Only a rendered map counts; anything else tears it down so the fallback
-  // message is not left hidden behind an empty canvas.
   try {
     await whenLoaded(map, LOAD_TIMEOUT_MS)
   } catch (error) {
+    stopAttributionWatch()
     map.remove()
     throw error
   }
@@ -65,10 +75,8 @@ async function createMap(element) {
   return map
 }
 
-// Resolves on the map's first complete render. Rejects on an error before it
-// (the style or a tile failing to load) or when nothing happens in time.
-// Errors after the first render, such as one tile failing later, are left to
-// MapLibre.
+// Rejects only on fatal top-level style failures (!event.sourceId) or timeout;
+// individual transient tile/glyph errors are retried or tolerated by MapLibre.
 function whenLoaded(map, timeout) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
@@ -82,8 +90,9 @@ function whenLoaded(map, timeout) {
     }
 
     const onError = (event) => {
+      if (event.sourceId) return
       settle()
-      reject(event.error ?? new Error('the map failed to load'))
+      reject(event.error ?? new Error('the map style failed to load'))
     }
 
     function settle() {
@@ -97,11 +106,8 @@ function whenLoaded(map, timeout) {
   })
 }
 
-// MapLibre expands the compact attribution the moment the style's attribution
-// text arrives, at an unpredictable point relative to the map's own events,
-// so undo it on that first expansion and then leave the control to the user.
 function collapseAttribution(attribution) {
-  if (!attribution) return
+  if (!attribution) return () => {}
 
   const observer = new MutationObserver(() => {
     if (!attribution.classList.contains('maplibregl-compact-show')) return
@@ -110,6 +116,7 @@ function collapseAttribution(attribution) {
   })
 
   observer.observe(attribution, { attributeFilter: ['class'] })
+  return () => observer.disconnect()
 }
 
 function observe(element) {
@@ -120,9 +127,6 @@ function observe(element) {
         element.dataset.cagVenueMap = 'ready'
       })
       .catch((error) => {
-        // No WebGL2, a blocked style or tile host, or a timeout. The `failed`
-        // state reveals the message inside the frame; the address and the map
-        // deep links below it remain usable either way.
         element.dataset.cagVenueMap = 'failed'
         console.warn('cag-venue-map: showing the fallback instead of the map', error)
       })

@@ -1,12 +1,8 @@
-{{- with resources.Get . }}
-  {{- if hugo.IsDevelopment }}
-    {{- with . | js.Build }}
-      <script src="{{ .RelPermalink }}" defer></script>
-    {{- end }}
-  {{- else }}
-    {{- $opts := dict "minify" true }}
-    {{- with . | js.Build $opts | fingerprint }}
-      <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous" defer></script>
-    {{- end }}
+{{- $bundle := resources.Get . | js.Build (dict "format" "esm" "minify" (not hugo.IsDevelopment)) -}}
+{{- if hugo.IsDevelopment }}
+  <script type="module" src="{{ $bundle.RelPermalink }}"></script>
+{{- else }}
+  {{- with $bundle | fingerprint }}
+    <script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
   {{- end }}
 {{- end }}

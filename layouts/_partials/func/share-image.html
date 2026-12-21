@@ -2,21 +2,18 @@
   func/share-image.html: the image a page shows when it is shared, processed
   to the 1200x630 JPEG that Open Graph and Twitter cards expect.
 
-  Takes the first entry of the page's `images` front matter (a list), falling
-  back to the homepage's, so every page shares a deliberate picture. An entry
-  is either a resource of the page itself ("2026-12.jpg") or a path to another
-  page's bundle resource ("recap/third-episode/2026-16.jpg"). The alt text is
-  that resource's params.alt in the current language, the same description the
-  photo carries in its gallery.
-
-  Returns a dict with `image` (the processed resource) and `alt`, or "" when
-  neither the page nor the homepage names an image.
+  Recap episode pages must declare their own `images` front matter so the
+  Past LANs listing never silently falls back to the homepage hero.
 */ -}}
 {{- $owner := . -}}
+{{- $isRecapEpisode := and (eq .Section "recap") (eq .Kind "page") -}}
 {{- $ref := "" -}}
 {{- with $owner.Params.images }}{{ $ref = index . 0 }}{{ end -}}
 {{- if not $ref -}}
-  {{- $owner = site.Home -}}
+  {{- if $isRecapEpisode -}}
+    {{- errorf "share-image: recap episode %q must set images front matter" .File.Path -}}
+  {{- end -}}
+  {{- $owner = .Site.Home -}}
   {{- with $owner.Params.images }}{{ $ref = index . 0 }}{{ end -}}
 {{- end -}}
 
@@ -33,10 +30,10 @@
   {{- if not $resource -}}
     {{- errorf "share-image: %q in the images front matter of %q is not a page resource" . $owner.RelPermalink -}}
   {{- end -}}
-  {{- $alt := $resource.Params.alt -}}
+  {{- $alt := strings.TrimSpace (default "" $resource.Params.alt) -}}
   {{- if not $alt -}}
     {{- errorf "share-image: %q has no params.alt describing it" . -}}
   {{- end -}}
-  {{- $result = dict "image" ($resource.Fill "1200x630 jpg q80 Center") "alt" $alt -}}
+  {{- $result = dict "image" ($resource.Fill "1200x630 jpg q80 Center" | fingerprint) "resource" $resource "alt" $alt -}}
 {{- end -}}
 {{- return $result -}}

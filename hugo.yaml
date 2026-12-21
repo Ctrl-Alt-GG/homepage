@@ -1,9 +1,11 @@
 baseURL: "https://www.ctrl-alt-gg.hu/"
 defaultContentLanguage: "hu"
+timeZone: Europe/Budapest
+enableRobotsTXT: true
 
-# The site uses no tags or categories; without this Hugo publishes empty
-# taxonomy pages for both languages.
-disableKinds: ["taxonomy", "term"]
+# The site uses no tags, categories or RSS feeds; without this Hugo publishes
+# empty taxonomy pages and section index.xml feeds in both languages.
+disableKinds: ["taxonomy", "term", "RSS"]
 
 # `description` is the fallback for a page without its own `description` or
 # `summary` front matter (layouts/_partials/func/page-description.html). Every
@@ -16,6 +18,7 @@ languages:
     title: "Ctrl-Alt-GG"
     weight: 1
     params:
+      ogLocale: "hu_HU"
       description: "Ctrl-Alt-GG: baráti LAN-parti, ahová a saját gépedet hozod, a hálózatot pedig mi adjuk."
   en:
     locale: "en-gb"
@@ -23,45 +26,49 @@ languages:
     title: "Ctrl-Alt-GG"
     weight: 2
     params:
+      ogLocale: "en_GB"
       description: "Ctrl-Alt-GG is a LAN party among friends: you bring your PC, we bring the network."
 
 copyright: "2025-2026 Ctrl-Alt-GG"
 
-# MapLibre's dist files are published verbatim (no fingerprinting) so that the
-# library's relative imports of its shared chunk and web worker keep resolving.
+# Vendor assets under /vendor/ carry their package version in the target path so
+# both nginx and Azure Static Web Apps can cache them as immutable across deploys.
 module:
   mounts:
+    - source: assets
+      target: assets
+    - source: node_modules/lucide-static/icons
+      target: assets/icons/lucide
+    - source: node_modules/simple-icons/icons
+      target: assets/icons/brands
+    - source: node_modules/photoswipe/dist/photoswipe.css
+      target: assets/css/photoswipe.css
+    - source: node_modules/maplibre-gl/dist/maplibre-gl.css
+      target: assets/css/maplibre-gl.css
     - source: static
       target: static
     - source: node_modules/maplibre-gl/dist
-      target: static/vendor/maplibre-gl
+      target: static/vendor/maplibre-gl-6.7.0
       files:
-        - "! *-dev.mjs"
-        - "! *.map"
-        - "! *.d.ts"
-    # Inter, self-hosted. Only the two latin subsets of the weight-axis
-    # variable font are published; @font-face lives in assets/css/main.css.
+        - "maplibre-gl.mjs"
+        - "maplibre-gl-shared.mjs"
+        - "maplibre-gl-worker.mjs"
     - source: node_modules/@fontsource-variable/inter/files
-      target: static/vendor/inter
+      target: static/vendor/inter-5.3.0
       files:
         - "inter-latin-wght-normal.woff2"
         - "inter-latin-ext-wght-normal.woff2"
 
 build:
-  # `hugo server` rebuilds the stylesheet when a file that can hold a Tailwind
-  # class changes.
   cachebusters:
     - source: "^(layouts|content|assets/js)/"
       target: "css"
 
-# The only programs Hugo runs for this site: the Tailwind CLI, through Node.
 security:
   exec:
     allow: ['^node$', '^tailwindcss$']
 
 params:
-  assets:
-    logo: "logo-turkix-hollow.svg"
   cag:
     social_channels:
       youtube:
@@ -87,21 +94,12 @@ params:
         url: "https://steamcommunity.com/groups/Ctrl-Alt-GG"
     countdown:
       # Global countdown bar, pinned under the header on every page.
-      # Flip `enabled` to false to remove it site wide; nothing else needs
-      # touching, and no countdown markup or script is emitted at all.
+      # Set `enabled` to false to remove the bar. A countdown in page
+      # content can still load the shared script independently.
       #
       # `target` is required while enabled and must be a date Hugo can parse.
       # Keep the offset on it (+02:00 is CEST) so the deadline means the same
       # moment for a visitor in any time zone.
-      #
-      # The three text blocks say what the bar is counting down to. They live
-      # here, one string per language, rather than in i18n/ because they are
-      # content: point the target at something else and all three have to be
-      # reworded with it. Every language needs all three or the build fails.
-      #   heading    the lead in shown beside the digits
-      #   complete   what replaces the digits once the target passes
-      #   dateLabel  introduces the full date, read by screen readers and
-      #              shown when JavaScript is unavailable
       enabled: false
       target: "2026-09-25T23:59:00+02:00"
       heading:
@@ -114,13 +112,11 @@ params:
         hu: "A jelentkezési határidő:"
         en: "Registration deadline:"
     site:
+      external_link_new_tab: false
       description: "GL&HF, IRL."
       color: '#aa0000'
 
 markup:
   goldmark:
-    parser:
-      attribute:
-        block: true
     renderer:
-      unsafe: true
+      unsafe: false

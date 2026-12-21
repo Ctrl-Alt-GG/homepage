@@ -1,44 +1,32 @@
 {{- /*
-  Renders a single feature card with an optional icon, title, and description.
-
-  Params (named):
-    icon  (string, optional, default ""): icon glyph shown above the title.
-    title (string, required): card heading shown below the icon.
-    href  (string, optional): when provided, wraps the entire card in an <a> tag
-                               so the whole card is a clickable link. Pass a
-                               site-root-relative path WITHOUT a leading slash
-                               (e.g. "recap/first-episode/"); the language prefix
-                               is added automatically via relLangURL.
-
-  Inner: inline Markdown (piped through .Page.RenderString).
-         When href is set, avoid placing <a> links inside the inner content to
-         prevent invalid nested anchors.
-
-  Usage:
-    {{< card icon="🎮" title="True LAN Experience" >}}
-      Body text goes here.
-    {{< /card >}}
-
-    {{< card icon="🕹️" title="First Episode" href="recap/first-episode/" >}}
-      Episode description.
-    {{< /card >}}
+  Feature, checklist, biography or venue card. title is required, icon is an
+  optional icon name or glyph, tone is an optional heading accent ("positive"
+  or "danger"), and href is a site path without a leading slash.
+  Usage: {{< card title="Games" icon="gamepad-2" href="program/" >}} ... {{< /card >}}
 */ -}}
-{{- $icon  := .Get "icon" | default "" -}}
-{{- $title := .Get "title" | default "" -}}
-{{- $href  := .Get "href" -}}
-{{- if not $title }}{{ errorf "card shortcode: required parameter 'title' is missing (page: %s)" .Page.File.Path }}{{ end -}}
-{{ if $href -}}
-<a class="cag-card relative block overflow-hidden rounded-card border border-border bg-surface-card px-[1.6rem] py-6 text-on-surface no-underline transition-[transform,box-shadow,border-color] duration-250 ease-brand before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-card before:bg-linear-to-r before:from-brand-600 before:to-brand-500 hover:-translate-y-[3px] hover:border-game-card-hover-border hover:shadow-game-card-hover" href="{{ relLangURL $href }}">
-{{- else -}}
-<div class="cag-card relative flex flex-col overflow-hidden rounded-card border border-border bg-surface-card px-[1.6rem] py-6 before:absolute before:inset-x-0 before:top-0 before:h-[3px] before:rounded-t-card before:bg-linear-to-r before:from-brand-600 before:to-brand-500">
-{{- end }}
-  {{- if $icon -}}
-  <span class="cag-card-icon mb-[0.85rem] block text-center text-[2.1rem] leading-none" aria-hidden="true">{{ $icon }}</span>
-  {{- end -}}
-  <h3 class="cag-card-title mt-0 mb-[0.45rem] block border-l-0 pl-0 text-center text-[1.05rem] font-bold text-brand-500">{{ $title }}</h3>
-  <div class="cag-card-desc text-sm leading-[1.65] m-0 opacity-75 flex-1 flex flex-col">{{ strings.TrimSpace .Inner | .Page.RenderString }}</div>
-{{ if $href -}}
-</a>
-{{- else -}}
-</div>
-{{- end }}
+{{- $title := .Get "title" -}}
+{{- if not $title }}{{ errorf "card: missing title at %s" .Position }}{{ end -}}
+{{- $tone := .Get "tone" | default "" -}}
+{{- if not (in (slice "" "positive" "danger") $tone) }}{{ errorf "card: invalid tone %q at %s" $tone .Position }}{{ end -}}
+{{- $href := .Get "href" -}}
+{{- $toneClass := "" -}}
+{{- if eq $tone "positive" }}{{ $toneClass = " text-green-800 dark:text-green-300" }}{{ else if eq $tone "danger" }}{{ $toneClass = " text-brand-700 dark:text-brand-300" }}{{ end -}}
+{{- if $href }}<a class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}" href="{{ relLangURL $href }}">{{ else }}<div class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}">{{ end }}
+  <div class="cag-card-header{{ $toneClass }}">
+    {{- with .Get "icon" }}
+      <span class="cag-card-icon{{ $toneClass }}" aria-hidden="true">
+        {{- if or (resources.Get (printf "icons/%s.svg" .)) (resources.Get (printf "icons/lucide/%s.svg" .)) (resources.Get (printf "icons/brands/%s.svg" .)) -}}
+          {{ partial "icon.html" (dict "name" . "class" "size-6") }}
+        {{- else }}{{ . }}{{ end -}}
+      </span>
+    {{- end }}
+    <h3 class="cag-card-title">{{ $title }}</h3>
+  </div>
+  <div class="cag-card-desc">
+    {{- if and .Parent (eq (.Parent.Get "variant") "split") }}
+      {{ .Inner }}
+    {{- else }}
+      {{ .Inner | .Page.RenderString }}
+    {{- end }}
+  </div>
+{{ if $href }}</a>{{ else }}</div>{{ end }}

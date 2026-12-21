@@ -2,6 +2,9 @@
 title: "Third episode"
 summary: "From untangling cables to empty pizza boxes: photos and stories from the third Ctrl-Alt-GG at DISTR3CT Event Cube in Óbuda."
 weight: 30
+date: 2026-10-08
+eventDate: 2026-10-03
+teaser: "A former disco in Óbuda where Prop Hunt ran until dawn."
 images:
   - "2026-12.jpg"
 resources:

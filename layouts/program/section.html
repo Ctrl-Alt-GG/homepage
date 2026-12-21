@@ -1,0 +1,94 @@
+{{ define "main" }}
+{{- $page := . -}}
+{{- $free := partialCached "func/games.html" (dict "group" "free") "free" -}}
+{{- $paid := partialCached "func/games.html" (dict "group" "paid") "paid" -}}
+{{- $groups := dict "all" ($free | append $paid) "free" $free "paid" $paid -}}
+<main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
+  <article id="cag-page" class="cag-program">
+    <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
+    <div id="cag-page-content" class="prose max-w-none">
+      {{ $page.Content }}
+
+      <div class="cag-game-filters not-prose my-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-border bg-surface-alt p-2.5 text-sm font-medium">
+        <fieldset class="min-w-0">
+          <legend class="sr-only">{{ i18n "game_filter_price" }}</legend>
+          <div class="flex flex-wrap gap-1.5">
+            {{- range slice "all" "free" "paid" }}
+            {{- $games := index $groups . }}
+            <label class="cag-filter-pill relative inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-pill border border-transparent px-3.5 py-1.5 transition-colors hover:bg-surface-card has-checked:border-brand-600 has-checked:bg-brand-600 has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring dark:has-checked:border-brand-500 dark:has-checked:bg-brand-500">
+              <input type="radio" name="price" value="{{ . }}" class="absolute inset-0 z-10 m-0 cursor-pointer opacity-0"{{ if eq . "all" }} checked{{ end }}>
+              <span>
+                {{ i18n (printf "game_filter_%s" .) }}
+                <span class="cag-price-count tabular-nums opacity-85">({{ len $games }})</span>
+                <span class="cag-server-count tabular-nums opacity-85">({{ len (where $games "lan_server" "planned") }})</span>
+              </span>
+            </label>
+            {{- end }}
+          </div>
+        </fieldset>
+        <label class="cag-filter-pill relative inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-pill border border-border bg-surface-card px-3.5 py-1.5 transition-colors hover:border-link has-checked:border-brand-600 has-checked:bg-brand-600 has-checked:font-semibold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus-ring dark:has-checked:border-brand-500 dark:has-checked:bg-brand-500">
+          <input type="checkbox" name="lan-server" class="absolute inset-0 z-10 m-0 cursor-pointer opacity-0">
+          {{ partial "icon.html" (dict "name" "server" "class" "size-4 shrink-0") }}
+          <span>{{ i18n "game_filter_lan" }}</span>
+        </label>
+      </div>
+
+      {{- range slice (dict "key" "free" "heading" (i18n "games_free_heading") "items" $free) (dict "key" "paid" "heading" (i18n "games_paid_heading") "items" $paid) }}
+      <section class="cag-game-group" data-group="{{ .key }}">
+        <h2 id="{{ .heading | anchorize }}"><a class="cag-heading-link" href="#{{ .heading | anchorize }}">{{ .heading }}</a></h2>
+        <ul class="cag-game-cards not-prose mb-10 grid list-none gap-5 p-0 md:grid-cols-2">
+          {{- range .items }}
+          {{- $cover := partial "game-image.html" (dict "slug" .slug "size" "460x215") -}}
+          {{- $tournament := eq .tournament "planned" -}}
+          {{- $server := eq .lan_server "planned" -}}
+          {{- $store := partial "func/link-target.html" (dict "url" .store.url "page" $page) -}}
+          {{- $storeIcon := "external-link" -}}
+          {{- if eq .store.via "steam" }}{{ $storeIcon = "brands/steam" }}{{ else if eq .store.via "gog" }}{{ $storeIcon = "brands/gogdotcom" }}{{ end -}}
+          <li class="group relative grid min-w-0 content-start gap-4 rounded-card border border-border bg-surface-card p-4 transition-colors hover:border-link has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-focus-ring {{ if $tournament }}md:col-span-2 md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] md:items-center md:gap-7 md:p-5{{ else }}lg:grid-cols-[2fr_3fr]{{ end }}"
+              data-game="{{ .slug }}" data-tournament="{{ .tournament }}" data-lan-server="{{ .lan_server }}">
+            {{- with $cover.image }}
+            <img class="h-auto w-full rounded-md" src="{{ .RelPermalink }}" alt="{{ $cover.alt }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async">
+            {{- end }}
+            <div class="min-w-0 space-y-2.5">
+              <h3 class="wrap-anywhere font-bold leading-tight tracking-tight {{ if $tournament }}text-2xl md:text-3xl{{ else }}text-xl{{ end }}">{{ .name }}</h3>
+              {{- if or $tournament $server }}
+              <p class="flex flex-wrap gap-2 text-xs font-semibold">
+                {{- if $tournament }}
+                <span class="inline-flex items-center gap-1.5 rounded-pill border border-amber-800/30 bg-amber-50 px-2.5 py-0.5 text-amber-900 dark:border-amber-300/30 dark:bg-amber-950/50 dark:text-amber-200">
+                  {{ partial "icon.html" (dict "name" "trophy" "class" "size-3.5") }}
+                  {{ i18n "game_tournament_planned" }}
+                </span>
+                {{- end }}
+                {{- if $server }}
+                <span class="inline-flex items-center gap-1.5 rounded-pill border border-border bg-surface-alt px-2.5 py-0.5">
+                  {{ partial "icon.html" (dict "name" "server" "class" "size-3.5") }}
+                  {{ i18n "game_lan_server_planned" }}
+                </span>
+                {{- end }}
+              </p>
+              {{- end }}
+              <p class="max-w-prose text-base leading-relaxed">{{ .description }}</p>
+              <a class="inline-flex items-center gap-1.5 text-sm font-semibold text-link underline underline-offset-4 after:absolute after:inset-0 group-hover:text-link-hover group-hover:decoration-2"
+                 href="{{ .store.url }}"{{ with $store.rel }} rel="{{ . }}"{{ end }}{{ if $store.newTab }} target="_blank"{{ end }}>
+                {{ partial "icon.html" (dict "name" $storeIcon "class" "size-4 shrink-0") }}
+                {{ i18n (printf "game_view_on_%s" .store.via) }}<span class="sr-only">: {{ .name }}{{ if $store.newTab }} ({{ i18n "opens_new_tab" }}){{ end }}</span>
+                {{- if ne $storeIcon "external-link" }}
+                  {{ partial "icon.html" (dict "name" "external-link" "class" "size-3.5 shrink-0 opacity-75") }}
+                {{- end }}
+              </a>
+            </div>
+          </li>
+          {{- end }}
+        </ul>
+      </section>
+      {{- end }}
+
+      {{- with $page.Params.console }}
+        {{- $anchor := .heading | anchorize -}}
+        <h2 id="{{ $anchor }}"><a class="cag-heading-link" href="#{{ $anchor }}">{{ .heading }}</a></h2>
+        {{ .text | $page.RenderString (dict "display" "block") }}
+      {{- end }}
+    </div>
+  </article>
+</main>
+{{ end }}

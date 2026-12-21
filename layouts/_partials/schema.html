@@ -1,18 +1,5 @@
-{{- /*
-  schema.html: JSON-LD for the recap episodes, the only pages that are
-  articles. Other pages publish no structured data rather than claim to be
-  something they are not. `cag.pages.disable_auto_schema` turns it off.
-
-  Keys are written here instead of read from hugo.yaml because Hugo lowercases
-  config keys, and schema.org property names are case sensitive.
-
-  isAccessibleForFree is true for these pages because anyone can read a recap.
-  It says nothing about the event, whose venue cost the attendees share.
-*/ -}}
 {{- $page := . -}}
-{{- $isRecap := and (eq $page.Section "recap") (eq $page.Kind "page") -}}
-
-{{- if and $isRecap (not ($page.Param "cag.pages.disable_auto_schema")) -}}
+{{- if and (eq $page.Section "recap") (eq $page.Kind "page") -}}
   {{- $schema := dict
         "@context" "https://schema.org"
         "@type" "Article"

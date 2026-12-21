@@ -12,6 +12,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
@@ -24,10 +28,13 @@ jobs:
       - name: Install Hugo
         run: |
           HUGO_VERSION=0.172.3
-          wget -q "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
-          tar xzf "hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          HUGO_SHA256=b05a8b1bb32e36b4e87e83b9f3ea26ccb1376c52385b9e9b919ddcf4832ad57f
+          archive="hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          wget -q "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/${archive}"
+          echo "$HUGO_SHA256  $archive" | sha256sum --check
+          tar xzf "$archive" hugo
           sudo mv hugo /usr/local/bin/hugo
-          rm "hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          rm "$archive"
       - name: Setup Node
         uses: actions/setup-node@v6
         with:
@@ -35,17 +42,22 @@ jobs:
           cache: 'npm'
       - name: Install Node dependencies
         run: npm ci
+      - name: Restore previously downloaded covers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/hugo_cache/*/filecache/getresource
+          key: hugo-covers-${{ hashFiles('data/games.yaml', 'layouts/_partials/game-image.html') }}
+          restore-keys: hugo-covers-
       - name: Build Hugo site
-        run: hugo --environment production --minify
-      # Links, images, the 404 target, language parity, drafts and page
-      # descriptions in public/. Findings also go to the job summary. (A game
-      # cover that cannot be fetched already failed the Hugo step.)
+        run: npm run build
+      - name: Install Chromium for Playwright
+        run: npx playwright install --with-deps --only-shell chromium
       - name: Check the rendered site
         run: npm run check
-      # Draft pages are not in the artifact, so build them separately to catch
-      # missing translations before they are published.
-      - name: Check drafts for missing translations
+      - name: Check a separate build with drafts
         run: npm run check:drafts
+      - name: Test templates and source rules
+        run: npm test
       - name: Upload site artifact
         uses: actions/upload-artifact@v7
         with:

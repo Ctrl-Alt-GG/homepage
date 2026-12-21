@@ -1,0 +1,79 @@
+# Venue coordinates, parking rules, navigation links, and nearby BKK stops for /location/.
+# Validated by schemas/venue.schema.json.
+name: "DISTR3CT Event Cube"
+address: "1037 Budapest, Kalap utca 14."
+lat: 47.5513926
+lng: 19.0354529
+zoom: 15
+entrance:
+  hu: "Bejárat: a Nagymihály utcai kétoldalú lépcső (nem a főbejárat)."
+  en: "Entrance: the two-sided staircase on Nagymihály utca (not the main entrance)."
+
+parking:
+  description:
+    hu: "Az utca épület felőli oldalán **mindig ingyenes** a parkolás. Az úttest túloldalán hétvégén (szombaton és vasárnap) szintén díjmentes, hétköznap fizetős."
+    en: "Parking is **always free** on the building's side of the street. On the opposite side it's also free on weekends (Saturday and Sunday), but metered on weekdays."
+  freeSide:
+    hu: "Épület felőli oldal"
+    en: "Building side"
+  weekendSide:
+    hu: "Túloldal"
+    en: "Opposite side"
+
+maps:
+  google: "https://maps.app.goo.gl/FWjhMiLE97Nd53fp6"
+  apple: "https://maps.apple.com/?ll=47.5513926,19.0354529&q=DISTR3CT%20Event%20Cube"
+  waze: "https://www.waze.com/ul?ll=47.5513926,19.0354529&navigate=yes"
+
+transit:
+  - mode: "bus"
+    name: "Búza utca"
+    distance: "320 m"
+    href: "https://go.bkk.hu/stop/BKK_011320"
+    lines: ["118"]
+    nightLines: ["918"]
+  - mode: "bus"
+    name:
+      hu: "Óbuda, Bogdáni út (9-es végállomás)"
+      en: "Óbuda, Bogdáni út (route 9 terminus)"
+    distance: "900 m"
+    href: "https://go.bkk.hu/stop/BKK_F00575"
+    lines: ["9"]
+    nightLines: ["909", "918"]
+  - mode: "tram"
+    name: "Bécsi út / Vörösvári út"
+    distance: "530 m"
+    href: "https://go.bkk.hu/stop/BKK_008365"
+    lines: ["17", "19", "41"]
+  - mode: "night-bus"
+    name: "Bécsi út / Vörösvári út"
+    distance: "530 m"
+    href: "https://go.bkk.hu/stop/BKK_F00570"
+    nightLines: ["901", "917", "960"]
+  - mode: "volan"
+    name: "Bécsi út / Vörösvári út"
+    distance: "530 m"
+    href: "https://go.bkk.hu/stop/BKK_F00570"
+    lines: ["800", "820", "821", "830", "832", "840", "848"]
+  - mode: "hev"
+    name: "Filatorigát"
+    distance: "810 m"
+    href: "https://go.bkk.hu/stop/BKK_09118198"
+    lines: ["H5"]
+  - mode: "hev"
+    name: "Kaszásdűlő"
+    distance: "950 m"
+    href: "https://go.bkk.hu/stop/BKK_F00509"
+    lines: ["H5"]
+  - mode: "bubi"
+    name: "Bécsi út / Vörösvári út"
+    distance: "570 m"
+    href:
+      hu: "https://molbubi.hu/hu/allomas"
+      en: "https://molbubi.hu/en/allomas"
+  - mode: "bubi"
+    name: "Óbudai rendelőintézet"
+    distance: "650 m"
+    href:
+      hu: "https://molbubi.hu/hu/allomas"
+      en: "https://molbubi.hu/en/allomas"

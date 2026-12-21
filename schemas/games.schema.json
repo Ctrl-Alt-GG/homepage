@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Ctrl-Alt-GG Games Catalogue",
+  "description": "Games displayed on the Games page and referenced by schedule entries.",
+  "type": "object",
+  "minProperties": 1,
+  "propertyNames": {
+    "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+  },
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["image", "alt"],
+    "properties": {
+      "name": {
+        "type": "string",
+        "minLength": 1
+      },
+      "group": {
+        "type": "string",
+        "enum": ["free", "paid"]
+      },
+      "order": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://[a-z0-9-]+(\\.[a-z0-9-]+)+(/\\S*)?$"
+      },
+      "tournament": {
+        "type": "string",
+        "enum": ["planned", "not_planned"]
+      },
+      "lan_server": {
+        "type": "string",
+        "enum": ["planned", "not_planned"]
+      },
+      "description": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hu", "en"],
+        "properties": {
+          "hu": { "type": "string", "minLength": 1 },
+          "en": { "type": "string", "minLength": 1 }
+        }
+      },
+      "anchor": {
+        "type": "string",
+        "enum": ["Smart", "Center", "TopLeft", "Top", "TopRight", "Left", "Right", "BottomLeft", "Bottom", "BottomRight"]
+      },
+      "image": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://\\S+$"
+      },
+      "alt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["hu", "en"],
+        "properties": {
+          "hu": { "type": "string", "minLength": 1 },
+          "en": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "if": {
+      "required": ["group"]
+    },
+    "then": {
+      "required": ["name", "group", "order", "url", "tournament", "lan_server", "description", "image", "alt"]
+    }
+  }
+}

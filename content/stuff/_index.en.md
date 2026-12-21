@@ -1,15 +1,14 @@
 ---
 title: "Practical information"
+linkTitle: "Practical info"
+weight: 40
 summary: "What to bring to the Ctrl-Alt-GG LAN and what to leave at home, how many power outlets you get, and the house rules."
 ---
 
 ## What to bring and what not to
 
-{{< stuff-columns >}}
-{{< stuff-bring >}}
-
-### ✅ Bring
-
+{{< features variant="columns" >}}
+{{< card title="Bring" icon="circle-check" tone="positive" >}}
 - Your **gaming PC** (desktop or laptop)
 - **A monitor**, if you are bringing a desktop computer
 - **A suitable display cable** for your monitor, such as HDMI or DisplayPort
@@ -18,20 +17,15 @@ summary: "What to bring to the Ctrl-Alt-GG LAN and what to leave at home, how ma
 - **Ethernet adapter** (if your machine has no RJ-45 port)
 - Mouse, keyboard, mousepad
 - **Headset** and microphone
-
-{{< /stuff-bring >}}
-{{< stuff-skip >}}
-
-### ❌ Leave at home
-
+{{< /card >}}
+{{< card title="Leave at home" icon="ban" tone="danger" >}}
 - Speakers
 - UTP / network cable *(we provide these)*
 - **UPS** *(strictly forbidden!)*
+{{< /card >}}
+{{< /features >}}
 
-{{< /stuff-skip >}}
-{{< /stuff-columns >}}
-
-{{< callout icon="⚡" >}}**Power outlets:** We can offer at most **two outlets per person**. If you need more, bring a power strip.{{< /callout >}}
+{{< callout icon="zap" >}}**Power outlets:** We can offer at most **two outlets per person**. If you need more, bring a power strip.{{< /callout >}}
 
 [Before you arrive: games, updates and software preparation](https://care.ctrl-alt-gg.hu/en/software/before-you-arrive/)
 
@@ -48,4 +42,3 @@ Seating is **first come, first served**, so early arrivals have more choice. If 
 5. **Cleanliness** - Eat and drink only in designated areas; no crumbs at the rigs.
 6. **Security** - You are responsible for your own gear; do not touch other people's machines.
 7. **Atmosphere** - The goal is shared gaming and fun; be fair and be cool.
-
