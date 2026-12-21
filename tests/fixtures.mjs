@@ -86,6 +86,8 @@ export function buildSite(root, { append, cag, drafts = false, failure } = {}) {
   return dist;
 }
 
+const HTML_ID_ATTR = /[\s"']id=(?:"([^"]+)"|'([^']+)'|([^\s"'=<>`]+))/g;
+
 function matchRoutePattern(pattern, pathname) {
   if (pattern.endsWith('/*')) {
     return pathname.startsWith(pattern.slice(0, -1));
@@ -100,12 +102,23 @@ export function createStaticSite(root) {
       .map((entry) => join(entry.parentPath, entry.name)),
   );
   const swa = JSON.parse(readFileSync(join(root, 'staticwebapp.config.json'), 'utf8'));
+  const idCache = new Map();
 
   function lookup(url) {
     const name = decodeURIComponent(url.pathname);
     if (name.includes('\\') || name.split('/').includes('..')) return undefined;
     const candidate = join(root, name);
     return [candidate, join(candidate, 'index.html')].find((file) => files.has(file));
+  }
+
+  function idsFor(filePath) {
+    let ids = idCache.get(filePath);
+    if (!ids) {
+      const html = readFileSync(filePath, 'utf8');
+      ids = new Set(Array.from(html.matchAll(HTML_ID_ATTR), (m) => m[1] ?? m[2] ?? m[3]));
+      idCache.set(filePath, ids);
+    }
+    return ids;
   }
 
   function headersFor(pathname, filePath) {
@@ -145,7 +158,7 @@ export function createStaticSite(root) {
     });
   }
 
-  return { root, files, swa, lookup, headersFor, attach };
+  return { root, files, swa, lookup, idsFor, headersFor, attach };
 }
 
 export const test = baseTest.extend({
@@ -246,8 +259,6 @@ export function checkLocalReferences(site, pageUrl, dom) {
     }
   }
   for (const { file, hash, raw } of fragments) {
-    const html = readFileSync(file, 'utf8');
-    const ids = new Set(Array.from(html.matchAll(/\bid=["']([^"']+)["']/g), (m) => m[1]));
-    expect.soft(ids.has(hash), `Missing anchor ${raw}`).toBe(true);
+    expect.soft(site.idsFor(file).has(hash), `Missing anchor ${raw}`).toBe(true);
   }
 }
