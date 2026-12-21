@@ -579,12 +579,13 @@
 .cag-home #cag-page-content > h2:first-child {
   max-width: none;
   margin: 0;
-  padding: 1.5rem 1.5rem .5rem;
+  padding: 1.35rem 1.25rem .4rem;
   background-color: var(--color-surface-alt);
   border-top: 2px solid var(--color-brand-600);
-  font-size: clamp(1.35rem, 2.2vw, 1.65rem);
+  font-size: clamp(1.25rem, 2.1vw, 1.55rem);
   font-weight: 800;
   letter-spacing: -.03em;
+  text-wrap: balance;
   @variant dark {
     border-top-color: var(--color-brand-400);
   }
@@ -592,15 +593,15 @@
 .cag-home #cag-page-content > h2:first-child ~ p {
   max-width: none;
   margin: 0;
-  padding: .3rem 1.5rem;
+  padding: .3rem 1.25rem;
   background-color: var(--color-surface-alt);
 }
 .cag-home #cag-page-content > h2:first-child + p + p {
-  padding-bottom: 1.5rem;
+  padding-bottom: 1.35rem;
 }
 @media (width >= 56rem) {
   .cag-home #cag-page-content:has(> h2:first-child) {
-    grid-template-columns: minmax(0, 18rem) minmax(0, 1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
   }
   .cag-home #cag-page-content:has(> h2:first-child) > :not(h2:first-child, h2:first-child ~ p) {
     grid-column: 1 / -1;
@@ -608,7 +609,8 @@
   .cag-home #cag-page-content > h2:first-child {
     grid-column: 1;
     grid-row: 1 / span 2;
-    padding: 1.75rem 1.5rem 1.75rem 1.75rem;
+    padding: 1.75rem 2.25rem 1.75rem 1.75rem;
+    white-space: nowrap;
   }
   .cag-home #cag-page-content > h2:first-child + p {
     grid-column: 2;
