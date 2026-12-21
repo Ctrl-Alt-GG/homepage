@@ -18,13 +18,7 @@
 -}}
 <main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-location">
-    <header class="cag-masthead not-prose">
-      <span class="cag-kicker">{{ i18n "location_kicker" }}</span>
-      <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
-      {{- with ($page.RawSummary | default $page.Params.description) }}
-      <p class="cag-masthead-lead">{{ . }}</p>
-      {{- end }}
-    </header>
+    <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
     <div id="cag-page-content" class="prose max-w-none">
       {{ $page.Content }}
 

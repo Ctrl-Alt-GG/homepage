@@ -9,7 +9,7 @@
   <div class="cag-container cag-header-bar">
     <a class="cag-logo min-w-0" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} {{ site.Params.cag.site.description }}">
       {{ (resources.Get "img/new_logo_long.svg").Content | safeHTML }}
-      <span class="cag-logo-tagline hidden text-center text-[0.7rem] font-semibold uppercase tracking-[0.18em] text-on-accent-muted sm:block" aria-hidden="true">{{ site.Params.cag.site.description }}</span>
+      <span class="hidden text-center text-xs italic tracking-wider text-on-accent-muted sm:block" aria-hidden="true">{{ site.Params.cag.site.description }}</span>
     </a>
     <nav id="cag-site-menu" class="hidden xl:block" aria-label="{{ i18n `menu` }}">
       {{ template "cag-nav-links" $menu }}

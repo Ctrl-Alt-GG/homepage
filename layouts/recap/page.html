@@ -3,88 +3,47 @@
 {{- $format := cond (eq $page.Language.Name "hu") "2006. January 2." "2 January 2006" -}}
 {{- $date := time.AsTime $page.Params.eventDate -}}
 {{- $count := len ($page.Resources.ByType "image") -}}
-{{- $cover := partial "func/share-image.html" $page -}}
 {{- $chronological := sort $page.Parent.RegularPages "Params.eventdate" "asc" -}}
-{{- $number := 1 -}}
 {{- $older := "" -}}
 {{- $newer := "" -}}
 {{- range $i, $ep := $chronological -}}
   {{- if eq $ep $page -}}
-    {{- $number = add $i 1 -}}
     {{- if gt $i 0 }}{{ $older = index $chronological (sub $i 1) }}{{ end -}}
     {{- if lt (add $i 1) (len $chronological) }}{{ $newer = index $chronological (add $i 1) }}{{ end -}}
   {{- end -}}
 {{- end -}}
 <main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-recap-episode">
-    <div class="not-prose mb-5">
-      <a class="cag-chip text-on-surface no-underline transition-colors hover:border-link hover:text-link" href="{{ $page.Parent.RelPermalink }}">
-        {{ partial "icon.html" (dict "name" "arrow-left" "class" "size-3.5 text-link") }}
-        {{ i18n "recap_back_all" }}
-      </a>
-    </div>
-
-    <header class="cag-masthead not-prose">
-      <span class="cag-kicker">{{ i18n "recap_episode_badge" (dict "Number" $number) }}</span>
+    <header class="cag-page-header not-prose">
+      <div class="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm tabular-nums text-muted">
+        <a class="inline-flex items-center gap-1.5 font-medium text-link underline underline-offset-4 hover:text-link-hover" href="{{ $page.Parent.RelPermalink }}">
+          {{ partial "icon.html" (dict "name" "arrow-left" "class" "size-3.5 shrink-0") }}
+          {{ $page.Parent.LinkTitle }}
+        </a>
+        <span aria-hidden="true">/</span>
+        <time datetime="{{ $date.Format "2006-01-02" }}">{{ $date | time.Format $format }}</time>
+        <span aria-hidden="true">&middot;</span>
+        <span>{{ i18n "recap_photos" (dict "Count" $count) }}</span>
+      </div>
       <h1 id="cag-page-title" class="cag-title">{{ $page.Title }}</h1>
-      {{- with ($page.RawSummary | default $page.Params.description) }}
-      <p class="cag-masthead-lead">{{ . }}</p>
-      {{- end }}
     </header>
 
-    <div class="cag-episode-grid">
-      <aside class="cag-episode-aside not-prose overflow-hidden rounded-card border border-border-strong border-b-2 bg-surface-card">
-        {{- with $cover }}
-          {{- $thumb := .resource.Fill "560x294 webp Center" | fingerprint -}}
-          <img class="block aspect-[40/21] w-full border-b border-border object-cover" src="{{ $thumb.RelPermalink }}" alt="{{ .alt }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" loading="eager" decoding="async">
-        {{- end }}
-        <div class="p-5">
-          <dl class="m-0 grid grid-cols-2 gap-4 text-sm">
-            <div>
-              <dt class="text-xs font-bold uppercase tracking-wider text-muted">{{ i18n "recap_event_date_label" }}</dt>
-              <dd class="m-0 mt-1 font-bold tabular-nums">
-                <time datetime="{{ $date.Format "2006-01-02" }}">{{ $date | time.Format $format }}</time>
-              </dd>
-            </div>
-            <div>
-              <dt class="text-xs font-bold uppercase tracking-wider text-muted">{{ i18n "recap_gallery_label" }}</dt>
-              <dd class="m-0 mt-1 font-bold tabular-nums">{{ i18n "recap_photos" (dict "Count" $count) }}</dd>
-            </div>
-          </dl>
-          {{- if and (gt $count 0) ($page.HasShortcode "cag/gallery") }}
-          <div class="mt-4 border-t border-border pt-3">
-            <a class="inline-flex items-center gap-1.5 text-sm font-bold text-link no-underline hover:underline" href="#cag-gallery-0">
-              {{ partial "icon.html" (dict "name" "images" "class" "size-4 shrink-0") }}
-              {{ i18n "recap_jump_gallery" }}
-            </a>
-          </div>
-          {{- end }}
-        </div>
-      </aside>
-
-      <div id="cag-page-content" class="prose max-w-none">
-        {{ $page.Content }}
-      </div>
+    <div id="cag-page-content" class="cag-recap-story prose max-w-none">
+      {{ $page.Content }}
     </div>
 
     {{- if or $older $newer }}
-    <nav class="not-prose mt-12 grid gap-4 border-t border-border pt-8 sm:grid-cols-2" aria-label="{{ i18n `recap_episodes_heading` }}">
+    <nav class="not-prose mt-12 grid gap-6 border-t-2 border-on-surface pt-6 sm:grid-cols-2" aria-label="{{ i18n `recap_episodes_heading` }}">
       {{- with $older }}
-      <a class="group flex flex-col gap-1 rounded-card border border-border border-b-2 border-b-border-strong bg-surface-card p-5 text-on-surface no-underline transition-all hover:-translate-y-0.5 hover:border-link" href="{{ .RelPermalink }}">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-          {{ partial "icon.html" (dict "name" "arrow-left" "class" "size-3.5 text-link") }}
-          {{ i18n "recap_older_episode" }}
-        </span>
-        <strong class="text-lg font-extrabold text-link group-hover:underline">{{ .Title }}</strong>
+      <a class="group flex flex-col gap-1 text-on-surface no-underline" href="{{ .RelPermalink }}">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ i18n "recap_older_episode" }}</span>
+        <strong class="text-lg font-bold text-link group-hover:underline">{{ .Title }}</strong>
       </a>
       {{- end }}
       {{- with $newer }}
-      <a class="group flex flex-col gap-1 rounded-card border border-border border-b-2 border-b-border-strong bg-surface-card p-5 text-on-surface no-underline transition-all hover:-translate-y-0.5 hover:border-link sm:items-end sm:text-right {{ if not $older }}sm:col-start-2{{ end }}" href="{{ .RelPermalink }}">
-        <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-muted">
-          {{ i18n "recap_newer_episode" }}
-          {{ partial "icon.html" (dict "name" "arrow-right" "class" "size-3.5 text-link") }}
-        </span>
-        <strong class="text-lg font-extrabold text-link group-hover:underline">{{ .Title }}</strong>
+      <a class="group flex flex-col gap-1 text-on-surface no-underline sm:items-end sm:text-right {{ if not $older }}sm:col-start-2{{ end }}" href="{{ .RelPermalink }}">
+        <span class="text-xs font-semibold uppercase tracking-wider text-muted">{{ i18n "recap_newer_episode" }}</span>
+        <strong class="text-lg font-bold text-link group-hover:underline">{{ .Title }}</strong>
       </a>
       {{- end }}
     </nav>

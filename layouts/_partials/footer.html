@@ -1,18 +1,13 @@
-<footer class="cag-site-footer mt-10 bg-accent py-9 text-sm text-on-accent">
-  <div class="cag-container flex flex-col gap-6 md:flex-row md:flex-wrap md:items-center md:justify-between">
-    <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-      <strong class="font-extrabold tracking-tight">{{ site.Title }}</strong>
-      <span class="text-xs font-semibold uppercase tracking-[0.16em] text-on-accent-muted">{{ site.Params.cag.site.description }}</span>
-      <span class="text-on-accent-muted" aria-hidden="true">/</span>
-      <p class="m-0 text-on-accent-muted">{{ site.Copyright }}</p>
-    </div>
+<footer class="cag-site-footer mt-10 bg-accent py-8 text-sm text-on-accent">
+  <div class="cag-container flex flex-wrap items-center justify-between gap-6">
+    <p class="m-0 text-on-accent-muted">{{ site.Copyright }}</p>
     {{ with partialCached "func/social-channels.html" site }}
       <nav aria-label="{{ i18n `footer_social_label` }}">
-        <ul class="flex flex-wrap gap-2.5">
+        <ul class="m-0 flex list-none flex-wrap gap-5 p-0">
           {{ range . }}
             {{ $link := partial "func/link-target.html" (dict "page" $ "url" .url) }}
-            <li><a class="cag-footer-pill inline-flex items-center gap-2 rounded-pill px-3 py-1.5 font-medium no-underline transition-colors hover:underline" href="{{ .url }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>
-              {{ partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4 shrink-0") }}
+            <li><a class="flex items-center gap-2 hover:underline" href="{{ .url }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>
+              {{ partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4") }}
               {{ .name }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}
             </a></li>
           {{ end }}
@@ -20,11 +15,11 @@
       </nav>
     {{ end }}
     <nav aria-label="{{ i18n `footer_family_label` }}">
-      <ul class="flex flex-wrap gap-2">
+      <ul class="m-0 flex list-none flex-wrap gap-5 p-0">
         {{ $care := partial "care-url.html" (dict "lang" site.Language.Name) }}
         {{ range slice (slice "family_care" $care) (slice "family_spawn" "https://spawn.ctrl-alt-gg.hu/") (slice "family_lobby" "https://lobby.ctrl-alt-gg.hu/") }}
           {{ $link := partial "func/link-target.html" (dict "page" $ "url" (index . 1)) }}
-          <li><a class="cag-footer-pill inline-flex items-center rounded-md px-2.5 py-1 font-semibold no-underline transition-colors hover:underline" href="{{ index . 1 }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>{{ i18n (index . 0) }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</a></li>
+          <li><a class="font-semibold hover:underline" href="{{ index . 1 }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>{{ i18n (index . 0) }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</a></li>
         {{ end }}
       </ul>
     </nav>
