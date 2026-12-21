@@ -48,8 +48,15 @@ for (const entry of draftPages) {
     }
 
     await auditAccessibility(page);
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       document.documentElement.dataset.theme = 'dark';
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      );
     });
     await auditAccessibility(page);
   });

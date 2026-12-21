@@ -122,6 +122,13 @@
 
   :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
   button, summary { cursor: pointer; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
 }
 
 @layer components {

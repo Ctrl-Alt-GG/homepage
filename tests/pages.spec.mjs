@@ -41,8 +41,15 @@ test('unknown URLs return HTTP 404 with the bilingual 404 page and pass accessib
   await expect(page.locator('#cag-page-title')).toBeVisible();
   await expect(page.locator('.cag-not-found section')).toHaveCount(languages.length);
   await auditAccessibility(page);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     document.documentElement.dataset.theme = 'dark';
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => {})),
+    );
   });
   await auditAccessibility(page);
 });
@@ -68,8 +75,15 @@ for (const entry of publishedPages) {
     checkPageMetadata(entry, dom);
     checkLocalReferences(prodSite, url, dom);
     await auditAccessibility(page);
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       document.documentElement.dataset.theme = 'dark';
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await Promise.all(
+        document
+          .getAnimations()
+          .filter((a) => a.effect?.getTiming().iterations !== Infinity)
+          .map((a) => a.finished.catch(() => {})),
+      );
     });
     await auditAccessibility(page);
   });
