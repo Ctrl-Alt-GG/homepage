@@ -158,6 +158,8 @@ for (const lang of languages) {
     const listedCount = await links.first().locator('time + span').innerText();
 
     await links.first().click();
+    // Waits for the load event too, so all photos are in the DOM and the gallery script has run.
+    await page.waitForURL(new URL(episodes[0].path, base).href);
     const photos = page.locator('[data-cag-gallery] a[data-pswp-width]');
     const count = await photos.count();
     expect(count).toBeGreaterThan(1);
