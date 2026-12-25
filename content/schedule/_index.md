@@ -4,6 +4,10 @@ linkTitle: "Menetrend"
 weight: 20
 summary: "Itt találod a közös játékok, a CS2-verseny és a szünetek kezdési időpontjait."
 draft: true
+resources:
+  - src: evening.webp
+    params:
+      alt: "Fejhallgatós játékos háttal egy félhomályos szobában, a széles monitorán belső nézetű lövöldözős játék megy"
 ---
 
 {{< intro >}}

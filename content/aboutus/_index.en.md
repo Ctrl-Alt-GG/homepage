@@ -3,6 +3,10 @@ title: "About us"
 weight: 70
 linkTitle: "About us"
 summary: "Who organises Ctrl-Alt-GG, and how to reach us if you have a question."
+resources:
+  - src: crimping.webp
+    params:
+      alt: "Two people crimping network cables at a white desk, with a crimping tool, cable offcuts and a red cable tester in front of them"
 ---
 
 {{< cag/image class="cag-emblem" src="logo-turkix-hollow.svg" alt="Turkix logo emblem" >}}

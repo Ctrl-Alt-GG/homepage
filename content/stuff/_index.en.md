@@ -3,6 +3,10 @@ title: "Practical information"
 linkTitle: "Practical info"
 weight: 40
 summary: "What to bring to the Ctrl-Alt-GG LAN and what to leave at home, how many power outlets you get, and the house rules."
+resources:
+  - src: desk.webp
+    params:
+      alt: "Players in headsets side by side at a long desk with keyboards, mice and drink cans, Counter-Strike 2 on the nearest monitor"
 ---
 
 ## What to bring and what not to

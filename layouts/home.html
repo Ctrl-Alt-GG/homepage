@@ -1,9 +1,5 @@
 {{ define "main" }}
 {{- $page := . -}}
-{{- $heroPhoto := partial "func/image.html" (dict
-    "page" $page "src" "gamingroom.webp" "resourceAlt" true "class" "max-w-full"
-    "breakpoints" true "sizes" "(min-width: 1200px) 528px, (min-width: 896px) 34vw, 100vw"
-    "loading" "eager" "priority" "high") -}}
 <main id="cag-main" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-home">
     <section class="cag-first cag-first--split cag-first--home cag-s0">
@@ -21,7 +17,7 @@
         </div>
       </div>
       <div class="cag-first-media">
-        {{ partial "image.html" (dict "photo" $heroPhoto) }}
+        {{ partial "page-photo.html" (dict "page" $page "src" "gamingroom.webp") }}
       </div>
     </section>
 

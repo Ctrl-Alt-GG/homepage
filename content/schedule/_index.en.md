@@ -4,6 +4,10 @@ linkTitle: "Schedule"
 weight: 20
 summary: "Find the start times for shared games, the CS2 tournament, and breaks."
 draft: true
+resources:
+  - src: evening.webp
+    params:
+      alt: "A player in a headset seen from behind in a dim room, with a first-person shooter on the wide monitor"
 ---
 
 {{< intro >}}

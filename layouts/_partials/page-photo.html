@@ -1,0 +1,8 @@
+{{- /* The photo beside a page's opening text or a band. Its alt text is in the
+       page's `resources`; a photo in assets/ needs `alt`. The slot crops the
+       photo to fill its height, so `sizes` asks for more than the slot width. */ -}}
+{{- $photo := partial "func/image.html" (dict
+    "page" .page "src" .src "alt" .alt "resourceAlt" true "class" "max-w-full"
+    "breakpoints" true "sizes" "(min-width: 1200px) 528px, (min-width: 896px) 60vw, 100vw"
+    "loading" (.loading | default "eager") "priority" (cond (eq .loading "lazy") "" "high")) -}}
+{{- partial "image.html" (dict "photo" $photo) -}}

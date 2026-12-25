@@ -4,6 +4,10 @@ linkTitle: "Helyszín"
 weight: 30
 summary: "A Ctrl-Alt-GG helyszíne autóval és tömegközlekedéssel is könnyen megközelíthető."
 draft: true
+resources:
+  - src: sign.webp
+    params:
+      alt: "Éjszakai kilátás egy ablakból: a DISTR3CT kivilágított felirata az épületen, alatta két parkoló autó"
 ---
 
 {{< cag/polaroid src="entrance.webp" alt="A DISTR3CT Event Cube épülete a Nagymihály utca felől" caption="DISTR3CT Event Cube, Óbuda" kicker="Kalap utca, 1991" heading="Előbb gyár volt, aztán diszkó" >}}

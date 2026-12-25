@@ -3,6 +3,10 @@ title: "Gyakori kérdések"
 weight: 50
 linkTitle: "GYIK"
 summary: "Lesz internet a LAN-on, mit hozz enni, és lehet-e a helyszínen aludni?"
+resources:
+  - src: round-table.webp
+    params:
+      alt: "Társaság egy kerek asztal körül: van, aki laptopon játszik, más üdítővel a kezében nézi, hátrébb egy másik asztalnál is mosolyogva gépeznek"
 ---
 
 ## Lesz internet?

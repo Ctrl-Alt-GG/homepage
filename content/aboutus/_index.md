@@ -3,6 +3,10 @@ title: "Rólunk"
 weight: 70
 linkTitle: "Rólunk"
 summary: "Kik szervezik a Ctrl-Alt-GG-t, és hogyan érsz el minket, ha kérdésed van."
+resources:
+  - src: crimping.webp
+    params:
+      alt: "Ketten hálózati kábelt krimpelnek egy fehér asztalnál, előttük krimpelőfogó, levágott kábeldarabok és egy piros kábelteszter"
 ---
 
 {{< cag/image class="cag-emblem" src="logo-turkix-hollow.svg" alt="Turkix logó embléma" >}}

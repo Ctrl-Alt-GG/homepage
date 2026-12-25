@@ -3,6 +3,10 @@ title: "FAQ"
 weight: 50
 linkTitle: "FAQ"
 summary: "Will there be internet at the LAN, what food should you bring and can you sleep at the venue?"
+resources:
+  - src: round-table.webp
+    params:
+      alt: "A group around a round table: some play on their PCs, one sits back with a drink, and there are smiles at the table behind them too"
 ---
 
 ## Will there be internet access?

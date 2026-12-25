@@ -8,7 +8,7 @@
         <div id="cag-page-content" class="prose max-w-none">{{ $page.Content }}</div>
       </div>
       <div class="cag-first-media">
-        {{ partial "photo-placeholder.html" (dict "ratio" "4:3" "brief" "Wide shot of players mid-match or a LAN game lobby and server list on screen.") }}
+        {{ partial "page-photo.html" (dict "page" $page "src" "players.webp") }}
       </div>
     </section>
 
@@ -77,7 +77,7 @@
       </div>
       <div class="cag-band-body prose max-w-none">{{ .text | $page.RenderString (dict "display" "block") }}</div>
       <div class="cag-band-media">
-        {{ partial "photo-placeholder.html" (dict "ratio" "4:3" "brief" "Relaxed photo of the console corner with seating and players on a TV screen.") }}
+        {{ partial "page-photo.html" (dict "page" $page "src" "console.webp" "loading" "lazy") }}
       </div>
     </section>
     {{- end }}

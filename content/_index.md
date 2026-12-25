@@ -14,7 +14,7 @@ images:
 resources:
   - src: gamingroom.webp
     params:
-      alt: "LAN-partizók a gépeik előtt egy zsúfolt teremben, este; elöl többen közösen nézik az egyik játékot"
+      alt: "Tele terem a LAN-on: fejhallgatós játékosok hosszú asztaloknál, az első sor képernyőin ugyanaz a zöld térképes építős játék fut"
 ---
 
 {{< features heading="Miért gyere el?" >}}

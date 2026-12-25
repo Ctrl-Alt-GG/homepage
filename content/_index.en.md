@@ -14,7 +14,7 @@ images:
 resources:
   - src: gamingroom.webp
     params:
-      alt: "A busy room of LAN party players at their PCs in the evening, with a few in front watching one game together"
+      alt: "A full room at the LAN: players in headsets at long desks, with the same building game and its green map on the screens in the front row"
 ---
 
 {{< features heading="Why you should come" >}}

@@ -3,6 +3,10 @@ title: "Praktikus tudnivalók"
 linkTitle: "Tudnivalók"
 weight: 40
 summary: "Mit hozz a Ctrl-Alt-GG LAN-ra és mit hagyj otthon, hány konnektor jut rád, és mi a házirend."
+resources:
+  - src: desk.webp
+    params:
+      alt: "Fejhallgatós játékosok egymás mellett egy hosszú asztalnál, előttük billentyűzet, egér és italos dobozok, a legközelebbi monitoron Counter-Strike 2 megy"
 ---
 
 ## Mit hozz és mit ne

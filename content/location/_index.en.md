@@ -4,6 +4,10 @@ linkTitle: "Location"
 weight: 30
 summary: "The next Ctrl-Alt-GG venue is easy to reach by car and public transport."
 draft: true
+resources:
+  - src: sign.webp
+    params:
+      alt: "Night view from a window: the lit DISTR3CT sign on the building, with two parked cars below it"
 ---
 
 {{< cag/polaroid src="entrance.webp" alt="The DISTR3CT Event Cube building, seen from Nagymihály utca" caption="DISTR3CT Event Cube, Óbuda" kicker="Kalap utca, 1991" heading="A factory first, then a disco" >}}
