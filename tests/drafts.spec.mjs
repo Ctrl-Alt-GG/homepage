@@ -11,10 +11,11 @@ import {
   venue,
 } from './fixtures.mjs';
 
-const draftPages = pages.filter(({ data }) => data.draft);
+// Keep checking both event sections when they go live, even if no drafts remain.
+const previewPages = pages.filter(({ data, route }) => data.draft || route === 'location' || route === 'schedule');
 
-for (const entry of draftPages) {
-  test(`draft route ${entry.path} renders components, local assets and passes accessibility`, async ({
+for (const entry of previewPages) {
+  test(`preview route ${entry.path} renders components, local assets and passes accessibility`, async ({
     page,
     draftSite,
   }) => {
@@ -33,10 +34,16 @@ for (const entry of draftPages) {
     checkLocalReferences(draftSite, url, dom);
 
     if (entry.route === 'location') {
-      await expect(page.locator('[data-cag-venue-map]')).toHaveCount(1);
+      const map = page.locator('[data-cag-venue-map]');
+      await expect(map).toHaveAttribute('data-venue', venue.name);
+      await expect(page.locator('.cag-venue-map__address strong')).toHaveText(venue.address);
+      const entrance = await page.locator('.cag-location-intro-body .cag-callout').innerText();
+      await expect(map).toHaveAttribute('data-entrance', entrance);
       await expect(page.locator('.cag-parking-sides')).toHaveCount(1);
       await expect(page.locator('.cag-transport-item')).toHaveCount(venue.transit.length);
-      await expect(page.locator('.cag-map-links a')).toHaveCount(3);
+      const mapLinks = await page.locator('.cag-map-links a')
+        .evaluateAll((links) => links.map((a) => a.getAttribute('href')));
+      expect(mapLinks.sort()).toEqual(Object.values(venue.maps).sort());
       await page.locator('[data-cag-polaroid] a').click();
       await activePhoto(page);
       await page.keyboard.press('Escape');
@@ -44,7 +51,8 @@ for (const entry of draftPages) {
     }
 
     if (entry.route === 'schedule') {
-      await expect(page.locator('.cag-timeline__item')).toHaveCount(schedule.entries.length);
+      const titles = schedule.entries.map(({ title }) => title[entry.lang]);
+      await expect(page.locator('.cag-timeline__title')).toHaveText(titles);
     }
 
     await auditAccessibility(page);

@@ -25,7 +25,7 @@
     {{- end -}}
   {{- end -}}
   {{- with $resource -}}
-    {{- $image = .Fill (printf "%s webp %s" $.size $anchor) | fingerprint -}}
+    {{- $image = .Fill (printf "%s webp %s" $.size $anchor) | partial "func/publish-image.html" -}}
   {{- else -}}
     {{- errorf "game-image: cannot fetch cover for %q from %s (%s)" $.slug $url $problem -}}
   {{- end -}}

@@ -23,8 +23,8 @@
           {{- $date := time.AsTime $ep.Params.eventDate -}}
           {{- $count := len ($ep.Resources.ByType "image") -}}
           {{- $shade := index $shades (mod $i (len $shades)) -}}
-          {{- $small := $cover.resource.Fill "480x360 webp Center" | fingerprint -}}
-          {{- $large := $cover.resource.Fill "960x720 webp Center" | fingerprint -}}
+          {{- $small := $cover.resource.Fill "480x360 webp Center" | partial "func/publish-image.html" -}}
+          {{- $large := $cover.resource.Fill "960x720 webp Center" | partial "func/publish-image.html" -}}
           <li class="cag-episode-item {{ $shade }}">
             <a class="cag-episode-row" href="{{ $ep.RelPermalink }}">
               <div class="cag-lane">

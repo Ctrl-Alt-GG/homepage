@@ -1,4 +1,7 @@
-import { relative } from 'node:path';
+import { createHash } from 'node:crypto';
+import { globSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import sharp from 'sharp';
 import {
   auditAccessibility,
   base,
@@ -14,6 +17,33 @@ import {
 } from './fixtures.mjs';
 
 const publishedPages = pages.filter(({ data }) => !data.draft);
+
+test('shipped assets strip photo metadata, omit originals and keep Azure/nginx headers aligned', async ({ prodSite }) => {
+  const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+  const originals = new Set(globSync('content/recap/**/*.{jpg,jpeg,png,webp,avif}').map(digest));
+
+  for (const file of prodSite.files) {
+    if (!/\.(jpe?g|png|webp|avif)$/i.test(file)) continue;
+    expect(originals.has(digest(file)), `Original photo published as ${file}`).toBe(false);
+    const { exif, xmp, iptc, width, height } = await sharp(file).metadata();
+    expect(exif || xmp || iptc, `Private metadata in ${file}`).toBeUndefined();
+    if (relative(prodSite.root, file).split('/').includes('recap')) {
+      expect(Math.max(width, height), `Oversized recap image in ${file}`).toBeLessThanOrEqual(2048);
+    }
+  }
+
+  expect(prodSite.lookup(new URL(prodSite.swa.responseOverrides['404'].rewrite, base))).toBeTruthy();
+  const nginxConf = readFileSync('nginx/default.conf', 'utf8');
+  for (const header of Object.keys(prodSite.swa.globalHeaders)) {
+    expect(nginxConf, `nginx/default.conf missing ${header}`).toContain(`add_header ${header} `);
+  }
+  for (const manifestPath of ['site.webmanifest', 'en/site.webmanifest']) {
+    const manifest = JSON.parse(readFileSync(join(prodSite.root, manifestPath), 'utf8'));
+    for (const icon of manifest.icons) {
+      expect(prodSite.lookup(new URL(icon.src, base)), icon.src).toBeTruthy();
+    }
+  }
+});
 
 test('published HTML inventory has no draft leaks or unexpected files', async ({ page, prodSite }) => {
   await prodSite.attach(page);
@@ -92,7 +122,7 @@ for (const entry of publishedPages) {
 test('stacked text in game cards and organiser bios does not touch', async ({ page, prodSite }) => {
   await prodSite.attach(page);
   for (const [path, stack] of [
-    ['/program/', '[data-game] div:has(> p + p)'],
+    ['/program/', '.cag-game-meta:has(> p + p)'],
     ['/aboutus/', '.cag-card-desc:has(> p + p)'],
   ]) {
     await page.goto(new URL(path, base).href);

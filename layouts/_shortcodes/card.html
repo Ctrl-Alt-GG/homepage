@@ -2,6 +2,7 @@
   Feature, checklist, biography or venue card. title is required, icon is an
   optional icon name or glyph, tone is an optional heading accent ("positive"
   or "danger"), and href is a site path without a leading slash.
+  Set id to keep a stable heading permalink on cards without an href.
   Usage: {{< card title="Games" icon="gamepad-2" href="program/" >}} ... {{< /card >}}
 */ -}}
 {{- $title := .Get "title" -}}
@@ -9,6 +10,7 @@
 {{- $tone := .Get "tone" | default "" -}}
 {{- if not (in (slice "" "positive" "danger") $tone) }}{{ errorf "card: invalid tone %q at %s" $tone .Position }}{{ end -}}
 {{- $href := .Get "href" -}}
+{{- $id := .Get "id" -}}
 {{- $toneClass := "" -}}
 {{- if eq $tone "positive" }}{{ $toneClass = " text-green-800 dark:text-green-300" }}{{ else if eq $tone "danger" }}{{ $toneClass = " text-brand-700 dark:text-brand-300" }}{{ end -}}
 {{- if $href }}<a class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}" href="{{ relLangURL $href }}"{{ with $tone }} data-tone="{{ . }}"{{ end }}>{{ else }}<div class="cag-card{{ with .Get "class" }} {{ . }}{{ end }}"{{ with $tone }} data-tone="{{ . }}"{{ end }}>{{ end }}
@@ -20,7 +22,9 @@
         {{- else }}{{ . }}{{ end -}}
       </span>
     {{- end }}
-    <h3 class="cag-card-title">{{ $title }}</h3>
+    <h3 class="cag-card-title"{{ with $id }} id="{{ . }}"{{ end }}>
+      {{- if and $id (not $href) }}<a class="cag-heading-link" href="#{{ $id }}">{{ $title }}</a>{{ else }}{{ $title }}{{ end -}}
+    </h3>
   </div>
   <div class="cag-card-desc">
     {{- if and .Parent (eq (.Parent.Get "variant") "split") }}

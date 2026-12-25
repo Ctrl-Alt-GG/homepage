@@ -15,7 +15,7 @@ for (const lang of languages) {
     .filter(({ route }) => route.startsWith('recap/'))
     .sort((a, b) => String(b.data.eventDate).localeCompare(String(a.data.eventDate)));
 
-  test(`${lang} mobile nav, CSS game filters and full-size gallery links work without JS`, async ({ page }) => {
+  test(`${lang} mobile nav, grouped games and full-size gallery links work without JS`, async ({ page }) => {
     await page.goto(home.href);
     const nav = page.locator('#cag-site-menu');
     await expect(nav).toBeVisible();
@@ -25,22 +25,15 @@ for (const lang of languages) {
     await nav.locator(`a[href="${home.pathname}program/"]`).tap();
     await expect(page).toHaveURL(new URL('program/', home).href);
 
-    const entries = Object.entries(games).filter(([, game]) => game.group);
-    const server = page.locator('input[name="lan-server"]');
-    for (const lan of [false, true]) {
-      await server.setChecked(lan);
-      for (const price of ['free', 'paid', 'all']) {
-        await page.locator(`input[name="price"][value="${price}"]`).check();
-        const expected = entries
-          .filter(([, game]) => (price === 'all' || game.group === price) && (!lan || game.lan_server === 'planned'))
-          .map(([slug]) => slug)
-          .sort();
-        const visible = await page
-          .locator('[data-game]:visible')
-          .evaluateAll((items) => items.map((item) => item.dataset.game));
-        expect(visible.sort()).toEqual(expected);
-        await expect(page.locator('.cag-game-group:visible')).toHaveCount(price === 'all' ? 2 : 1);
-      }
+    await expect(page.locator('main input, main select')).toHaveCount(0);
+    const lists = page.locator('.cag-game-cards');
+    await expect(lists).toHaveCount(2);
+    for (const [index, group] of ['free', 'paid'].entries()) {
+      const expected = Object.values(games)
+        .filter((game) => game.group === group)
+        .sort((a, b) => a.order - b.order)
+        .map((game) => game.name);
+      await expect(lists.nth(index).locator('.cag-game-name:visible')).toHaveText(expected);
     }
 
     await page.goto(new URL(episodes[0].path, base).href);

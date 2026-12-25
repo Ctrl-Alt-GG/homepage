@@ -5,8 +5,8 @@
   "additionalProperties": false,
   "required": ["name", "address", "lat", "lng", "zoom", "entrance", "parking", "maps", "transit"],
   "properties": {
-    "name": { "type": "string", "minLength": 1 },
-    "address": { "type": "string", "minLength": 1 },
+    "name": { "type": "string", "pattern": "\\S" },
+    "address": { "type": "string", "pattern": "\\S" },
     "lat": { "type": "number", "minimum": -90, "maximum": 90 },
     "lng": { "type": "number", "minimum": -180, "maximum": 180 },
     "zoom": { "type": "number", "minimum": 1, "maximum": 22 },
@@ -31,6 +31,7 @@
         "waze": { "type": "string", "format": "uri" }
       }
     },
+    "transitNote": { "$ref": "#/$defs/localized" },
     "transit": {
       "type": "array",
       "minItems": 1,
@@ -44,15 +45,15 @@
             "enum": ["bus", "night-bus", "tram", "hev", "volan", "bubi"]
           },
           "name": { "$ref": "#/$defs/stringOrLocalized" },
-          "distance": { "type": "string", "minLength": 1 },
+          "distance": { "type": "string", "pattern": "\\S" },
           "href": { "$ref": "#/$defs/uriOrLocalized" },
           "lines": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1 }
+            "items": { "type": "string", "pattern": "\\S" }
           },
           "nightLines": {
             "type": "array",
-            "items": { "type": "string", "minLength": 1 }
+            "items": { "type": "string", "pattern": "\\S" }
           }
         }
       }
@@ -64,13 +65,13 @@
       "additionalProperties": false,
       "required": ["hu", "en"],
       "properties": {
-        "hu": { "type": "string", "minLength": 1 },
-        "en": { "type": "string", "minLength": 1 }
+        "hu": { "type": "string", "pattern": "\\S" },
+        "en": { "type": "string", "pattern": "\\S" }
       }
     },
     "stringOrLocalized": {
       "oneOf": [
-        { "type": "string", "minLength": 1 },
+        { "type": "string", "pattern": "\\S" },
         { "$ref": "#/$defs/localized" }
       ]
     },

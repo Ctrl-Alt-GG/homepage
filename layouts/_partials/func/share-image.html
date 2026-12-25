@@ -34,6 +34,6 @@
   {{- if not $alt -}}
     {{- errorf "share-image: %q has no params.alt describing it" . -}}
   {{- end -}}
-  {{- $result = dict "image" ($resource.Fill "1200x630 jpg q80 Center" | fingerprint) "resource" $resource "alt" $alt -}}
+  {{- $result = dict "image" ($resource.Fill "1200x630 jpg q80 Center" | partial "func/publish-image.html") "resource" $resource "alt" $alt -}}
 {{- end -}}
 {{- return $result -}}

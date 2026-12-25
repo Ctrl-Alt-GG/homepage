@@ -3,9 +3,12 @@ defaultContentLanguage: "hu"
 timeZone: Europe/Budapest
 enableRobotsTXT: true
 
-# The site uses no tags, categories or RSS feeds; without this Hugo publishes
-# empty taxonomy pages and section index.xml feeds in both languages.
-disableKinds: ["taxonomy", "term", "RSS"]
+disableKinds: ["taxonomy", "term"]
+
+# Keep the homepage feed. Only the recap section opts into RSS in its front matter.
+outputs:
+  home: ["html", "rss"]
+  section: ["html"]
 
 # `description` is the fallback for a page without its own `description` or
 # `summary` front matter (layouts/_partials/func/page-description.html). Every
@@ -47,6 +50,15 @@ module:
       target: assets/css/maplibre-gl.css
     - source: static
       target: static
+    # Keep conventional icon URLs working and let the page and manifest link
+    # to fingerprinted copies whenever the artwork changes.
+    - source: static
+      target: assets/icons/site
+      files:
+        - "favicon.ico"
+        - "favicon.svg"
+        - "apple-touch-icon.png"
+        - "web-app-manifest-*.png"
     - source: node_modules/maplibre-gl/dist
       target: static/vendor/maplibre-gl-6.7.0
       files:

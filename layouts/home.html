@@ -39,21 +39,23 @@
 
     {{- $careHref := partial "care-url.html" (dict "lang" site.Language.Name) -}}
     {{- $careLink := partial "func/link-target.html" (dict "url" $careHref "page" $page) -}}
-    <section class="cag-band cag-care-band cag-s8 not-prose" aria-labelledby="cag-care-heading">
-      <div class="cag-lane">
-        <div class="cag-care-lane-head">
-          <span class="cag-care-icon inline-flex size-9 shrink-0 items-center justify-center rounded-card bg-brand-500 p-1.5 text-white" aria-hidden="true">
-            {{ partial "icon.html" (dict "name" "care" "class" "size-full") }}
-          </span>
-          <h2 id="cag-care-heading">{{ i18n "care_cta_title" }}</h2>
+    <section aria-labelledby="cag-care-heading">
+      <a class="cag-band cag-care-band cag-s8 not-prose" href="{{ $careHref }}" rel="{{ $careLink.rel }}"{{ if $careLink.newTab }} target="_blank"{{ end }}>
+        <div class="cag-lane">
+          <div class="cag-care-lane-head">
+            <span class="cag-care-icon inline-flex size-9 shrink-0 items-center justify-center rounded-card bg-brand-500 p-1.5 text-white" aria-hidden="true">
+              {{ partial "icon.html" (dict "name" "care" "class" "size-full") }}
+            </span>
+            <h2 id="cag-care-heading">{{ i18n "care_cta_title" }}</h2>
+          </div>
         </div>
-      </div>
-      <div class="cag-band-body cag-care-body">
-        <p>{{ i18n "care_cta_desc" }}</p>
-        <a class="cag-btn cag-btn--primary" href="{{ $careHref }}" rel="{{ $careLink.rel }}"{{ if $careLink.newTab }} target="_blank"{{ end }}>
-          {{ i18n "care_cta_button" }}{{ if $careLink.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}
-        </a>
-      </div>
+        <div class="cag-band-body cag-care-body">
+          <p>{{ i18n "care_cta_desc" }}</p>
+          <span class="cag-btn cag-btn--primary">
+            {{ i18n "care_cta_button" }}{{ if $careLink.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}
+          </span>
+        </div>
+      </a>
     </section>
   </article>
 </main>

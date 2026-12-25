@@ -2,7 +2,7 @@
 {{- $page := . -}}
 {{- $lang := site.Language.Name -}}
 {{- $venue := hugo.Data.venue -}}
-{{- $entrance := index $venue.entrance $lang -}}
+{{- $entrance := index $venue.entrance $lang | $page.RenderString -}}
 {{- $modes := dict
   "bus"       (dict "file" "icons/pictograms/bkk-bus-official.svg"       "colour" "bg-sky-800 text-white")
   "night-bus" (dict "file" "icons/pictograms/bkk-night-bus-official.svg" "colour" "bg-gray-950 text-white")
@@ -39,6 +39,7 @@
       </div>
       <div id="cag-page-content" class="cag-band-body cag-location-intro-body prose max-w-none">
         {{ $page.Content }}
+        <p class="cag-callout mx-auto my-6 rounded-card border border-border bg-surface-alt px-5 py-4 text-center">{{ $entrance }}</p>
       </div>
     </section>
 
@@ -54,7 +55,7 @@
         <div class="cag-venue-map flex flex-col gap-3">
           <div class="cag-venue-map__frame cag-contrast-keep group/map"
                data-cag-venue-map data-lat="{{ $venue.lat }}" data-lng="{{ $venue.lng }}" data-zoom="{{ $venue.zoom }}"
-               data-venue="{{ $venue.name }}" data-entrance="{{ $entrance }}">
+               data-venue="{{ $venue.name }}" data-entrance="{{ $entrance | plainify | htmlUnescape }}">
             <noscript><span class="cag-venue-map__fallback absolute inset-0 flex items-center justify-center p-5 text-center">{{ i18n "venue_map_noscript" }}</span></noscript>
             <p class="absolute inset-0 hidden items-center justify-center p-5 text-center group-data-[cag-venue-map=failed]/map:flex">{{ i18n "venue_map_failed" }}</p>
           </div>
@@ -131,9 +132,9 @@
             </li>
           {{- end }}
         </ul>
-        {{- with $page.Params.transitNote }}
+        {{- with $venue.transitNote }}
         <div class="prose mt-6 max-w-none">
-          {{ . | $page.RenderString (dict "display" "block") }}
+          {{ index . $lang | $page.RenderString (dict "display" "block") }}
         </div>
         {{- end }}
       </div>

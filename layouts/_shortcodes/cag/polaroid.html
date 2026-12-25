@@ -6,9 +6,9 @@
 {{- if not $src }}{{ errorf "cag/polaroid: 'src' is required (page: %s)" $page.File.Path }}{{ end -}}
 {{- $resource := $page.Resources.GetMatch $src -}}
 {{- if not (and $resource (reflect.IsImageResourceProcessable $resource)) }}{{ errorf "cag/polaroid needs a raster image, got %q on %s" $src $page.File.Path }}{{ end -}}
-{{- $print := $resource.Fill "320x312 webp q78 Center" | fingerprint -}}
-{{- $print2x := $resource.Fill "640x624 webp q62 Center" | fingerprint -}}
-{{- $printFull := $resource.Fill "1100x1072 webp q72 Center" | fingerprint -}}
+{{- $print := $resource.Fill "320x312 webp q78 Center" | partial "func/publish-image.html" -}}
+{{- $print2x := $resource.Fill "640x624 webp q62 Center" | partial "func/publish-image.html" -}}
+{{- $printFull := $resource.Fill "1100x1072 webp q72 Center" | partial "func/publish-image.html" -}}
 {{- $side := .Get "side" | default "left" -}}
 {{- $tilt := .Get "tilt" | default "left" -}}
 <div class="cag-polaroid mx-auto my-8 flex max-w-4xl flex-col items-center gap-6 sm:gap-8{{ if eq $side "right" }} sm:flex-row-reverse{{ else }} sm:flex-row{{ end }}{{ with .Get "class" }} {{ . }}{{ end }}">

@@ -8,7 +8,7 @@ summary: "What to bring to the Ctrl-Alt-GG LAN and what to leave at home, how ma
 ## What to bring and what not to
 
 {{< features variant="columns" >}}
-{{< card title="Bring" icon="circle-check" tone="positive" >}}
+{{< card title="Bring" id="-bring" icon="circle-check" tone="positive" >}}
 - Your **gaming PC** (desktop or laptop)
 - **A monitor**, if you are bringing a desktop computer
 - **A suitable display cable** for your monitor, such as HDMI or DisplayPort
@@ -18,7 +18,7 @@ summary: "What to bring to the Ctrl-Alt-GG LAN and what to leave at home, how ma
 - Mouse, keyboard, mousepad
 - **Headset** and microphone
 {{< /card >}}
-{{< card title="Leave at home" icon="ban" tone="danger" >}}
+{{< card title="Leave at home" id="-leave-at-home" icon="ban" tone="danger" >}}
 - Speakers
 - UTP / network cable *(we provide these)*
 - **UPS** *(strictly forbidden!)*

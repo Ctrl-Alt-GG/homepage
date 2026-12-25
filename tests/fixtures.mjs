@@ -220,7 +220,7 @@ export function inspectDOM() {
     images,
     meta,
     ids: all('[id]').map((node) => node.id),
-    counts: ['.cag-card', '.cag-gallery-link', '.cag-episodes li', '[data-game]'].map((sel) => all(sel).length),
+    counts: ['.cag-card', '.cag-gallery-link', '.cag-episodes li', '.cag-game-row'].map((sel) => all(sel).length),
     canonical: document.querySelector('link[rel=canonical]')?.href,
     alternatives: Object.fromEntries(all('link[rel=alternate][hreflang]').map((node) => [node.hreflang, node.href])),
     overflow: document.documentElement.scrollWidth > innerWidth,

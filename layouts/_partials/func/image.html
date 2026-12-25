@@ -43,7 +43,7 @@
   {{- else -}}
     {{- $full = $resource.Fit (printf "2048x2048 %s" $format) -}}
   {{- end -}}
-  {{- $full = fingerprint $full -}}
+  {{- $full = partial "func/publish-image.html" $full -}}
   {{- $url = $full.RelPermalink -}}
   {{- $photo = merge $photo (dict "width" $full.Width "height" $full.Height "full" $url) -}}
 
@@ -53,7 +53,7 @@
     {{- $candidates := slice -}}
     {{- range $widths -}}
       {{- if ge . $full.Width }}{{ break }}{{ end -}}
-      {{- $smaller := $source.Resize (printf "%dx %s" . $format) | fingerprint -}}
+      {{- $smaller := $source.Resize (printf "%dx %s" . $format) | partial "func/publish-image.html" -}}
       {{- $candidates = $candidates | append (printf "%s %dw" $smaller.RelPermalink .) -}}
       {{- if and $gallery (le . 800) }}{{ $url = $smaller.RelPermalink }}{{ end -}}
     {{- end -}}

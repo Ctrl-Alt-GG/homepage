@@ -1,9 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { dirname, join, relative } from 'node:path';
-import sharp from 'sharp';
-import { parse } from 'yaml';
-import { base, buildSite, config, expect, languages, pages, test } from './fixtures.mjs';
+import { dirname } from 'node:path';
+import { parse, stringify } from 'yaml';
+import { buildSite, config, expect, languages, pages, test, venue } from './fixtures.mjs';
 import {
   checkGamesData,
   checkMarkdown,
@@ -84,16 +82,23 @@ cs2:
     ),
   ).toHaveLength(1);
   expect(checkGamesData('data/games.yaml', validGame + validGame.replace('cs2:', 'tf2:'))).toHaveLength(1);
+  expect(checkGamesData('data/games.yaml', validGame.replace('Cover', '   '))).toHaveLength(1);
+  expect(checkGamesData('data/games.yaml', validGame.replace('Leiras', '   '))).toHaveLength(1);
 
-  expect(
-    checkScheduleData(
-      'data/schedule.yaml',
-      'entries:\n  - time: "20:00"\n    game: "unknown"\n    title:\n      hu: "A"\n      en: "B"\n',
-      { cs2: {} },
-    ),
-  ).toHaveLength(1);
+  const entry = { time: '20:00', game: 'cs2', title: { hu: 'A', en: 'B' } };
+  const checkEntry = (item) => checkScheduleData('data/schedule.yaml', stringify({ entries: [item] }), { cs2: {} });
+  expect(checkEntry(entry)).toEqual([]);
+  expect(checkEntry({ ...entry, game: 'unknown' })).toHaveLength(1);
+  expect(checkEntry({ ...entry, title: { hu: '   ', en: 'B' } })).toHaveLength(1);
 
   expect(checkVenueData('data/venue.yaml', 'name: "Only name"\n')).not.toEqual([]);
+  const withoutWaze = structuredClone(venue);
+  delete withoutWaze.maps.waze;
+  expect(checkVenueData('data/venue.yaml', stringify(withoutWaze))).toEqual([]);
+  const blankEntrance = { ...venue, entrance: { ...venue.entrance, en: '   ' } };
+  expect(checkVenueData('data/venue.yaml', stringify(blankEntrance))).toHaveLength(1);
+  const incompleteNote = { ...venue, transitNote: { hu: 'A' } };
+  expect(checkVenueData('data/venue.yaml', stringify(incompleteNote))).toHaveLength(1);
 });
 
 // /vendor/ is cached as immutable, so a new package version needs a new path.
@@ -113,33 +118,6 @@ test('vendor paths match the exact package versions they publish', () => {
   for (const file of globSync('{layouts,assets}/**/*.{html,css,js}')) {
     for (const [, directory] of readFileSync(file, 'utf8').matchAll(/vendor\/([^/"'\s]+)\//g)) {
       expect([...published], `${file} links to /vendor/${directory}/`).toContain(directory);
-    }
-  }
-});
-
-test('shipped assets strip photo metadata, omit originals and keep Azure/nginx headers aligned', async ({ prodSite }) => {
-  const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-  const originals = new Set(globSync('content/recap/**/*.{jpg,jpeg,png,webp,avif}').map(digest));
-
-  for (const file of prodSite.files) {
-    if (!/\.(jpe?g|png|webp|avif)$/i.test(file)) continue;
-    expect(originals.has(digest(file)), `Original photo published as ${file}`).toBe(false);
-    const { exif, xmp, iptc, width, height } = await sharp(file).metadata();
-    expect(exif || xmp || iptc, `Private metadata in ${file}`).toBeUndefined();
-    if (relative(prodSite.root, file).split('/').includes('recap')) {
-      expect(Math.max(width, height), `Oversized recap image in ${file}`).toBeLessThanOrEqual(2048);
-    }
-  }
-
-  expect(prodSite.lookup(new URL(prodSite.swa.responseOverrides['404'].rewrite, base))).toBeTruthy();
-  const nginxConf = readFileSync('nginx/default.conf', 'utf8');
-  for (const header of Object.keys(prodSite.swa.globalHeaders)) {
-    expect(nginxConf, `nginx/default.conf missing ${header}`).toContain(`add_header ${header} `);
-  }
-  for (const manifestPath of ['site.webmanifest', 'en/site.webmanifest']) {
-    const manifest = JSON.parse(readFileSync(join(prodSite.root, manifestPath), 'utf8'));
-    for (const icon of manifest.icons) {
-      expect(prodSite.lookup(new URL(icon.src, base)), icon.src).toBeTruthy();
     }
   }
 });

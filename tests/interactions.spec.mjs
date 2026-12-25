@@ -73,30 +73,20 @@ for (const lang of languages) {
     await auditAccessibility(page);
 
     await page.goto(new URL('program/', otherHome).href);
-    const filterInputOpacities = await page
-      .locator('.cag-filter-pill input')
-      .evaluateAll((inputs) => inputs.map((el) => getComputedStyle(el).opacity));
-    expect(filterInputOpacities.every((value) => value === '0')).toBe(true);
     await auditAccessibility(page);
 
     await contrast.click();
     await expect(html).toHaveAttribute('data-theme', 'dark');
-    for (const price of ['all', 'free', 'paid']) {
-      await page.locator(`input[name="price"][value="${price}"]`).check();
-      await auditAccessibility(page);
-    }
-    await page.locator('input[name="lan-server"]').check();
     await auditAccessibility(page);
 
     const coverWidth = await page
-      .locator('.cag-game-cards li[data-tournament="not_planned"]:visible img')
+      .locator('.cag-game-row:not(.cag-game-row--spotlight) img')
       .first()
       .evaluate((img) => img.getBoundingClientRect().width);
     expect(coverWidth).toBeGreaterThanOrEqual(150);
 
-    await page.locator('input[name="price"][value="all"]').check();
     const spotlightWidth = await page
-      .locator('.cag-game-cards li[data-tournament="planned"]:visible img')
+      .locator('.cag-game-row--spotlight img')
       .first()
       .evaluate((img) => img.getBoundingClientRect().width);
     expect(spotlightWidth).toBeGreaterThanOrEqual(230);
@@ -126,6 +116,28 @@ for (const lang of languages) {
     expect(menuBox.x).toBeGreaterThanOrEqual(0);
     expect(menuBox.x + menuBox.width).toBeLessThanOrEqual(320);
     await auditAccessibility(page);
+  });
+
+  test(`${lang} the entire homepage Care row is one keyboard-accessible link`, async ({ page }) => {
+    await page.goto(home.href);
+    const care = new URL(prefix(lang), 'https://care.ctrl-alt-gg.hu/').href;
+    const row = page.locator('.cag-care-band');
+    await expect(row).toHaveRole('link');
+    await expect(row).toHaveAttribute('href', care);
+    await expect(row).toHaveAccessibleName(/Care/);
+    await expect(row.locator('a, button')).toHaveCount(0);
+
+    // Intercept navigations in the current tab or a new one without leaving the homepage.
+    const target = config.params.cag.site.external_link_new_tab ? page.context() : page;
+    await target.route(care, (route) => route.fulfill({ status: 204 }));
+    for (const activate of [
+      () => row.locator('h2').click(),
+      () => row.locator('p').click(),
+      () => row.click({ position: { x: 5, y: 5 } }),
+      () => row.press('Enter'),
+    ]) {
+      await Promise.all([page.context().waitForEvent('request', (request) => request.url() === care), activate()]);
+    }
   });
 
   test(`${lang} organiser contact reveals a focused mailto link on activation`, async ({ page }) => {

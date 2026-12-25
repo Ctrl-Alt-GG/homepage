@@ -8,7 +8,7 @@ summary: "Mit hozz a Ctrl-Alt-GG LAN-ra és mit hagyj otthon, hány konnektor ju
 ## Mit hozz és mit ne
 
 {{< features variant="columns" >}}
-{{< card title="Hozd el" icon="circle-check" tone="positive" >}}
+{{< card title="Hozd el" id="-hozd-el" icon="circle-check" tone="positive" >}}
 - Saját **gaming PC** (asztali vagy laptop)
 - **Monitor**, ha asztali gépet hozol
 - **A monitorhoz megfelelő képkábel**, például HDMI vagy DisplayPort
@@ -18,7 +18,7 @@ summary: "Mit hozz a Ctrl-Alt-GG LAN-ra és mit hagyj otthon, hány konnektor ju
 - Egér, billentyűzet, egérpad
 - **Fejhallgató** és mikrofon
 {{< /card >}}
-{{< card title="Hagyd otthon" icon="ban" tone="danger" >}}
+{{< card title="Hagyd otthon" id="-hagyd-otthon" icon="ban" tone="danger" >}}
 - Hangfal
 - UTP / hálózati kábel *(mi biztosítjuk)*
 - **UPS** *(szigorúan tilos!)*

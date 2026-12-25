@@ -1,5 +1,5 @@
-<link rel="icon" href="{{ relURL `favicon.ico` }}" sizes="32x32">
-<link rel="icon" href="{{ relURL `favicon.svg` }}" type="image/svg+xml" sizes="any">
-<link rel="apple-touch-icon" href="{{ relURL `apple-touch-icon.png` }}" sizes="180x180">
+<link rel="icon" href="{{ (resources.Get `icons/site/favicon.ico` | fingerprint).RelPermalink }}" sizes="32x32">
+<link rel="icon" href="{{ (resources.Get `icons/site/favicon.svg` | fingerprint).RelPermalink }}" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="{{ (resources.Get `icons/site/apple-touch-icon.png` | fingerprint).RelPermalink }}" sizes="180x180">
 {{- $manifestTarget := cond (eq site.Language.Name hugo.Sites.Default.Language.Name) "site.webmanifest" (printf "%s/site.webmanifest" site.Language.Name) -}}
 <link rel="manifest" href="{{ (resources.Get `site.webmanifest` | resources.ExecuteAsTemplate $manifestTarget .).RelPermalink }}">

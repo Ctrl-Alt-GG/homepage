@@ -1,55 +1,32 @@
 {{ define "main" }}
 {{- $page := . -}}
-{{- $free := partialCached "func/games.html" (dict "group" "free") "free" -}}
-{{- $paid := partialCached "func/games.html" (dict "group" "paid") "paid" -}}
-{{- $groups := dict "all" ($free | append $paid) "free" $free "paid" $paid -}}
 <main id="cag-main" aria-labelledby="cag-page-title">
-  <article id="cag-page" class="cag-program">
+  <article id="cag-page">
     <section class="cag-first cag-first--split cag-s0">
       <div class="cag-first-copy">
         <h1 id="cag-page-title" class="cag-title" tabindex="-1">{{ $page.Title }}</h1>
         <div id="cag-page-content" class="prose max-w-none">{{ $page.Content }}</div>
-        <div class="cag-game-filters not-prose">
-          <fieldset class="min-w-0">
-            <legend>{{ i18n "game_filter_price" }}</legend>
-            {{- range slice "all" "free" "paid" }}
-              {{- $games := index $groups . }}
-              <label class="cag-filter-pill">
-                <input type="radio" name="price" value="{{ . }}"{{ if eq . "all" }} checked{{ end }}>
-                <span>
-                  {{ i18n (printf "game_filter_%s" .) }}
-                  <span class="cag-price-count tabular-nums">({{ len $games }})</span>
-                  <span class="cag-server-count tabular-nums">({{ len (where $games "lan_server" "planned") }})</span>
-                </span>
-              </label>
-            {{- end }}
-          </fieldset>
-          <label class="cag-filter-pill cag-filter-pill--check">
-            <input type="checkbox" name="lan-server">
-            {{ partial "icon.html" (dict "name" "server" "class" "size-4 shrink-0") }}
-            <span>{{ i18n "game_filter_lan" }}</span>
-          </label>
-        </div>
       </div>
       <div class="cag-first-media">
         {{ partial "photo-placeholder.html" (dict "ratio" "4:3" "brief" "Wide shot of players mid-match or a LAN game lobby and server list on screen.") }}
       </div>
     </section>
 
-    {{- range slice (dict "key" "free" "shade" "cag-s2" "heading" (i18n "games_free_heading") "items" $free) (dict "key" "paid" "shade" "cag-s5" "heading" (i18n "games_paid_heading") "items" $paid) }}
-    <section class="cag-band cag-game-group {{ .shade }}" data-group="{{ .key }}">
+    {{- range slice (dict "group" "free" "shade" "cag-s2") (dict "group" "paid" "shade" "cag-s5") }}
+      {{- $heading := i18n (printf "games_%s_heading" .group) -}}
+      {{- $anchor := $heading | anchorize -}}
+    <section class="cag-band {{ .shade }}" aria-labelledby="{{ $anchor }}">
       <div class="cag-lane">
-        <h2 id="{{ .heading | anchorize }}" class="cag-lane-sticky"><a class="cag-heading-link" href="#{{ .heading | anchorize }}">{{ .heading }}</a></h2>
+        <h2 id="{{ $anchor }}" class="cag-lane-sticky"><a class="cag-heading-link" href="#{{ $anchor }}">{{ $heading }}</a></h2>
       </div>
       <ul class="cag-game-cards not-prose">
-        {{- range .items }}
+        {{- range partial "func/games.html" . }}
           {{- $cover := partial "game-image.html" (dict "slug" .slug "size" "460x215") -}}
           {{- $tournament := eq .tournament "planned" -}}
           {{- $server := eq .lan_server "planned" -}}
           {{- $store := partial "func/link-target.html" (dict "url" .store.url "page" $page) -}}
           {{- $storeIcon := cond (eq .store.via "steam") "brands/steam" (cond (eq .store.via "gog") "brands/gogdotcom" "external-link") -}}
-          <li class="cag-game-row{{ if $tournament }} cag-game-row--spotlight{{ end }}"
-              data-game="{{ .slug }}" data-tournament="{{ .tournament }}" data-lan-server="{{ .lan_server }}">
+          <li class="cag-game-row{{ if $tournament }} cag-game-row--spotlight{{ end }}">
             {{- with $cover.image }}
             <img class="cag-game-cover" src="{{ .RelPermalink }}" alt="{{ $cover.alt }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async">
             {{- end }}

@@ -19,7 +19,7 @@ export default defineConfig({
     },
     {
       name: 'site',
-      testMatch: ['pages.spec.mjs', 'interactions.spec.mjs'],
+      testMatch: ['pages.spec.mjs', 'interactions.spec.mjs', 'compatibility.spec.mjs', 'responsive.spec.mjs', 'cache.spec.mjs'],
     },
     {
       name: 'mobile-no-js',
