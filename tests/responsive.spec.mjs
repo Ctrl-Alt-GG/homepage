@@ -3,28 +3,30 @@ import { base, expect, languages, prefix, test } from './fixtures.mjs';
 for (const lang of languages) {
   const home = new URL(prefix(lang), base);
 
-  test(`${lang} header, page title and logos stay black and white`, async ({ page, prodSite }) => {
+  test(`${lang} header and title follow the theme while the GG badge stays red`, async ({ page, prodSite }) => {
     await prodSite.attach(page);
     await page.goto(home.href);
     const black = 'rgb(0, 0, 0)';
     const white = 'rgb(255, 255, 255)';
+    const red = 'rgb(170, 0, 0)';
 
-    async function checkColours(ink, footerInk = white) {
+    async function checkColours(ink, { footerInk = white, panel = red, glyph = white } = {}) {
       const text = page.locator('.cag-nav a, .cag-a11y-toolbar > .cag-control, header .cag-logo-tagline, .cag-title');
       const colours = await text.evaluateAll((items) => [...new Set(items.map((item) => getComputedStyle(item).color))]);
       expect(colours).toEqual([ink]);
       for (const [region, colour] of [['header', ink], ['footer', footerInk]]) {
         const logo = page.locator(`${region} .cag-logo`);
         await expect(logo.locator('path').first()).toHaveCSS('fill', colour);
-        await expect(logo.locator('.text-logo-panel')).toHaveCSS('fill', colour);
-        await expect(logo.locator('.text-logo-glyph').first()).toHaveCSS('fill', colour === white ? black : white);
+        await expect(logo.locator('.text-logo-panel')).toHaveCSS('fill', panel);
+        const letters = await logo.locator('.text-logo-glyph').evaluateAll((paths) => paths.map((p) => getComputedStyle(p).fill));
+        expect(letters).toEqual([glyph, glyph]);
       }
     }
 
     await page.emulateMedia({ forcedColors: 'active', colorScheme: 'light' });
-    await checkColours(black, black);
+    await checkColours(black, { footerInk: black, panel: black });
     await page.emulateMedia({ forcedColors: 'active', colorScheme: 'dark' });
-    await checkColours(white);
+    await checkColours(white, { panel: white, glyph: black });
     await page.emulateMedia({ forcedColors: 'none', colorScheme: 'dark' });
     await checkColours(white);
     await page.locator('#cag-theme-toggle').click();

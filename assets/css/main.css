@@ -65,7 +65,7 @@
   --color-link:          #aa0000;
   --color-link-hover:    #770000;
   --color-focus-ring:    #aa0000;
-  --color-logo-panel:    currentColor;
+  --color-logo-panel:    var(--color-brand-500);
   --color-logo-glyph:    #ffffff;
 
   --font-display: "Poppins", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -112,7 +112,6 @@
       --color-link:          #f0948b;
       --color-link-hover:    #f8bfb9;
       --color-focus-ring:    #f0948b;
-      --color-logo-glyph:    #000;
       --s0-bg: #181514; --s0-ink: #f0ede6; --s0-hd: #fff; --s0-muted: #c2bab2;
       --s1-bg: #221616; --s1-ink: #f2ece9; --s1-hd: #f8b4ac; --s1-muted: #cbb9b6;
       --s2-bg: #2a1515; --s2-ink: #f4ece9; --s2-hd: #f8beb6; --s2-muted: #d1baba;
@@ -168,7 +167,7 @@
   .cag-site-header.cag-s9 { border-bottom-color: rgb(255 255 255 / 12%); }
   .cag-header-top { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-width: 0; }
   .cag-logo { display: inline-flex; flex-direction: column; gap: 0.15rem; color: var(--lane-hd); text-decoration: none; width: fit-content; }
-  .cag-s9 .cag-logo { color: #fff; --color-logo-glyph: #000; }
+  .cag-s9 .cag-logo { color: #fff; }
   .cag-logo svg { width: 10.5rem; height: auto; margin: 0; }
   .cag-logo-tagline { display: block; text-align: center; font-family: var(--font-sans); font-size: 0.75rem; font-style: italic; letter-spacing: 0.06em; line-height: 1.25; }
 
@@ -539,7 +538,7 @@
     --color-backdrop: #000; --color-surface: #000; --color-surface-alt: #000; --color-surface-card: #000;
     --color-on-surface: #ff0; --color-border: #ff0; --color-border-strong: #ff0;
     --color-link: #ff0; --color-link-hover: #ff0; --color-focus-ring: #ff0; --color-muted: #ff0;
-    --color-logo-glyph: #000; --popover-bg: #000; --popover-fg: #ff0;
+    --popover-bg: #000; --popover-fg: #ff0;
   }
   [data-theme="contrast"] :is(.cag-site-header, .cag-logo, .cag-title, .cag-not-found h2) { --contrast-ink: #fff; }
   [data-theme="contrast"] :where(body, body *):not(:where(svg, svg *, img, canvas, iframe, .cag-contrast-keep, .cag-contrast-keep *)) {
