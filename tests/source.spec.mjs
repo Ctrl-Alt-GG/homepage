@@ -96,6 +96,27 @@ cs2:
   expect(checkVenueData('data/venue.yaml', 'name: "Only name"\n')).not.toEqual([]);
 });
 
+// /vendor/ is cached as immutable, so a new package version needs a new path.
+test('vendor paths match the exact package versions they publish', () => {
+  const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
+  const published = new Set();
+  for (const { source, target } of config.module.mounts) {
+    if (!target.startsWith('static/vendor/')) continue;
+    const name = source.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)/)[1];
+    const { version } = JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8'));
+    expect(dependencies[name], `package.json must pin ${name} exactly`).toBe(version);
+    expect(target.endsWith(`-${version}`), `hugo.yaml must mount ${name} ${version}, not ${target}`).toBe(true);
+    published.add(target.slice('static/vendor/'.length));
+  }
+  expect(published.size).toBeGreaterThan(0);
+
+  for (const file of globSync('{layouts,assets}/**/*.{html,css,js}')) {
+    for (const [, directory] of readFileSync(file, 'utf8').matchAll(/vendor\/([^/"'\s]+)\//g)) {
+      expect([...published], `${file} links to /vendor/${directory}/`).toContain(directory);
+    }
+  }
+});
+
 test('shipped assets strip photo metadata, omit originals and keep Azure/nginx headers aligned', async ({ prodSite }) => {
   const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
   const originals = new Set(globSync('content/recap/**/*.{jpg,jpeg,png,webp,avif}').map(digest));
