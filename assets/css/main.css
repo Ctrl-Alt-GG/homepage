@@ -572,59 +572,32 @@
 
 .cag-hero > div:has(img) { margin: 0; }
 
-/* Homepage Notice Band & Open Social Strip (unlayered to override .prose & card utilities) */
-.cag-home #cag-page-content:has(> h2:first-child) {
+/* Homepage event band: the heading beside any Markdown in nextEvent.text
+   (unlayered to override .prose) */
+.cag-next-event {
   display: grid;
-}
-.cag-home #cag-page-content > h2:first-child {
-  max-width: none;
-  margin: 0;
-  padding: 1.35rem 1.25rem .4rem;
+  gap: .7rem 3.25rem;
+  padding: 1.35rem 1.25rem;
   background-color: var(--color-surface-alt);
   border-top: 2px solid var(--color-brand-600);
+  @variant dark { border-top-color: var(--color-brand-400); }
+}
+.cag-next-event > h2 {
+  margin: 0;
   font-size: clamp(1.25rem, 2.1vw, 1.55rem);
   font-weight: 800;
-  letter-spacing: -.03em;
   text-wrap: balance;
-  @variant dark {
-    border-top-color: var(--color-brand-400);
-  }
 }
-.cag-home #cag-page-content > h2:first-child ~ p {
-  max-width: none;
-  margin: 0;
-  padding: .3rem 1.25rem;
-  background-color: var(--color-surface-alt);
-}
-.cag-home #cag-page-content > h2:first-child + p + p {
-  padding-bottom: 1.35rem;
-}
+.cag-next-event > div > * { margin-block: 0; }
+.cag-next-event > div > * + * { margin-top: .6rem; }
 @media (width >= 56rem) {
-  .cag-home #cag-page-content:has(> h2:first-child) {
-    grid-template-columns: max-content minmax(0, 1fr);
-  }
-  .cag-home #cag-page-content:has(> h2:first-child) > :not(h2:first-child, h2:first-child ~ p) {
-    grid-column: 1 / -1;
-  }
-  .cag-home #cag-page-content > h2:first-child {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    padding: 1.75rem 2.25rem 1.75rem 1.75rem;
-    white-space: nowrap;
-  }
-  .cag-home #cag-page-content > h2:first-child + p {
-    grid-column: 2;
-    grid-row: 1;
-    padding: 1.75rem 1.75rem .35rem 1rem;
-    border-top: 2px solid var(--color-brand-600);
-    @variant dark { border-top-color: var(--color-brand-400); }
-  }
-  .cag-home #cag-page-content > h2:first-child + p + p {
-    grid-column: 2;
-    grid-row: 2;
-    padding: .25rem 1.75rem 1.75rem 1rem;
+  .cag-next-event {
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    padding: 1.75rem;
   }
 }
+
+/* Open social strip (unlayered to override link-card utilities) */
 .cag-social-channels .cag-link-card {
   border: 0;
   border-radius: 0;

@@ -21,7 +21,15 @@
       </div>
     </header>
 
-    <div id="cag-page-content" class="prose max-w-none">
+    {{- with $page.Params.nextEvent }}
+      {{- $anchor := .heading | anchorize }}
+    <section class="cag-next-event prose max-w-none" aria-labelledby="{{ $anchor }}">
+      <h2 id="{{ $anchor }}"><a class="cag-heading-link" href="#{{ $anchor }}">{{ .heading }}</a></h2>
+      <div>{{ .text | $page.RenderString (dict "display" "block") }}</div>
+    </section>
+    {{- end }}
+
+    <div id="cag-page-content" class="prose flow-root max-w-none">
       {{ $page.Content }}
     </div>
 

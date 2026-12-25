@@ -16,6 +16,50 @@ for (const active of [platforms, [], ['kick', 'x']]) {
   });
 }
 
+test('homepage event band holds any mix of paragraphs and lists beside its heading', async ({ page }, info) => {
+  const dist = buildSite(info.outputPath(''), {
+    frontMatter: `nextEvent:
+  heading: "The next event"
+  text: |
+    A first paragraph.
+
+    A second paragraph.
+
+    - When
+    - Where
+
+    A last paragraph that is long enough to push a column out of shape when the layout counts paragraphs.
+`,
+  });
+  await createStaticSite(dist).attach(page);
+
+  for (const width of [1440, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base.href);
+    const band = page.locator('.cag-next-event');
+    await expect(band).toHaveCount(1);
+    const { frame, heading, blocks } = await band.evaluate((section) => {
+      const box = (node) => node.getBoundingClientRect().toJSON();
+      const title = section.querySelector('h2');
+      return {
+        frame: box(section),
+        heading: box(title),
+        blocks: Array.from(title.nextElementSibling.children, box),
+      };
+    });
+    expect(blocks).toHaveLength(4);
+    let previous = width < 896 ? heading.bottom : frame.top;
+    for (const block of blocks) {
+      expect(block.left).toBe(blocks[0].left);
+      expect(block.top).toBeGreaterThan(previous);
+      expect(block.right).toBeLessThanOrEqual(frame.right);
+      expect(block.bottom).toBeLessThan(frame.bottom);
+      previous = block.bottom;
+    }
+    if (width >= 896) expect(blocks[0].left).toBeGreaterThan(heading.right);
+  }
+});
+
 test('gallery proportional rows, standalone hints, static files and SVGs', async ({ page }, info) => {
   const dist = buildSite(info.outputPath(''), {
     append: `

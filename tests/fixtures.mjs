@@ -49,7 +49,7 @@ const DEFAULT_MIMES = {
   '.woff2': 'font/woff2',
 };
 
-export function buildSite(root, { append, cag, drafts = false, failure } = {}) {
+export function buildSite(root, { append = '', frontMatter = '', cag, drafts = false, failure } = {}) {
   const dist = join(root, 'site');
   const args = ['--destination', dist, '--printI18nWarnings', '--environment', 'production', '--minify'];
   if (drafts) args.push('--buildDrafts');
@@ -58,7 +58,7 @@ export function buildSite(root, { append, cag, drafts = false, failure } = {}) {
     writeFileSync(file, JSON.stringify({ params: { cag } }));
     args.push('--config', `hugo.yaml,${file}`);
   }
-  if (append) {
+  if (append || frontMatter) {
     const dir = join(root, 'content');
     mkdirSync(dir, { recursive: true });
     copyFileSync('content/gamingroom.webp', join(dir, 'gamingroom.webp'));
@@ -66,7 +66,9 @@ export function buildSite(root, { append, cag, drafts = false, failure } = {}) {
       const file = lang === config.defaultContentLanguage ? '_index.md' : `_index.${lang}.md`;
       writeFileSync(
         join(dir, file),
-        '---\ntitle: Fixture\nweight: 0\nimages:\n  - gamingroom.webp\nresources:\n  - src: gamingroom.webp\n    params:\n      alt: Fixture room\n---\n\n' +
+        '---\ntitle: Fixture\nweight: 0\nimages:\n  - gamingroom.webp\nresources:\n  - src: gamingroom.webp\n    params:\n      alt: Fixture room\n' +
+          frontMatter +
+          '---\n\n' +
           append +
           '\n',
       );
