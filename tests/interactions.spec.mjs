@@ -136,6 +136,8 @@ for (const lang of languages) {
       () => row.click({ position: { x: 5, y: 5 } }),
       () => row.press('Enter'),
     ]) {
+      // Chrome silently drops a repeat navigation to the same URL if it comes within milliseconds.
+      await page.goto(home.href);
       await Promise.all([page.context().waitForEvent('request', (request) => request.url() === care), activate()]);
     }
   });
