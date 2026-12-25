@@ -109,6 +109,11 @@ test('gallery proportional rows, standalone hints, static files and SVGs', async
   await expect(standalone).toHaveAttribute('srcset', '/apple-touch-icon.png 320w');
   await expect(standalone).toHaveAttribute('title', 'Title');
   await expect(page.getByAltText('Vector logo')).toHaveAttribute('src', '/img/new_logo_long.svg');
+
+  await page.setViewportSize({ width: 375, height: 812 });
+  const single = galleries.nth(2);
+  await expect(single.locator('.cag-gallery-spacer')).toBeHidden();
+  expect((await single.locator('img').boundingBox()).width).toBeCloseTo((await single.boundingBox()).width, 0);
 });
 
 test('global and inline countdown timers run independently with static no-JS fallback', async ({ browser }, info) => {

@@ -13,15 +13,18 @@
   {{- if and $photo.width $photo.height -}}
     {{- $ratio = div (float $photo.width) (float $photo.height) -}}
   {{- end -}}
-  {{- $current = $current | append (dict "photo" $photo "ratio" $ratio) -}}
+  {{- $last := eq (add $i 1) (len $photos) -}}
+  {{- $mobileWide := and $last (eq (mod (len $photos) 2) 1) -}}
+  {{- $current = $current | append (dict "photo" $photo "ratio" $ratio "mobileWide" $mobileWide) -}}
   {{- $total = add $total $ratio -}}
-  {{- if or (ge $total $target) (eq (add $i 1) (len $photos)) -}}
+  {{- if or (ge $total $target) $last -}}
     {{- $rows = $rows | append (dict "items" $current "total" $total) -}}
     {{- $current = slice -}}
     {{- $total = 0.0 -}}
   {{- end -}}
 {{- end -}}
-<div data-cag-gallery class="cag-gallery not-prose space-y-3"
+{{- /* On phones the row wrappers use display: contents so every photo joins the same grid. */ -}}
+<div data-cag-gallery class="cag-gallery not-prose grid grid-cols-2 gap-3 md:grid-cols-1"
      data-label="{{ i18n "gallery_viewer_aria" }}" data-close="{{ i18n "gallery_viewer_close" }}"
      data-prev="{{ i18n "gallery_viewer_prev" }}" data-next="{{ i18n "gallery_viewer_next" }}"
      data-zoom="{{ i18n "gallery_viewer_zoom" }}" data-error="{{ i18n "gallery_viewer_error" }}">
@@ -32,12 +35,12 @@
       {{- $pad = sub $target $rowTotal -}}
     {{- end -}}
     {{- $effectiveTotal := add $rowTotal $pad -}}
-    <div class="cag-gallery-row grid grid-cols-2 gap-3 md:flex">
+    <div class="cag-gallery-row contents gap-3 md:flex">
       {{- range .items }}
         {{- $share := div .ratio $effectiveTotal -}}
         {{- $desktopPx := int (math.Round (mul 1160.0 $share)) -}}
         {{- $vw := int (math.Round (mul 90.0 $share)) -}}
-        {{ partial "image.html" (dict "photo" .photo "galleryItem" true "ratio" .ratio "desktopPx" $desktopPx "vw" $vw) }}
+        {{ partial "image.html" (dict "photo" .photo "galleryItem" true "ratio" .ratio "desktopPx" $desktopPx "vw" $vw "mobileWide" .mobileWide) }}
       {{- end }}
       {{- if gt $pad 0.0 }}
         <div class="cag-gallery-spacer hidden md:block" style="--cag-ratio: {{ printf "%.4f" $pad }}" aria-hidden="true"></div>

@@ -36,7 +36,9 @@ for (const lang of languages) {
       await expect(lists.nth(index).locator('.cag-game-name:visible')).toHaveText(expected);
     }
 
-    await page.goto(new URL(episodes[0].path, base).href);
+    await page.goto(new URL('recap/', home).href);
+    await page.locator('.cag-episode-cover').first().tap();
+    await expect(page).toHaveURL(new URL(episodes[0].path, base).href);
     const photo = page.locator('.cag-gallery-link').first();
     const full = new URL(await photo.getAttribute('href'), home);
     await photo.tap();

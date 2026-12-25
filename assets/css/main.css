@@ -373,6 +373,17 @@
   .cag-episode-cover { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 200ms ease; }
   .cag-episode-row:hover .cag-episode-cover { transform: scale(1.015); }
 
+  @container page (width < 42rem) {
+    .cag-episode-row { grid-template-columns: minmax(0, 1fr) 40%; }
+    .cag-episode-row .cag-lane { display: grid; align-content: center; padding: 1rem; box-shadow: none; overflow-wrap: anywhere; }
+    .cag-episode-row .cag-lane h3 { font-size: 1.3125rem; line-height: 1.18; }
+    .cag-episode-meta { font-size: 0.875rem; line-height: 1.4; gap: 0.25rem 0.85rem; }
+    .cag-episode-row .cag-band-media { grid-column: 2; grid-row: 1; min-height: max(7.25rem, 30cqi); }
+    .cag-episode-row .cag-episode-cover { position: absolute; inset: 0; height: 100%; }
+    .cag-episode-row .cag-band-body { grid-column: 1 / -1; padding: 1rem 1rem 1.5rem; }
+    .cag-episode-teaser { font-size: 1rem; line-height: 1.55; }
+  }
+
   .cag-recap-meta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; font-size: 0.9375rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--lane-muted); }
   .cag-recap-meta-row a { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-link); text-decoration: underline; text-underline-offset: 0.2em; }
   .cag-recap-story > p { max-width: 46rem; font-size: 1.03125rem; line-height: 1.72; }

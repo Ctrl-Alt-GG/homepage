@@ -1,15 +1,16 @@
 {{- $photo := .photo -}}
 {{- $sizes := $photo.sizes -}}
 {{- if and .galleryItem $photo.slotHint -}}
-  {{- $sizes = printf "(min-width: 1280px) %dpx, (min-width: 768px) %dvw, 46vw" .desktopPx .vw -}}
-{{- end -}}
-{{- if not .inline -}}
-<div class="{{ if .galleryItem }}cag-gallery-item min-w-0{{ else }}not-prose mb-4{{ end }}"{{ if .galleryItem }} style="--cag-ratio: {{ printf "%.4f" .ratio }}"{{ end }}>
+  {{- $mobile := cond .mobileWide "calc(100vw - 2rem)" "46vw" -}}
+  {{- $sizes = printf "(min-width: 1280px) %dpx, (min-width: 768px) %dvw, %s" .desktopPx .vw $mobile -}}
 {{- end -}}
 {{- if .galleryItem -}}
+<div class="cag-gallery-item min-w-0{{ if .mobileWide }} max-md:col-span-full{{ end }}" style="--cag-ratio: {{ printf "%.4f" .ratio }}">
 <a class="cag-gallery-link block overflow-hidden rounded-lg text-focus-ring" href="{{ $photo.full }}"
     {{- if and $photo.width $photo.height }} data-pswp-width="{{ $photo.width }}" data-pswp-height="{{ $photo.height }}"{{ end }}
     {{- if $photo.responsive }} data-responsive{{ end }}>
+{{- else if not .inline -}}
+<div class="not-prose mb-4">
 {{- end -}}
 <img alt="{{ $photo.alt }}" class="{{ $photo.class }}" decoding="async"
     {{- with $photo.priority }} fetchpriority="{{ . }}"{{ end }}
@@ -20,5 +21,5 @@
     {{- with $photo.srcset }} srcset="{{ . }}"{{ end }}
     {{- with $photo.title }} title="{{ . }}"{{ end }}
     {{- with $photo.width }} width="{{ . }}"{{ end }}>
-{{- if .galleryItem }}<span class="sr-only"> {{ i18n "image_open_full" }}</span></a>{{ end -}}
-{{- if not .inline }}</div>{{ end -}}
+{{- if .galleryItem }}<span class="sr-only"> {{ i18n "image_open_full" }}</span></a></div>
+{{- else if not .inline }}</div>{{ end -}}
