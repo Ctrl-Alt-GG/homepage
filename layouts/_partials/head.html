@@ -38,8 +38,10 @@
     <meta name="robots" content="noindex">
   {{- end }}
   <meta name="theme-color" content="{{ $color }}">
+  <link rel="preload" href="{{ "vendor/poppins-5.3.1/poppins-latin-700-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="{{ "vendor/inter-5.3.0/inter-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   {{- if eq site.Language.Name "hu" }}
+    <link rel="preload" href="{{ "vendor/poppins-5.3.1/poppins-latin-ext-700-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="{{ "vendor/inter-5.3.0/inter-latin-ext-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
   {{- end }}
   {{- if not $isError }}

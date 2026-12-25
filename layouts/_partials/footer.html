@@ -1,26 +1,35 @@
-<footer class="cag-site-footer mt-10 bg-accent py-8 text-sm text-on-accent">
-  <div class="cag-container flex flex-wrap items-center justify-between gap-6">
-    <p class="m-0 text-on-accent-muted">{{ site.Copyright }}</p>
-    {{ with partialCached "func/social-channels.html" site }}
-      <nav aria-label="{{ i18n `footer_social_label` }}">
-        <ul class="m-0 flex list-none flex-wrap gap-5 p-0">
-          {{ range . }}
-            {{ $link := partial "func/link-target.html" (dict "page" $ "url" .url) }}
-            <li><a class="flex items-center gap-2 hover:underline" href="{{ .url }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>
-              {{ partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4") }}
-              {{ .name }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}
-            </a></li>
-          {{ end }}
-        </ul>
-      </nav>
-    {{ end }}
-    <nav aria-label="{{ i18n `footer_family_label` }}">
-      <ul class="m-0 flex list-none flex-wrap gap-5 p-0">
-        {{ $care := partial "care-url.html" (dict "lang" site.Language.Name) }}
-        {{ range slice (slice "family_care" $care) (slice "family_spawn" "https://spawn.ctrl-alt-gg.hu/") (slice "family_lobby" "https://lobby.ctrl-alt-gg.hu/") }}
-          {{ $link := partial "func/link-target.html" (dict "page" $ "url" (index . 1)) }}
-          <li><a class="font-semibold hover:underline" href="{{ index . 1 }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>{{ i18n (index . 0) }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</a></li>
-        {{ end }}
+{{- $footerLogo := replace (resources.Get "img/new_logo_long.svg").Content ` id="cag-logo-svg"` "" -}}
+<footer class="cag-band cag-site-footer cag-s9">
+  <div class="cag-lane cag-footer-brand">
+    <a class="cag-logo cag-logo--footer min-w-0" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} {{ site.Params.cag.site.description }}">
+      {{ $footerLogo | safeHTML }}
+      <span class="cag-logo-tagline" aria-hidden="true">{{ site.Params.cag.site.description }}</span>
+    </a>
+    <p class="cag-footer-copy">{{ site.Copyright }}</p>
+  </div>
+  <div class="cag-band-body cag-footer-navs">
+    {{- with partialCached "func/social-channels.html" site }}
+    <nav aria-labelledby="cag-footer-social">
+      <h2 id="cag-footer-social">{{ i18n "social_channels_heading" }}</h2>
+      <ul class="cag-footer-list">
+        {{- range . }}
+          {{- $link := partial "func/link-target.html" (dict "page" $ "url" .url) }}
+          <li><a href="{{ .url }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>
+            {{ partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4 shrink-0") }}
+            <span>{{ .name }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</span>
+          </a></li>
+        {{- end }}
+      </ul>
+    </nav>
+    {{- end }}
+    <nav aria-labelledby="cag-footer-family">
+      <h2 id="cag-footer-family">{{ i18n "footer_family_label" }}</h2>
+      <ul class="cag-footer-list">
+        {{- $care := partial "care-url.html" (dict "lang" site.Language.Name) }}
+        {{- range slice (slice "family_care" $care) (slice "family_spawn" "https://spawn.ctrl-alt-gg.hu/") (slice "family_lobby" "https://lobby.ctrl-alt-gg.hu/") }}
+          {{- $link := partial "func/link-target.html" (dict "page" $ "url" (index . 1)) }}
+          <li><a href="{{ index . 1 }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>{{ i18n (index . 0) }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</a></li>
+        {{- end }}
       </ul>
     </nav>
   </div>

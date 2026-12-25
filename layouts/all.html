@@ -1,10 +1,30 @@
 {{ define "main" }}
-<main id="cag-main" tabindex="-1" aria-labelledby="cag-page-title">
+{{- $briefs := dict
+  "stuff" "Setup-hour photo showing PCs, monitors, cables, and power strips on the LAN tables."
+  "aboutus" "Behind-the-scenes shot of the organisers or the networking racks, switches, and cables."
+-}}
+{{- $brief := index $briefs .Section -}}
+<main id="cag-main" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-{{ .Section | default .Type }}">
-    <h1 id="cag-page-title" class="cag-title">{{ .Title }}</h1>
-    <div id="cag-page-content" class="prose max-w-none">
-      {{ .Content }}
-    </div>
+    <section class="cag-first{{ if $brief }} cag-first--split{{ end }} cag-s0">
+      <div class="cag-first-copy not-prose">
+        <h1 id="cag-page-title" class="cag-title" tabindex="-1">{{ .Title }}</h1>
+        {{- with .Summary }}<p class="cag-lead">{{ . }}</p>{{ end -}}
+      </div>
+      {{- with $brief }}
+      <div class="cag-first-media">
+        {{ partial "photo-placeholder.html" (dict "ratio" "4:3" "brief" .) }}
+      </div>
+      {{- end }}
+    </section>
+    {{- if $brief }}
+    <div id="cag-page-content" class="prose max-w-none">{{ .Content }}</div>
+    {{- else }}
+    <section class="cag-band cag-s2">
+      <div class="cag-lane" aria-hidden="true"></div>
+      <div id="cag-page-content" class="cag-band-body prose max-w-none">{{ .Content }}</div>
+    </section>
+    {{- end }}
   </article>
 </main>
 {{ end }}

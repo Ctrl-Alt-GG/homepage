@@ -1,0 +1,11 @@
+{{- $ratio := .ratio | default "4:3" -}}
+{{- $brief := .brief -}}
+<div class="cag-photo-placeholder{{ if eq (.tone | default "light") "dark" }} cag-photo-placeholder--dark{{ end }}" lang="en" role="note" aria-label="Photo slot ({{ $ratio }}): {{ $brief }}">
+  <div class="cag-photo-placeholder-inner">
+    <span class="cag-photo-placeholder-badge">
+      {{ partial "icon.html" (dict "name" "image" "class" "size-4 shrink-0") }}
+      <span>Photo slot &middot; {{ $ratio }}</span>
+    </span>
+    <p class="cag-photo-placeholder-brief">{{ $brief }}</p>
+  </div>
+</div>

@@ -2,17 +2,16 @@ import { base, buildSite, createStaticSite, expect, languages, prefix, test } fr
 
 const platforms = ['youtube', 'twitch', 'kick', 'facebook', 'discord', 'x', 'steam'];
 for (const active of [platforms, [], ['kick', 'x']]) {
-  test(`home cards and footer render enabled social channels in order (${active.length})`, async ({ page }, info) => {
+  test(`footer renders enabled social channels in order without duplicating them in main (${active.length})`, async ({ page }, info) => {
     const channels = Object.fromEntries(
       platforms.map((key) => [key, { enabled: active.includes(key), url: `https://${key}.example/` }]),
     );
     const dist = buildSite(info.outputPath(''), { cag: { social_channels: channels } });
     await createStaticSite(dist).attach(page);
     await page.goto(base.href);
-    for (const area of ['main', 'footer']) {
-      const links = page.locator(`${area} a[href$=".example/"]`);
-      expect(await links.evaluateAll((items) => items.map((a) => a.hostname.split('.')[0]))).toEqual(active);
-    }
+    const footerLinks = page.locator('footer a[href$=".example/"]');
+    expect(await footerLinks.evaluateAll((items) => items.map((a) => a.hostname.split('.')[0]))).toEqual(active);
+    await expect(page.locator('main a[href$=".example/"]')).toHaveCount(0);
   });
 }
 

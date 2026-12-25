@@ -15,14 +15,14 @@ for (const lang of languages) {
     .filter(({ route }) => route.startsWith('recap/'))
     .sort((a, b) => String(b.data.eventDate).localeCompare(String(a.data.eventDate)));
 
-  test(`${lang} mobile menu, CSS game filters and full-size gallery links work without JS`, async ({ page }) => {
+  test(`${lang} mobile nav, CSS game filters and full-size gallery links work without JS`, async ({ page }) => {
     await page.goto(home.href);
-    const mobile = page.locator('.cag-mobile-menu');
-    await mobile.locator('summary').tap();
-    const navPaths = await mobile.locator('nav a').evaluateAll((items) => items.map((a) => a.pathname));
+    const nav = page.locator('#cag-site-menu');
+    await expect(nav).toBeVisible();
+    const navPaths = await nav.locator('a').evaluateAll((items) => items.map((a) => a.pathname));
     expect(navPaths).toEqual(menu);
 
-    await mobile.locator(`nav a[href="${home.pathname}program/"]`).tap();
+    await nav.locator(`a[href="${home.pathname}program/"]`).tap();
     await expect(page).toHaveURL(new URL('program/', home).href);
 
     const entries = Object.entries(games).filter(([, game]) => game.group);

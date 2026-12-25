@@ -92,13 +92,20 @@ for (const lang of languages) {
       .locator('.cag-game-cards li[data-tournament="not_planned"]:visible img')
       .first()
       .evaluate((img) => img.getBoundingClientRect().width);
-    expect(coverWidth).toBeGreaterThanOrEqual(340);
+    expect(coverWidth).toBeGreaterThanOrEqual(150);
+
+    await page.locator('input[name="price"][value="all"]').check();
+    const spotlightWidth = await page
+      .locator('.cag-game-cards li[data-tournament="planned"]:visible img')
+      .first()
+      .evaluate((img) => img.getBoundingClientRect().width);
+    expect(spotlightWidth).toBeGreaterThanOrEqual(230);
 
     await theme.click();
     await expect(html).not.toHaveAttribute('data-color-scheme');
   });
 
-  test(`${lang} 320px mobile header preserves logo width alongside all five controls`, async ({ page }) => {
+  test(`${lang} 320px mobile header preserves logo width alongside controls and flat nav`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await page.goto(home.href);
     for (const selector of [
@@ -106,7 +113,7 @@ for (const lang of languages) {
       '#cag-theme-toggle',
       '#cag-text-size-toggle',
       '#cag-language-switch',
-      '.cag-mobile-menu summary',
+      '#cag-site-menu',
     ]) {
       await expect(page.locator(selector)).toBeVisible();
     }

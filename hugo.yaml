@@ -58,6 +58,11 @@ module:
       files:
         - "inter-latin-wght-normal.woff2"
         - "inter-latin-ext-wght-normal.woff2"
+    - source: node_modules/@fontsource/poppins/files
+      target: static/vendor/poppins-5.3.1
+      files:
+        - "poppins-latin-700-normal.woff2"
+        - "poppins-latin-ext-700-normal.woff2"
 
 build:
   cachebusters:

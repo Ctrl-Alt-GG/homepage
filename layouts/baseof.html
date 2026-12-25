@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="{{ site.Language.Locale }}">
   {{ partial "head.html" . }}
-  <body class="flex min-h-screen flex-col bg-surface font-sans text-on-surface antialiased">
-    {{ partial "header.html" . }}
+  <body class="cag-body min-h-screen font-sans text-on-surface antialiased">
     {{ partial "countdown-bar.html" . }}
-    <div class="cag-container flex-1 py-9 md:py-14" id="cag-site">
+    <div class="cag-shell{{ if eq .Kind "404" }} cag-shell--night{{ end }}" id="cag-site">
+      {{ partial "header.html" . }}
       {{ block "main" . }}{{ end }}
+      {{ partial "footer.html" . }}
     </div>
-    {{ partial "footer.html" . }}
     {{ partial "footer/js.html" . }}
   </body>
 </html>

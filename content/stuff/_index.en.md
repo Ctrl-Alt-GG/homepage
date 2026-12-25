@@ -25,11 +25,11 @@ summary: "What to bring to the Ctrl-Alt-GG LAN and what to leave at home, how ma
 {{< /card >}}
 {{< /features >}}
 
-{{< callout icon="zap" >}}**Power outlets:** We can offer at most **two outlets per person**. If you need more, bring a power strip.{{< /callout >}}
-
 [Before you arrive: games, updates and software preparation](https://care.ctrl-alt-gg.hu/en/software/before-you-arrive/)
 
 Seating is **first come, first served**, so early arrivals have more choice. If you have special needs (for example, a special chair due to back problems), let us know in advance.
+
+{{< callout icon="zap" >}}**Power outlets:** We can offer at most **two outlets per person**. If you need more, bring a power strip.{{< /callout >}}
 
 ---
 

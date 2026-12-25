@@ -1,15 +1,12 @@
-/* Filter game groups and non-server titles using native :has() state. */
-.cag-game-filters:has([value="free"]:checked) ~ .cag-game-group[data-group="paid"],
-.cag-game-filters:has([value="paid"]:checked) ~ .cag-game-group[data-group="free"],
-.cag-game-filters:has([name="lan-server"]:checked) ~ .cag-game-group:not(:has([data-lan-server="planned"])),
+.cag-program:has(.cag-game-filters [value="free"]:checked) .cag-game-group[data-group="paid"],
+.cag-program:has(.cag-game-filters [value="paid"]:checked) .cag-game-group[data-group="free"],
+.cag-program:has(.cag-game-filters [name="lan-server"]:checked) .cag-game-group:not(:has([data-lan-server="planned"])),
 .cag-game-filters:not(:has([name="lan-server"]:checked)) .cag-server-count,
 .cag-game-filters:has([name="lan-server"]:checked) .cag-price-count,
-.cag-game-filters:has([name="lan-server"]:checked) ~ .cag-game-group .cag-game-cards > [data-lan-server="not_planned"] {
+.cag-program:has(.cag-game-filters [name="lan-server"]:checked) .cag-game-cards > [data-lan-server="not_planned"] {
   display: none;
 }
 
 @supports not selector(:has(*)) {
-  .cag-game-filters {
-    display: none;
-  }
+  .cag-game-filters { display: none; }
 }

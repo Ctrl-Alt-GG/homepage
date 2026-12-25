@@ -25,11 +25,11 @@ summary: "Mit hozz a Ctrl-Alt-GG LAN-ra és mit hagyj otthon, hány konnektor ju
 {{< /card >}}
 {{< /features >}}
 
-{{< callout icon="zap" >}}**Áramforrás:** Résztvevőnként legfeljebb **két hálózati aljzatot** tudunk biztosítani. Ha több eszközt hozol, hozz elosztót is!{{< /callout >}}
-
 [Érkezés előtt: játékok, frissítések és szoftveres felkészülés](https://care.ctrl-alt-gg.hu/software/before-you-arrive/)
 
 Az ülőhelyeket **érkezési sorrendben** osztjuk ki, így akik korábban érkeznek, több hely közül választhatnak. Ha különleges igényed van (például gerincprobléma miatt speciális székre van szükséged), jelezd előre.
+
+{{< callout icon="zap" >}}**Áramforrás:** Résztvevőnként legfeljebb **két hálózati aljzatot** tudunk biztosítani. Ha több eszközt hozol, hozz elosztót is!{{< /callout >}}
 
 ---
 
