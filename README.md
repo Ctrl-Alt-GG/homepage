@@ -39,7 +39,7 @@ See [AGENTS.md](AGENTS.md) for contributor and agent conventions.
 
 ## Container & deployment
 
-CI builds `public/` once, verifies it with Playwright, deploys to Azure Static Web Apps, and packages the same artifact into `nginxinc/nginx-unprivileged:alpine-slim` on port `8080` for GHCR.
+CI builds `public/` once, verifies it with Playwright, deploys to Azure Static Web Apps, and packages the same artifact into `nginxinc/nginx-unprivileged:1` on port `8080` for GHCR.
 
 To test the production container locally after `npm run build`:
 
