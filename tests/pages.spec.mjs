@@ -89,6 +89,25 @@ for (const entry of publishedPages) {
   });
 }
 
+test('stacked text in game cards and organiser bios does not touch', async ({ page, prodSite }) => {
+  await prodSite.attach(page);
+  for (const [path, stack] of [
+    ['/program/', '[data-game] div:has(> p + p)'],
+    ['/aboutus/', '.cag-card-desc:has(> p + p)'],
+  ]) {
+    await page.goto(new URL(path, base).href);
+    const gaps = await page.locator(stack).evaluateAll((stacks) =>
+      stacks.flatMap(({ children }) =>
+        Array.from(children)
+          .slice(1)
+          .map((child, i) => child.getBoundingClientRect().top - children[i].getBoundingClientRect().bottom),
+      ),
+    );
+    expect(gaps.length, path).toBeGreaterThan(0);
+    expect(Math.min(...gaps), `Touching text at ${path}`).toBeGreaterThanOrEqual(4);
+  }
+});
+
 for (const route of new Set(publishedPages.map((p) => p.route))) {
   test(`translation structural parity for /${route}`, async ({ page, prodSite }) => {
     await prodSite.attach(page);

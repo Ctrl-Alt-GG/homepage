@@ -50,7 +50,7 @@
             <img class="{{ if $tournament }}mb-4 h-auto w-full rounded-card border border-border md:mb-0{{ else }}aspect-[460/215] h-auto w-full rounded-card border border-border object-cover{{ end }}" src="{{ .RelPermalink }}" alt="{{ $cover.alt }}" width="{{ .Width }}" height="{{ .Height }}" loading="lazy" decoding="async">
             {{- end }}
             <div class="flex min-w-0 flex-1 flex-col justify-between gap-2.5">
-              <div class="space-y-2">
+              <div class="flex flex-col gap-2">
                 <div class="flex flex-wrap items-baseline justify-between gap-2">
                   <h3 class="m-0 wrap-anywhere font-bold leading-tight tracking-tight {{ if $tournament }}text-2xl md:text-3xl{{ else }}text-lg sm:text-xl{{ end }}">{{ .name }}</h3>
                 </div>

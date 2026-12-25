@@ -461,6 +461,7 @@
   .cag-card-desc { margin-top: .6rem; line-height: 1.65; font-size: .95rem; color: var(--color-muted); }
   .cag-card-desc > :first-child { margin-top: 0; }
   .cag-card-desc > :last-child { margin-bottom: 0; }
+  .cag-card-desc > p + p { margin-top: .75rem; }
   .cag-card-desc ul { margin: 0; padding-left: 1.25rem; list-style: disc; }
   .cag-card-desc li + li { margin-top: .35rem; }
   .cag-features[data-layout="split"] .cag-card-desc,
