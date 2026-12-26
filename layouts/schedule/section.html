@@ -48,7 +48,7 @@
               {{- end }}
               <div class="min-w-0 basis-48 grow space-y-1">
                 <p class="cag-timeline__title m-0 leading-snug {{ if $highlight }}font-bold{{ else }}font-semibold{{ end }}">
-                  {{ if $highlight }}{{ partial "icon.html" (dict "name" "trophy" "class" "mr-1 inline size-5 text-amber-800 dark:text-amber-300") }}{{ end }}
+                  {{ if $highlight }}{{ partial "icon.html" (dict "name" "trophy" "class" "mr-1 inline size-5 text-amber-800 dark:text-amber-300" "page" $page) }}{{ end }}
                   {{ $title }}
                 </p>
                 {{- with $gameName }}<p class="cag-timeline__label m-0 text-sm font-medium">{{ . }}</p>{{ end -}}

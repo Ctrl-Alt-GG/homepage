@@ -1,4 +1,4 @@
-import PhotoSwipe from 'photoswipe';
+import params from '@params';
 import PhotoSwipeLightbox from 'photoswipe/lightbox';
 
 // Each gallery has its own slide order. Links without dimensions open normally.
@@ -7,7 +7,7 @@ for (const gallery of document.querySelectorAll('[data-cag-gallery], [data-cag-p
   const lightbox = new PhotoSwipeLightbox({
     gallery,
     children: 'a[data-pswp-width][data-pswp-height]',
-    pswpModule: PhotoSwipe,
+    pswpModule: () => import(params.pswpUrl),
     mainClass: 'cag-contrast-keep text-white [&_button:focus-visible]:-outline-offset-4',
     bgOpacity: 1,
     closeTitle: labels.close,

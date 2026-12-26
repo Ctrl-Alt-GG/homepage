@@ -1,12 +1,12 @@
-{{- /* Order, name, icon and brand colours of every supported platform. */ -}}
+{{- /* Order, name and icon of every supported social platform. */ -}}
 {{- $platforms := slice
-  (dict "id" "youtube"  "icon" "youtube"  "name" "YouTube"  "brand" "[--card-brand:#ff0000]" "fg" "text-white")
-  (dict "id" "twitch"   "icon" "twitch"   "name" "Twitch"   "brand" "[--card-brand:#9146ff]" "fg" "text-white")
-  (dict "id" "kick"     "icon" "kick"     "name" "Kick"     "brand" "[--card-brand:#53fc18]" "fg" "text-gray-950")
-  (dict "id" "facebook" "icon" "facebook" "name" "Facebook" "brand" "[--card-brand:#1877f2]" "fg" "text-white")
-  (dict "id" "discord"  "icon" "discord"  "name" "Discord"  "brand" "[--card-brand:#5865f2]" "fg" "text-white")
-  (dict "id" "x"        "icon" "x"        "name" "X"        "brand" "[--card-brand:#000000]" "fg" "text-white")
-  (dict "id" "steam"    "icon" "steam"    "name" "Steam"    "brand" "[--card-brand:#1b2838]" "fg" "text-white")
+  (dict "id" "youtube"  "icon" "youtube"  "name" "YouTube")
+  (dict "id" "twitch"   "icon" "twitch"   "name" "Twitch")
+  (dict "id" "kick"     "icon" "kick"     "name" "Kick")
+  (dict "id" "facebook" "icon" "facebook" "name" "Facebook")
+  (dict "id" "discord"  "icon" "discord"  "name" "Discord")
+  (dict "id" "x"        "icon" "x"        "name" "X")
+  (dict "id" "steam"    "icon" "steam"    "name" "Steam")
 -}}
 {{- $channels := slice -}}
 {{- range $platform := $platforms -}}

@@ -5,6 +5,12 @@ enableRobotsTXT: true
 
 disableKinds: ["taxonomy", "term"]
 
+# Processed derivatives are published explicitly via func/publish-image.html so
+# raw page-bundle originals never leak into public/.
+cascade:
+  - build:
+      publishResources: false
+
 # Keep the homepage feed. Only the recap section opts into RSS in its front matter.
 outputs:
   home: ["html", "rss"]
@@ -50,17 +56,16 @@ module:
       target: assets/css/maplibre-gl.css
     - source: static
       target: static
-    # Keep conventional icon URLs working and let the page and manifest link
-    # to fingerprinted copies whenever the artwork changes.
+    # Keep conventional root icon URLs working and let the page link to
+    # fingerprinted copies whenever the artwork changes.
     - source: static
       target: assets/icons/site
       files:
         - "favicon.ico"
         - "favicon.svg"
         - "apple-touch-icon.png"
-        - "web-app-manifest-*.png"
     - source: node_modules/maplibre-gl/dist
-      target: static/vendor/maplibre-gl-6.7.0
+      target: assets/vendor/maplibre-gl-6.7.0
       files:
         - "maplibre-gl.mjs"
         - "maplibre-gl-shared.mjs"

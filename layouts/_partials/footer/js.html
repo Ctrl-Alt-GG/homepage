@@ -7,13 +7,24 @@
   {{- partial "footer/deferred.html" "js/cag-email.js" }}
 {{- end }}
 {{- if or ($page.HasShortcode "cag/gallery") ($page.HasShortcode "cag/polaroid") }}
-  {{- partial "footer/deferred.html" "js/cag-lightbox.js" }}
+  {{- $pswpCore := resources.Get "js/photoswipe-core.js" | js.Build (dict "format" "esm" "minify" (not hugo.IsDevelopment)) -}}
+  {{- if not hugo.IsDevelopment }}{{ $pswpCore = $pswpCore | fingerprint }}{{ end -}}
+  {{- $lightbox := resources.Get "js/cag-lightbox.js" | js.Build (dict "format" "esm" "minify" (not hugo.IsDevelopment) "params" (dict "pswpUrl" $pswpCore.RelPermalink)) -}}
+  {{- if hugo.IsDevelopment }}
+    <script type="module" src="{{ $lightbox.RelPermalink }}"></script>
+  {{- else }}
+    {{- with $lightbox | fingerprint }}
+      <script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
+    {{- end }}
+  {{- end }}
 {{- end }}
 {{ partial "schema.html" $page }}
 
 {{- if eq $page.Section "location" }}
+  {{- range resources.Match "vendor/maplibre-gl-6.7.0/*" }}{{ .Publish }}{{ end -}}
+  {{- $mapModule := resources.Get "vendor/maplibre-gl-6.7.0/maplibre-gl.mjs" -}}
   {{- $mapParams := dict
-        "moduleUrl" ("vendor/maplibre-gl-6.7.0/maplibre-gl.mjs" | relURL)
+        "moduleUrl" $mapModule.RelPermalink
         "style" "https://tiles.openfreemap.org/styles/positron"
         "markerColor" "#dd2525"
         "locale" (dict

@@ -15,7 +15,7 @@ If you have any further questions about the event, the easiest way is to reach o
 
 You can also reach us {{< cag/email address="szervezok@ctrl-alt-gg.hu" >}}by email.{{< /cag/email >}}
 
-{{< features heading="Meet..." id="meet" variant="columns" >}}
+{{< features heading="Meet..." id="meet" >}}
 {{< card title="FiNT" id="fint" >}}
 I'm FiNT with nearly 20 years of Counter-Strike experience (though it doesn't really show in my skill level). I've played all generations of the game, had my own clan, managed servers, and built communities. I follow the competitive scene too, always have a Twitch stream running in the background. Besides shooting, I love racing games. Trackmania is a favourite, and I used to compete in the Dirt series.
 

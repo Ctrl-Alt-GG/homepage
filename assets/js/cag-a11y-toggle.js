@@ -42,6 +42,10 @@ contrast?.addEventListener('click', () => {
 })
 
 theme?.addEventListener('click', () => {
+  if (highContrast) {
+    highContrast = false
+    remember('cag-theme', null)
+  }
   scheme = schemes[(schemes.indexOf(scheme) + 1) % schemes.length]
   remember('cag-color-scheme', scheme === 'auto' ? null : scheme)
   applyTheme()

@@ -51,7 +51,8 @@ const DEFAULT_MIMES = {
 
 export function buildSite(root, { append = '', frontMatter = '', cag, drafts = false, failure } = {}) {
   const dist = join(root, 'site');
-  const args = ['--destination', dist, '--printI18nWarnings', '--environment', 'production', '--minify'];
+  const args = ['--destination', dist, '--printI18nWarnings', '--environment', 'production'];
+  if (!failure) args.push('--minify');
   if (drafts) args.push('--buildDrafts');
   if (cag) {
     const file = join(root, 'config.json');

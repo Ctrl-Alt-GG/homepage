@@ -11,7 +11,7 @@ resources:
 
 ## Mit hozz és mit ne
 
-{{< features variant="columns" >}}
+{{< features >}}
 {{< card title="Hozd el" id="-hozd-el" icon="circle-check" tone="positive" >}}
 - Saját **gaming PC** (asztali vagy laptop)
 - **Monitor**, ha asztali gépet hozol

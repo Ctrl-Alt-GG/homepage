@@ -7,10 +7,14 @@
     class  (optional): space-separated CSS classes applied to <svg>.
     label  (optional): accessible name; when set, renders role="img"
                        aria-label; otherwise the icon is aria-hidden.
+    page   (optional): current Page; when set, registers the icon once in a
+                       page-level <symbol> sprite (icon-sprite.html) and emits
+                       a lightweight <use> reference.
 */ -}}
 {{- $name := .name -}}
 {{- $class := .class | default "" | htmlEscape -}}
 {{- $label := .label | default "" | htmlEscape -}}
+{{- $page := .page -}}
 
 {{- $res := or (resources.Get (printf "icons/%s.svg" $name)) (resources.Get (printf "icons/lucide/%s.svg" $name)) (resources.Get (printf "icons/brands/%s.svg" $name)) -}}
 {{- if not $res -}}
@@ -35,5 +39,18 @@
   {{- $attrs = $attrs | append `aria-hidden="true" focusable="false"` -}}
 {{- end -}}
 
-{{- $finalTag := replace $cleanTag "<svg" (printf "<svg %s" (delimit $attrs " ")) 1 -}}
-{{- replace $svg $openTag $finalTag 1 | safeHTML -}}
+{{- if $page -}}
+  {{- $id := printf "cag-icon-%s" (replace $name "/" "-") -}}
+  {{- $symbols := $page.Store.Get "iconSymbols" | default dict -}}
+  {{- if not (isset $symbols $id) -}}
+    {{- $symTag := replace $cleanTag "<svg" (printf `<symbol id="%s"` $id) 1 | replaceRE `\s+xmlns="[^"]*"` "" -}}
+    {{- $inner := replaceRE `(?s)^.*?<svg[^>]*>(.*)</svg>.*$` "$1" $svg -}}
+    {{- $page.Store.Set "iconSymbols" (merge $symbols (dict $id (printf "%s%s</symbol>" $symTag $inner))) -}}
+  {{- end -}}
+  {{- $viewBox := index (findRE `viewBox="[^"]*"` $cleanTag 1) 0 | default "" -}}
+  {{- with $viewBox }}{{ $attrs = $attrs | append . }}{{ end -}}
+  {{- printf `<svg %s><use href="#%s"></use></svg>` (delimit $attrs " ") $id | safeHTML -}}
+{{- else -}}
+  {{- $finalTag := replace $cleanTag "<svg" (printf "<svg %s" (delimit $attrs " ")) 1 -}}
+  {{- replace $svg $openTag $finalTag 1 | safeHTML -}}
+{{- end -}}

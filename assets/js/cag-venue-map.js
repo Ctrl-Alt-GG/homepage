@@ -18,14 +18,14 @@ function hasWebGL2() {
 
 function buildPopupNode(venue, entrance) {
   const box = document.createElement('div')
-  box.className = 'text-xs leading-snug text-gray-900'
+  box.className = 'cag-map-popup'
   const title = document.createElement('strong')
   title.className = 'block font-bold'
   title.textContent = venue
   box.append(title)
   if (entrance) {
     const note = document.createElement('span')
-    note.className = 'mt-0.5 block text-gray-700'
+    note.className = 'cag-map-popup__note'
     note.textContent = entrance
     box.append(note)
   }

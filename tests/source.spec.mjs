@@ -32,6 +32,13 @@ test('content has bilingual titles, summaries, unique weights and matching front
 
   const keySets = languages.map((lang) => Object.keys(parse(readFileSync(`i18n/${lang}.yaml`, 'utf8'))).sort());
   for (const keys of keySets) expect(keys).toEqual(keySets[0]);
+
+  const sourceCorpus = globSync('{layouts,assets,content}/**/*.{html,js,md}')
+    .map((file) => readFileSync(file, 'utf8'))
+    .join('\n');
+  const dynamicI18n = /^(transit_mode_|text_size_(decrease|reset|increase)|game_view_on_|games_(free|paid)_heading|countdown_unit_)/;
+  const unusedKeys = keySets[0].filter((key) => !dynamicI18n.test(key) && !sourceCorpus.includes(key));
+  expect(unusedKeys, 'Unused i18n keys').toEqual([]);
 });
 
 test('Markdown checker permits code/autolinks/shortcodes and rejects raw HTML', () => {
@@ -106,12 +113,13 @@ test('vendor paths match the exact package versions they publish', () => {
   const { dependencies } = JSON.parse(readFileSync('package.json', 'utf8'));
   const published = new Set();
   for (const { source, target } of config.module.mounts) {
-    if (!target.startsWith('static/vendor/')) continue;
+    const match = target.match(/^(?:static|assets)\/vendor\/(.+)$/);
+    if (!match) continue;
     const name = source.match(/^node_modules\/((?:@[^/]+\/)?[^/]+)/)[1];
     const { version } = JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8'));
     expect(dependencies[name], `package.json must pin ${name} exactly`).toBe(version);
     expect(target.endsWith(`-${version}`), `hugo.yaml must mount ${name} ${version}, not ${target}`).toBe(true);
-    published.add(target.slice('static/vendor/'.length));
+    published.add(match[1]);
   }
   expect(published.size).toBeGreaterThan(0);
 

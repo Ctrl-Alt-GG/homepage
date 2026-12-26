@@ -1,8 +1,9 @@
 {{- $page := .page -}}
 {{- $description := .description -}}
 {{- $title := $page.Title | default site.Title | markdownify | plainify | htmlUnescape -}}
-{{- $share := partial "func/share-image.html" $page -}}
 {{- $isRecap := and (eq $page.Section "recap") (eq $page.Kind "page") -}}
+{{- $shareKey := cond (or $isRecap (isset $page.Params "images")) $page.RelPermalink site.Language.Name -}}
+{{- $share := partialCached "func/share-image.html" $page $shareKey -}}
 
 <meta property="og:type" content="{{ cond $isRecap "article" "website" }}">
 <meta property="og:site_name" content="{{ site.Title | markdownify | plainify | htmlUnescape }}">

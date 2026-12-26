@@ -1,12 +1,8 @@
 {{- /*
   Section of card shortcodes. Optional heading renders an h2, with a permalink when id is set.
-  variant accepts "" (default feature grid), "columns" (two-column card grid),
-  or "split" (venue map and parking alongside transit stops).
-  Usage: {{< features heading="Getting there" >}} ... {{< /features >}}
+  Usage: {{< features heading="Why you should come" >}} ... {{< /features >}}
 */ -}}
-{{- $variant := .Get "variant" | default "" -}}
-{{- if not (in (slice "" "columns" "split") $variant) }}{{ errorf "features: invalid variant %q at %s" $variant .Position }}{{ end -}}
-<section class="cag-features not-prose{{ with .Get "class" }} {{ . }}{{ end }}"{{ with $variant }} data-layout="{{ . }}"{{ end }}>
+<section class="cag-features not-prose{{ with .Get "class" }} {{ . }}{{ end }}">
   {{- with .Get "heading" }}
     {{- $id := $.Get "id" }}
     <h2{{ with $id }} id="{{ . }}"{{ end }}>

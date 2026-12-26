@@ -15,7 +15,7 @@ Ha bármi további kérdésed merül fel a rendezvénnyel kapcsolatban, a legegy
 
 Emellett elérsz minket {{< cag/email address="szervezok@ctrl-alt-gg.hu" >}}emailen is.{{< /cag/email >}}
 
-{{< features heading="Ismerd meg..." id="ismerd-meg" variant="columns" >}}
+{{< features heading="Ismerd meg..." id="ismerd-meg" >}}
 {{< card title="FiNTet" id="fintet" >}}
 FiNT vagyok, közel 20 év Counter-Strike tapasztalattal (mondjuk ez nem látszódik a skillemen). A játék összes generációjával játszottam, volt saját alapítású klánom, szervert menedzseltem, közösséget építettem. A kompetitív szcénát is követem, a háttérben mindig pörög egy Twitch stream. A lövöldözésen kívül imádom az autós játékokat, a Trackmania nagy kedvenc, korábban pedig a Dirt sorozatban versenyeztem.
 

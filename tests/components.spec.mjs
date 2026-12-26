@@ -108,7 +108,7 @@ test('gallery proportional rows, standalone hints, static files and SVGs', async
   await expect(standalone).toHaveAttribute('sizes', '123px');
   await expect(standalone).toHaveAttribute('srcset', '/apple-touch-icon.png 320w');
   await expect(standalone).toHaveAttribute('title', 'Title');
-  await expect(page.getByAltText('Vector logo')).toHaveAttribute('src', '/img/new_logo_long.svg');
+  await expect(page.getByAltText('Vector logo')).toHaveAttribute('src', /^\/images\/img\/new_logo_long\.[0-9a-f]{64}\.svg$/);
 
   await page.setViewportSize({ width: 375, height: 812 });
   const single = galleries.nth(2);

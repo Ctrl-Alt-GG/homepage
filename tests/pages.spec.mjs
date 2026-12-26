@@ -20,7 +20,7 @@ const publishedPages = pages.filter(({ data }) => !data.draft);
 
 test('shipped assets strip photo metadata, omit originals and keep Azure/nginx headers aligned', async ({ prodSite }) => {
   const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
-  const originals = new Set(globSync('content/recap/**/*.{jpg,jpeg,png,webp,avif}').map(digest));
+  const originals = new Set(globSync('content/**/*.{jpg,jpeg,png,webp,avif}').map(digest));
 
   for (const file of prodSite.files) {
     if (!/\.(jpe?g|png|webp|avif)$/i.test(file)) continue;

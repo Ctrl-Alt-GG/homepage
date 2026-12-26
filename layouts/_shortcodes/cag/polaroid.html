@@ -12,12 +12,12 @@
 {{- $side := .Get "side" | default "left" -}}
 {{- $tilt := .Get "tilt" | default "left" -}}
 <div class="cag-polaroid mx-auto my-8 flex max-w-4xl flex-col items-center gap-6 sm:gap-8{{ if eq $side "right" }} sm:flex-row-reverse{{ else }} sm:flex-row{{ end }}{{ with .Get "class" }} {{ . }}{{ end }}">
-  <figure class="cag-polaroid-print not-prose @container relative m-0 w-60 max-w-[90%] shrink-0 self-center bg-white shadow-lg ring-1 ring-black/10 motion-safe:transition-transform hover:rotate-0 has-[a:focus-visible]:rotate-0 sm:w-72 lg:w-80 {{ if eq $tilt "right" }}rotate-2{{ else }}-rotate-2{{ end }}"
+  <figure class="cag-polaroid-print not-prose @container relative m-0 w-60 max-w-[90%] shrink-0 self-center shadow-lg ring-1 ring-black/10 motion-safe:transition-transform hover:rotate-0 has-[a:focus-visible]:rotate-0 sm:w-72 lg:w-80 {{ if eq $tilt "right" }}rotate-2{{ else }}-rotate-2{{ end }}"
           data-cag-polaroid
           data-label="{{ i18n "polaroid_viewer_aria" }}" data-close="{{ i18n "polaroid_viewer_close" }}"
           data-zoom="{{ i18n "gallery_viewer_zoom" }}" data-error="{{ i18n "gallery_viewer_error" }}">
     <div class="px-[5.11%] pt-[5.68%]">
-      <a class="cag-polaroid-link block cursor-zoom-in text-neutral-900 after:absolute after:inset-0" href="{{ $printFull.RelPermalink }}"
+      <a class="cag-polaroid-link block cursor-zoom-in after:absolute after:inset-0" href="{{ $printFull.RelPermalink }}"
          data-pswp-width="{{ $printFull.Width }}" data-pswp-height="{{ $printFull.Height }}" data-responsive>
         <img class="block aspect-[79/77] w-full object-cover" src="{{ $print.RelPermalink }}"
              srcset="{{ $print.RelPermalink }} 320w, {{ $print2x.RelPermalink }} 640w"
@@ -26,7 +26,7 @@
              alt="{{ $alt }}" loading="lazy" decoding="async">
         <span class="sr-only"> {{ i18n "image_open_full" }}</span>
       </a>
-      <figcaption class="cag-polaroid-caption flex aspect-[79/25] w-full items-center justify-center text-center text-[max(0.75rem,calc(5.4cqw_-_0.26rem))] font-medium leading-tight tracking-wide text-neutral-600">{{ .Get "caption" }}</figcaption>
+      <figcaption class="cag-polaroid-caption flex aspect-[79/25] w-full items-center justify-center text-center text-[max(0.75rem,calc(5.4cqw_-_0.26rem))] font-medium leading-tight tracking-wide">{{ .Get "caption" }}</figcaption>
     </div>
   </figure>
   <div class="cag-polaroid-body flex-1 self-center">

@@ -1,11 +1,10 @@
-{{- /* Shared external link for social channels and map providers. */ -}}
-<a class="cag-link-card not-prose flex min-w-0 grow basis-60 items-center gap-3.5 rounded-card border border-border bg-surface-card px-4 py-3 text-on-surface no-underline transition-colors hover:border-link {{ .brand }}"
+{{- /* External navigation card for map providers. */ -}}
+<a class="cag-link-card not-prose flex min-w-0 grow basis-60 items-center gap-3.5 rounded-card border border-border bg-surface-card px-4 py-3 text-on-surface no-underline transition-colors hover:border-link"
    href="{{ .href }}"{{ if .newTab }} target="_blank" rel="external noopener noreferrer"{{ else }} rel="external"{{ end }}>
   <span class="flex size-9 shrink-0 items-center justify-center rounded-md {{ .tile }}" aria-hidden="true">{{ .icon | safeHTML }}</span>
   <span class="min-w-0 wrap-anywhere leading-snug">
     <span class="block text-xs font-medium text-muted">{{ .caption }}</span>
     <strong class="block text-sm font-semibold">{{ .handle }}</strong>
-    {{ with .desc }}<span class="block text-xs text-muted">{{ . }}</span>{{ end }}
     {{ if .newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}
   </span>
 </a>

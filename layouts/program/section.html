@@ -35,12 +35,12 @@
               {{- if $tournament }}
               <p class="cag-game-tags">
                 <span class="cag-game-tag cag-game-tag--tournament">
-                  {{ partial "icon.html" (dict "name" "trophy" "class" "size-3.5 shrink-0") }}
+                  {{ partial "icon.html" (dict "name" "trophy" "class" "size-3.5 shrink-0" "page" $page) }}
                   {{ i18n "game_tournament_planned" }}
                 </span>
                 {{- if $server }}
                 <span class="cag-game-tag">
-                  {{ partial "icon.html" (dict "name" "server" "class" "size-3.5 shrink-0") }}
+                  {{ partial "icon.html" (dict "name" "server" "class" "size-3.5 shrink-0" "page" $page) }}
                   {{ i18n "game_lan_server_planned" }}
                 </span>
                 {{- end }}
@@ -52,15 +52,15 @@
               {{- if and (not $tournament) $server }}
               <p class="cag-game-tags">
                 <span class="cag-game-tag">
-                  {{ partial "icon.html" (dict "name" "server" "class" "size-3.5 shrink-0") }}
+                  {{ partial "icon.html" (dict "name" "server" "class" "size-3.5 shrink-0" "page" $page) }}
                   {{ i18n "game_lan_server_planned" }}
                 </span>
               </p>
               {{- end }}
               <a class="cag-game-link" href="{{ .store.url }}"{{ with $store.rel }} rel="{{ . }}"{{ end }}{{ if $store.newTab }} target="_blank"{{ end }}>
-                {{ partial "icon.html" (dict "name" $storeIcon "class" "size-4 shrink-0") }}
+                {{ partial "icon.html" (dict "name" $storeIcon "class" "size-4 shrink-0" "page" $page) }}
                 {{ i18n (printf "game_view_on_%s" .store.via) }}<span class="sr-only">: {{ .name }}{{ if $store.newTab }} ({{ i18n "opens_new_tab" }}){{ end }}</span>
-                {{- if ne $storeIcon "external-link" }}{{ partial "icon.html" (dict "name" "external-link" "class" "size-3.5 shrink-0 opacity-75") }}{{ end -}}
+                {{- if ne $storeIcon "external-link" }}{{ partial "icon.html" (dict "name" "external-link" "class" "size-3.5 shrink-0 opacity-75" "page" $page) }}{{ end -}}
               </a>
             </div>
           </li>

@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests',
   fullyParallel: true,
-  workers: 2,
+  workers: process.env.CI ? 2 : undefined,
   preserveOutput: 'failures-only',
   reporter: process.env.GITHUB_ACTIONS ? [['github'], ['dot']] : 'list',
   forbidOnly: Boolean(process.env.CI || process.env.GITHUB_ACTIONS),

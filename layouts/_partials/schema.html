@@ -10,7 +10,7 @@
         "isAccessibleForFree" true
         "publisher" (dict "@type" "Organization" "name" (site.Title | markdownify | plainify | htmlUnescape) "url" site.Home.Permalink)
   -}}
-  {{- with partial "func/share-image.html" $page -}}
+  {{- with partialCached "func/share-image.html" $page $page.RelPermalink -}}
     {{- $schema = merge $schema (dict "image" .image.Permalink) -}}
   {{- end -}}
   {{- with $page.PublishDate -}}

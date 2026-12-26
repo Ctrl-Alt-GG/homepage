@@ -1,8 +1,7 @@
-{{- $footerLogo := replace (resources.Get "img/new_logo_long.svg").Content ` id="cag-logo-svg"` "" -}}
 <footer class="cag-band cag-site-footer cag-s9">
   <div class="cag-lane cag-footer-brand">
     <a class="cag-logo cag-logo--footer min-w-0" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} {{ site.Params.cag.site.description }}">
-      {{ $footerLogo | safeHTML }}
+      {{ (resources.Get "img/new_logo_long.svg").Content | safeHTML }}
       <span class="cag-logo-tagline" aria-hidden="true">{{ site.Params.cag.site.description }}</span>
     </a>
     <p class="cag-footer-copy">{{ site.Copyright }}</p>
@@ -15,7 +14,7 @@
         {{- range . }}
           {{- $link := partial "func/link-target.html" (dict "page" $ "url" .url) }}
           <li><a href="{{ .url }}" rel="{{ $link.rel }}"{{ if $link.newTab }} target="_blank"{{ end }}>
-            {{ partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4 shrink-0") }}
+            {{ partial "icon.html" (dict "name" (printf "brands/%s" .icon) "class" "size-4 shrink-0" "page" $) }}
             <span>{{ .name }}{{ if $link.newTab }}<span class="sr-only"> ({{ i18n "opens_new_tab" }})</span>{{ end }}</span>
           </a></li>
         {{- end }}

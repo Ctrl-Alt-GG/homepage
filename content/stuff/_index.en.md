@@ -11,7 +11,7 @@ resources:
 
 ## What to bring and what not to
 
-{{< features variant="columns" >}}
+{{< features >}}
 {{< card title="Bring" id="-bring" icon="circle-check" tone="positive" >}}
 - Your **gaming PC** (desktop or laptop)
 - **A monitor**, if you are bringing a desktop computer

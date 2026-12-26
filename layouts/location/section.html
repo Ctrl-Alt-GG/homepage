@@ -5,11 +5,11 @@
 {{- $entrance := index $venue.entrance $lang | $page.RenderString -}}
 {{- $modes := dict
   "bus"       (dict "file" "icons/pictograms/bkk-bus-official.svg"       "colour" "bg-sky-800 text-white")
-  "night-bus" (dict "file" "icons/pictograms/bkk-night-bus-official.svg" "colour" "bg-gray-950 text-white")
-  "tram"      (dict "file" "icons/pictograms/bkk-tram-official.svg"      "colour" "bg-yellow-300 text-gray-950")
+  "night-bus" (dict "file" "icons/pictograms/bkk-night-bus-official.svg" "colour" "bg-black text-white")
+  "tram"      (dict "file" "icons/pictograms/bkk-tram-official.svg"      "colour" "bg-yellow-300 text-black")
   "hev"       (dict "file" "icons/pictograms/bkk-hev-official.svg"       "colour" "bg-purple-800 text-white")
-  "volan"     (dict "file" "icons/pictograms/bkk-volan-official.svg"     "colour" "bg-amber-400 text-gray-950")
-  "bubi"      (dict "file" "icons/pictograms/bkk-bubi-official.png"      "colour" "bg-lime-400 text-gray-950")
+  "volan"     (dict "file" "icons/pictograms/bkk-volan-official.svg"     "colour" "bg-amber-400 text-black")
+  "bubi"      (dict "file" "icons/pictograms/bkk-bubi-official.png"      "colour" "bg-lime-400 text-black")
 -}}
 {{- $mapLinks := slice
   (dict "href" $venue.maps.google "name" "Google Maps" "file" "icons/pictograms/google-maps-official.svg")

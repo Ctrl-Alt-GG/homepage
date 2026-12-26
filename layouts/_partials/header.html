@@ -7,7 +7,7 @@
   <a href="#cag-page-title" class="cag-skip-link sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-card focus:bg-surface focus:px-4 focus:py-3 focus:font-semibold focus:text-on-surface focus:shadow-lg">{{ i18n "skip_to_content" }}</a>
   <div class="cag-header-top">
     <a class="cag-logo min-w-0" href="{{ site.Home.RelPermalink }}" aria-label="{{ site.Title }} {{ site.Params.cag.site.description }}">
-      {{ (resources.Get "img/new_logo_long.svg").Content | safeHTML }}
+      {{ replace (resources.Get "img/new_logo_long.svg").Content "<svg" `<svg id="cag-logo-svg"` 1 | safeHTML }}
       <span class="cag-logo-tagline" aria-hidden="true">{{ site.Params.cag.site.description }}</span>
     </a>
   </div>

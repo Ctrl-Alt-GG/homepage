@@ -27,10 +27,6 @@
     </h3>
   </div>
   <div class="cag-card-desc">
-    {{- if and .Parent (eq (.Parent.Get "variant") "split") }}
-      {{ .Inner }}
-    {{- else }}
-      {{ .Inner | .Page.RenderString }}
-    {{- end }}
+    {{ .Inner | .Page.RenderString }}
   </div>
 {{ if $href }}</a>{{ else }}</div>{{ end }}

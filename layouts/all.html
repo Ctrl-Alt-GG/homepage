@@ -1,27 +1,16 @@
 {{ define "main" }}
-{{- $page := . -}}
-{{- $photo := index (dict "stuff" "desk.webp" "aboutus" "crimping.webp") .Section -}}
 <main id="cag-main" aria-labelledby="cag-page-title">
   <article id="cag-page" class="cag-{{ .Section | default .Type }}">
-    <section class="cag-first{{ if $photo }} cag-first--split{{ end }} cag-s0">
+    <section class="cag-first cag-s0">
       <div class="cag-first-copy not-prose">
         <h1 id="cag-page-title" class="cag-title" tabindex="-1">{{ .Title }}</h1>
         {{- with .Summary }}<p class="cag-lead">{{ . }}</p>{{ end -}}
       </div>
-      {{- with $photo }}
-      <div class="cag-first-media">
-        {{ partial "page-photo.html" (dict "page" $page "src" .) }}
-      </div>
-      {{- end }}
     </section>
-    {{- if $photo }}
-    <div id="cag-page-content" class="prose max-w-none">{{ .Content }}</div>
-    {{- else }}
     <section class="cag-band cag-s2">
       <div class="cag-lane" aria-hidden="true"></div>
       <div id="cag-page-content" class="cag-band-body prose max-w-none">{{ .Content }}</div>
     </section>
-    {{- end }}
   </article>
 </main>
 {{ end }}
