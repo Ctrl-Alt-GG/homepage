@@ -1,31 +1,23 @@
 {{- $page := . -}}
+
 {
   "name": "{{ site.Title | markdownify | plainify | htmlUnescape }}",
   "short_name": "{{ site.Title | markdownify | plainify | htmlUnescape }}",
-  "description": "{{ site.Params.description | markdownify | plainify | htmlUnescape }}",
-  "lang": "{{ site.Language.Locale }}",
-  "start_url": "{{ site.Home.RelPermalink }}",
   "icons": [
     {
-      "src": "{{ (resources.Get `icons/site/web-app-manifest-192x192.png` | fingerprint).RelPermalink }}",
+      "src": "/web-app-manifest-192x192.png",
       "sizes": "192x192",
       "type": "image/png",
-      "purpose": "any"
+      "purpose": "maskable"
     },
     {
-      "src": "{{ (resources.Get `icons/site/web-app-manifest-512x512.png` | fingerprint).RelPermalink }}",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "{{ (resources.Get `icons/site/web-app-manifest-maskable-512x512.png` | fingerprint).RelPermalink }}",
+      "src": "/web-app-manifest-512x512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "theme_color": "{{ $page.Param `cag.site.color` | default `#aa0000` }}",
-  "background_color": "#ffffff",
+  "theme_color": "{{ $page.Param `cag.site.color` | default `#0d6efd` }}",
+  "background_color": "{{ $page.Param `cag.site.color` | default `#0d6efd` }}",
   "display": "standalone"
 }

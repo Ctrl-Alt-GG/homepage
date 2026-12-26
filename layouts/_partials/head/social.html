@@ -1,9 +1,18 @@
+{{- /*
+  Open Graph and Twitter card tags. Written here instead of Hugo's internal
+  templates so the description and the image resolve exactly like the
+  <meta name="description"> in head.html: see func/page-description.html and
+  func/share-image.html. The internal templates fell back to a body excerpt.
+
+  Params (dict keys):
+    page        (required): the page being rendered.
+    description (required): its resolved description.
+*/ -}}
 {{- $page := .page -}}
 {{- $description := .description -}}
 {{- $title := $page.Title | default site.Title | markdownify | plainify | htmlUnescape -}}
+{{- $share := partial "func/share-image.html" $page -}}
 {{- $isRecap := and (eq $page.Section "recap") (eq $page.Kind "page") -}}
-{{- $shareKey := cond (or $isRecap (isset $page.Params "images")) $page.RelPermalink site.Language.Name -}}
-{{- $share := partialCached "func/share-image.html" $page $shareKey -}}
 
 <meta property="og:type" content="{{ cond $isRecap "article" "website" }}">
 <meta property="og:site_name" content="{{ site.Title | markdownify | plainify | htmlUnescape }}">
@@ -12,9 +21,9 @@
 <meta property="og:description" content="{{ . }}">
 {{- end }}
 <meta property="og:url" content="{{ $page.Permalink }}">
-<meta property="og:locale" content="{{ site.Params.ogLocale }}">
+<meta property="og:locale" content="{{ partial "func/og-locale.html" site.Language.Locale }}">
 {{- range $page.Translations }}
-<meta property="og:locale:alternate" content="{{ .Language.Params.ogLocale }}">
+<meta property="og:locale:alternate" content="{{ partial "func/og-locale.html" .Language.Locale }}">
 {{- end }}
 {{- with $share }}
 <meta property="og:image" content="{{ .image.Permalink }}">

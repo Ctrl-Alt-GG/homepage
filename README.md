@@ -1,51 +1,93 @@
-# Ctrl-Alt-GG homepage
+# Ctrl-Alt-GG Homepage
 
-[Ctrl-Alt-GG](https://www.ctrl-alt-gg.hu/) is a LAN party among friends. This is the public site in Hungarian and British English. Visitors can browse games, check practical details, and read recaps of previous LANs. [Care](https://care.ctrl-alt-gg.hu/) hosts the technical guides.
+The brand homepage of the [Ctrl-Alt-GG](https://ctrl-alt-gg.hu) LAN community: program, location, FAQ, recap, games, and about. Bilingual (Hungarian / English). Live at <https://www.ctrl-alt-gg.hu/>.
 
-## Run locally
+This is the marketing front door: it tells people what Ctrl-Alt-GG is, where it happens, and what they can expect. Content is composed out of a small shortcode library so most updates stay in Markdown.
 
-Install Node `24` (`.nvmrc`) and Hugo `0.172.3` (matching `.devcontainer/devcontainer.json` and CI). The dev container installs both tools and Playwright's headless Chromium automatically.
+## Stack
 
-```sh
+Hugo + Tailwind CSS v4 + Node.js, deployed to Azure Static Web Apps.
+
+Tool versions and build commands are pinned in the repo, so don't copy them into docs. Read them from:
+
+- `.nvmrc` and `engines.node` in `package.json`: Node.js version
+- `scripts` in `package.json`: dev and build commands
+- `.github/workflows/`: CI/deployment build environment and command order
+
+## Local development
+
+Use a Node.js version compatible with `.nvmrc` (install with `nvm use`), then run:
+
+```bash
 nvm use
 npm ci
-npx playwright install --with-deps --only-shell chromium
 npm run dev
 ```
 
-Open <http://localhost:1313/> or <http://localhost:1313/en/>. The first build needs internet access to download game covers into Hugo's cache. To preview unpublished draft sections (`/location/`, `/schedule/`), run `npm run dev -- --buildDrafts`.
+The site is served at <http://localhost:1313/>, and Hugo rebuilds the Tailwind stylesheet as you edit.
 
-## Verify a change
+The build fetches every game cover at build time via `resources.GetRemote` (see `data/games.yaml`), and fails if one cannot be fetched. Hugo caches the downloads, so the first build is the slow one. Both `resources/` and the cache are git-ignored.
 
-Run `bash scripts/check.sh` or `npm run check:all` for the full suite. For a direct `npx playwright test` run, build the production site first with `npm run build`.
+## Build
 
-| Command | What it does |
-|---|---|
-| `npm run build` | Writes a clean, minified production build to `public/`. |
-| `npm run check` | Validates source files and `schemas/*.schema.json`, then runs Playwright desktop, accessibility (`axe-core`), and mobile no-JS tests against `public/`. |
-| `npm run check:drafts` | Builds with drafts in an isolated directory. Tests Location and Schedule even after publication, plus any other drafts. |
-| `npm test` | Runs Playwright source/schema/template contract tests and isolated Hugo component fixtures. |
-| `npm run check:covers` | Probes and decodes every upstream game cover URL in parallel without using Hugo's cache. |
+```bash
+npm run build
+```
+
+Runs Hugo, which also builds the stylesheet, and writes the site to `public/`.
+
+```bash
+npm run check         # checks public/: links, images, 404 page, language parity, drafts, descriptions,
+                      # and the source: HTML in content Markdown, banned characters, styling outside Tailwind
+npm run check:drafts  # builds the drafts in memory and fails on missing translations
+npm run check:all     # the production build, both checks above and the template tests, as one run
+```
+
+CI runs the first two after every build, before anything is deployed.
 
 ## Project layout
 
-- `content/` - Bilingual Markdown pages (`_index.md` / `_index.en.md`) and recap episode bundles (`content/recap/<episode>/`).
-- `data/` & `schemas/` - Structured data for [games.yaml](data/games.yaml), [schedule.yaml](data/schedule.yaml), and [venue.yaml](data/venue.yaml), validated via Ajv against JSON Schemas.
-- `layouts/` - Hugo page/section layouts (`home.html`, `program/`, `recap/`, `location/`, `schedule/`), partials (`_partials/`), and inline shortcodes (`_shortcodes/`).
-- `assets/` - Tailwind CSS v4 tokens and styles in [main.css](assets/css/main.css), client scripts (`js/`), and brand/pictogram icons. UI icons come from `lucide-static` and brand icons from `simple-icons`.
-- `tests/` - Playwright test suite organized into `source`, `site`, `mobile-no-js`, `drafts`, and `components` projects ([playwright.config.mjs](playwright.config.mjs)).
+- `content/`: top-level marketing pages and sections (about, location, program, Q&A, recap, stuff). Each user-facing page ships in both `<slug>.md` (Hungarian) and `<slug>.en.md` (English).
+- `data/games.yaml`: the games on the Games page and their covers. Each slug has the artwork's source URL (`image`), fetched at build time, and its alt text in both languages; a listed game also has its card's name, description, store link and plans for the next LAN. `{{< game-cards group="free" >}}` renders a group of them, and `schedule-entry` takes a slug for its artwork.
+- [`layouts/_shortcodes/`](layouts/_shortcodes/) contains the templates that define the parameters and inner content for each shortcode.
+- `layouts/baseof.html`, `all.html` and `404.html`: the page frame, every page's content and the not-found page. `layouts/_partials/` holds the reusable fragments (`head/`, `footer/`, `func/`).
+- `assets/css/main.css`: Tailwind v4 setup and design tokens only; all styling is utility classes in the templates. Hugo compiles it on every build (`layouts/_partials/head/css.html`).
+- `i18n/hu.yaml`, `i18n/en.yaml`: per-locale string tables for template-owned strings.
+- `static/`: files copied verbatim to the site root.
 
-See [AGENTS.md](AGENTS.md) for contributor and agent conventions.
+Site-wide behaviour flags live in `hugo.yaml` under `params.cag.*` (e.g. `countdown.enabled`, `site.external_link_new_tab`, `pages.disable_auto_schema`). Templates must respect them.
 
-## Container & deployment
+## Shortcodes
 
-CI builds `public/` once, verifies it with Playwright, deploys to Azure Static Web Apps, and packages the same artifact into `nginxinc/nginx-unprivileged:1` on port `8080` for GHCR.
+- Use `intro`, `features`, `card`, `callout`, `care-cta`, `social-channels`, `person` and `faq` for page sections and links. The footer and social cards share the same order. Give every enabled channel a URL in `hugo.yaml`.
+- Use `game-cards` for the catalogue and `stuff-columns`, `stuff-bring` and `stuff-skip` for packing advice.
+- Use `cag/image` on its own or inside `cag/gallery`. Gallery photos and `cag/polaroid` keep real links so keyboard users can open them and the full-size files remain available without JavaScript.
+- The venue page uses `cag/venue-map`, `cag/map-links`, `cag/parking-sides`, `cag/transit-list` and `cag/transit-stop`. The legacy [`maps`](layouts/_shortcodes/maps.html) shortcode still embeds a fixed Google map.
+- The legacy inline [`countdown`](layouts/_shortcodes/countdown.html) takes a `target` date. Configure the separate site-wide bar under `params.cag.countdown`. Leave it disabled between events. When enabled, the bar shows placeholder digits until its script runs.
+- `cag/email` takes an address and link text. It builds the mail link on click so the full address stays out of the HTML. This needs JavaScript.
 
-Azure and nginx serve pages, feeds, manifests and other stable URLs with `Cache-Control: no-cache` so clients revalidate them on the next request. CSS, JavaScript, processed images and linked icons get new URLs when their bytes change. Only fingerprinted files in `/css/`, `/js/`, `/images/` and `/icons/`, and versioned packages in `/vendor/`, are cached for a year. Keep unversioned files outside these directories. The production tests check the cache rules against the built files.
+Run `node scripts/templates.test.mjs` to exercise temporary social channel and photo fixtures.
 
-To test the production container locally after `npm run build`:
+## Schedule timelines
 
-```sh
-docker build -t cag-homepage .
-docker run --rm -p 8080:8080 cag-homepage
+The `schedule` shortcode renders a vertical timeline inside the shared card design, and each row is a `schedule-entry`. Set `type` to `break` or `highlight` to switch a row's accent colour; the default is `play`. Point `game` at a `data/games.yaml` slug to pull in that game's header art.
+
+```markdown
+{{< schedule title="Evening programme" >}}
+  {{< schedule-entry time="15:30-17:00" title="Easy start" game="minecraft" label="Minecraft" >}}
+  {{< schedule-entry time="18:40-19:00" type="break" title="Snack break" note="Grab a drink" >}}
+  {{< schedule-entry time="20:00-21:00" type="highlight" title="Tournament kickoff" game="cs2" label="Counter-Strike 2" >}}
+{{< /schedule >}}
 ```
+
+## Contributing and working with AI agents
+
+The canonical contributor guide, for humans and AI agents alike, is [`AGENTS.md`](AGENTS.md). It covers bilingual parity, the shortcode contract, `data/games.yaml` conventions, the Tailwind setup, the prose style rules, and the "do-not-touch" list.
+
+Path-scoped rules for Copilot and other agents live under `.github/instructions/` and are auto-applied by glob. Use the scaffolds for a [new section](.github/skills/new-section/SKILL.md), [new shortcode](.github/skills/new-shortcode/SKILL.md) or [new game entry](.github/skills/new-game-entry/SKILL.md).
+
+When opening a PR, follow [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md). The most important checks are that `npm run build` is clean, no generated artefacts are committed, and bilingual parity is maintained.
+
+## Deployment
+
+Pushes and PRs targeting `main` are built and checked once by the workflow in `.github/workflows/`. The resulting artifact is deployed to Azure Static Web Apps and packaged as an OCI image. Only pull requests from this repository get an Azure preview, because GitHub withholds the deployment token from forks and Dependabot; their builds and checks still run. Default-branch pushes publish `ghcr.io/ctrl-alt-gg/homepage:latest`; pull requests build the image without publishing it. The container serves the site on port `8080` with `nginx/default.conf`, which answers unknown URLs with the site's 404 page, as Azure does.

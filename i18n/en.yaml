@@ -1,114 +1,204 @@
-skip_to_content: "Skip to content"
-home: "Home"
-menu: "Menu"
-opens_new_tab: "opens in a new tab"
-
-# Header accessibility & theme controls
-a11y_toolbar_label: "Accessibility options"
-contrast_toggle_label: "High-contrast view"
-contrast_toggle_on_announce: "High-contrast view enabled"
-contrast_toggle_off_announce: "High-contrast view disabled"
-text_size_label: "Text size"
-text_size_decrease: "Smaller text"
-text_size_reset: "Default text size"
-text_size_increase: "Larger text"
-theme_auto_label: "Theme: follow the system setting"
-theme_light_label: "Theme: light"
-theme_dark_label: "Theme: dark"
-theme_auto_announce: "The theme now follows the system setting"
-theme_light_announce: "Light theme enabled"
-theme_dark_announce: "Dark theme enabled"
-language_switch_to: "Switch to {{ .Language }}"
-
-# Games catalogue (/program/)
-games_free_heading: "Free games"
-games_paid_heading: "Paid games"
-game_tournament_planned: "Tournament"
-game_lan_server_planned: "LAN server"
-game_view_on_steam: "View on Steam"
-game_view_on_gog: "View on GOG"
-game_view_on_site: "Visit the game's website"
-
-# Schedule (/schedule/)
-schedule_heading: "Games and breaks"
-
-# Venue & transit (/location/)
-venue_map_card_title: "{{ .Name }} on the map"
-venue_parking_card_title: "Free parking"
-venue_transit_card_title: "Nearby public transport"
-venue_address_label: "Address:"
-venue_map_aria: "Interactive map of the venue"
-venue_map_noscript: "The interactive map needs JavaScript; the address and the map links below work without it."
-venue_map_failed: "The interactive map could not be loaded in this browser. The address and the map links below still work."
-map_zoom_in: "Zoom in"
-map_zoom_out: "Zoom out"
-map_toggle_attribution: "Attribution"
-map_gesture_windows: "Use Ctrl + scroll to zoom the map"
-map_gesture_mac: "Use ⌘ + scroll to zoom the map"
-map_gesture_mobile: "Use two fingers to move the map"
-map_link_action: "Get directions"
-parking_always_free: "Always free"
-parking_weekend_free: "Free on weekends"
-transit_mode_bus: "Bus"
-transit_mode_night_bus: "Bus (night)"
-transit_mode_tram: "Tram"
-transit_mode_hev: "HÉV"
-transit_mode_volan: "Volán bus"
-transit_mode_bubi: "MOL Bubi"
-transit_approx: "approx."
-transit_lines_aria_suffix: "lines"
-
-# QA (/qa/)
-qa_toc_heading: "Questions on this page"
-qa_more_title: "Still got a question?"
-qa_more_desc: "Ask whoever invited you, or write directly to the organisers."
-qa_more_link: "Contact the organisers"
-
-# Recaps & lightbox (/recap/)
-recap_newer_episode: "Newer LAN"
-recap_older_episode: "Earlier LAN"
-recap_episodes_heading: "Episodes"
-recap_photos:
-  one: "{{ .Count }} photo"
-  other: "{{ .Count }} photos"
-image_open_full: "(open full size)"
-gallery_viewer_aria: "Image viewer"
-gallery_viewer_close: "Close"
-gallery_viewer_prev: "Previous image"
-gallery_viewer_next: "Next image"
-gallery_viewer_zoom: "Zoom in or out"
-gallery_viewer_error: "The image could not be loaded."
-polaroid_viewer_aria: "Photo viewer"
-polaroid_viewer_close: "Close"
-
-# Countdown
-countdown_unit_day: "day"
-countdown_unit_days: "days"
-countdown_unit_hour: "hour"
-countdown_unit_hours: "hours"
-countdown_unit_minute: "minute"
-countdown_unit_minutes: "minutes"
-countdown_unit_second: "second"
-countdown_unit_seconds: "seconds"
-countdown_prefix: "Only "
-countdown_suffix: " left!"
-countdown_fallback: "Event date:"
-countdown_complete: "The event is here!"
-
-# Footer, Care CTA, social & contact
-footer_family_label: "Also in the Ctrl-Alt-GG family"
-family_care: "Care"
-family_spawn: "Spawn"
-family_lobby: "Lobby"
-care_cta_title: "Need a hand?"
-care_cta_desc: "Technical support, network troubleshooting and detailed guides on Ctrl-Alt-GG Care."
-care_cta_button: "Go to Care →"
-social_channels_heading: "Follow us"
-email_reveal: "Show email address"
-email_noscript: "Enable JavaScript to see the email address."
-
-# 404
-not_found_title: "Page not found"
-not_found_text: "The address may have a typo, or the page has moved since."
-not_found_home: "Go to the English homepage"
-not_found_photo_alt: "Late at night in a dark room: a participant watches a monitor, head resting on one hand, with red and amber light on the wall behind"
+- id: skip_to_content
+  translation: "Skip to content"
+- id: a11y_toolbar_label
+  translation: "Accessibility options"
+- id: appearance_group_label
+  translation: "Appearance"
+- id: contrast_toggle_label
+  translation: "High-contrast view"
+- id: contrast_toggle_on_announce
+  translation: "High-contrast view enabled"
+- id: contrast_toggle_off_announce
+  translation: "High-contrast view disabled"
+- id: text_size_label
+  translation: "Text size"
+- id: text_size_decrease
+  translation: "Smaller text"
+- id: text_size_reset
+  translation: "Default text size"
+- id: text_size_increase
+  translation: "Larger text"
+- id: theme_auto_label
+  translation: "Theme: follow the system setting"
+- id: theme_light_label
+  translation: "Theme: light"
+- id: theme_dark_label
+  translation: "Theme: dark"
+- id: theme_auto_announce
+  translation: "The theme now follows the system setting"
+- id: theme_light_announce
+  translation: "Light theme enabled"
+- id: theme_dark_announce
+  translation: "Dark theme enabled"
+- id: language_switch_to
+  translation: "Switch to {{ .Language }}"
+- id: game_tournament_planned
+  translation: "Tournament"
+- id: game_lan_server_planned
+  translation: "LAN server"
+- id: game_view_on_steam
+  translation: "View on Steam"
+- id: game_view_on_gog
+  translation: "View on GOG"
+- id: game_view_on_site
+  translation: "Visit the game's website"
+- id: home
+  translation: "Home"
+- id: menu
+  translation: "Menu"
+- id: figure
+  translation: "Figure"
+- id: javascript_is_required
+  translation: "JavaScript is required"
+- id: polaroid_viewer_aria
+  translation: "Photo viewer"
+- id: polaroid_viewer_close
+  translation: "Close"
+- id: countdown_unit_day
+  translation: "day"
+- id: countdown_unit_days
+  translation: "days"
+- id: countdown_unit_hour
+  translation: "hour"
+- id: countdown_unit_hours
+  translation: "hours"
+- id: countdown_unit_minute
+  translation: "minute"
+- id: countdown_unit_minutes
+  translation: "minutes"
+- id: countdown_unit_second
+  translation: "second"
+- id: countdown_unit_seconds
+  translation: "seconds"
+- id: countdown_prefix
+  translation: "Only "
+- id: countdown_suffix
+  translation: " left!"
+- id: countdown_fallback
+  translation: "Event date:"
+- id: countdown_complete
+  translation: "The event is here!"
+- id: countdown_invalid
+  translation: "Invalid countdown date."
+- id: footer_family_label
+  translation: "Also in the Ctrl-Alt-GG family"
+- id: family_care
+  translation: "Care"
+- id: family_spawn
+  translation: "Spawn"
+- id: family_lobby
+  translation: "Lobby"
+- id: care_cta_title
+  translation: "Need a hand?"
+- id: care_cta_desc
+  translation: "Technical support, network troubleshooting and detailed guides on Ctrl-Alt-GG Care."
+- id: care_cta_button
+  translation: "Go to Care →"
+- id: care_cta_aria
+  translation: "Open Ctrl-Alt-GG Care in a new tab"
+- id: opens_new_tab
+  translation: "opens in a new tab"
+- id: social_channels_heading
+  translation: "Follow us"
+- id: transit_mode_bus
+  translation: "Bus"
+- id: transit_mode_night_bus
+  translation: "Bus (night)"
+- id: transit_mode_tram
+  translation: "Tram"
+- id: transit_mode_hev
+  translation: "HÉV"
+- id: transit_mode_volan
+  translation: "Volán bus"
+- id: transit_mode_bubi
+  translation: "MOL Bubi"
+- id: transit_approx
+  translation: "approx."
+- id: transit_lines_aria_suffix
+  translation: "lines"
+- id: venue_map_noscript
+  translation: "The interactive map needs JavaScript; the address and the map links below work without it."
+- id: venue_map_failed
+  translation: "The interactive map could not be loaded in this browser. The address and the map links at the bottom of the page still work."
+- id: map_zoom_in
+  translation: "Zoom in"
+- id: map_zoom_out
+  translation: "Zoom out"
+- id: map_toggle_attribution
+  translation: "Attribution"
+- id: map_gesture_windows
+  translation: "Use Ctrl + scroll to zoom the map"
+- id: map_gesture_mac
+  translation: "Use ⌘ + scroll to zoom the map"
+- id: map_gesture_mobile
+  translation: "Use two fingers to move the map"
+- id: map_link_action
+  translation: "Get directions"
+- id: parking_always_free
+  translation: "Always free"
+- id: parking_weekend_free
+  translation: "Free on weekends"
+- id: social_youtube_label
+  translation: "YouTube channel"
+- id: social_youtube_handle
+  translation: "@Ctrl-Alt-GG"
+- id: social_youtube_desc
+  translation: "VODs and event recaps"
+- id: social_twitch_label
+  translation: "Twitch channel"
+- id: social_twitch_handle
+  translation: "ctrl_alt_gg"
+- id: social_twitch_desc
+  translation: "Live streams from the event"
+- id: social_kick_label
+  translation: "Kick channel"
+- id: social_kick_handle
+  translation: "ctrl_alt_gg"
+- id: social_kick_desc
+  translation: "Live streams from the event"
+- id: social_facebook_label
+  translation: "Facebook page"
+- id: social_facebook_handle
+  translation: "Ctrl-Alt-GG"
+- id: social_facebook_desc
+  translation: "News and community content"
+- id: social_discord_label
+  translation: "Discord server"
+- id: social_discord_handle
+  translation: "Ctrl-Alt-GG"
+- id: social_discord_desc
+  translation: "Join the community"
+- id: social_x_label
+  translation: "X (Twitter) profile"
+- id: social_x_handle
+  translation: "@ctrl_alt_gg"
+- id: social_x_desc
+  translation: "Latest news and updates"
+- id: social_steam_label
+  translation: "Steam group"
+- id: social_steam_handle
+  translation: "Ctrl-Alt-GG"
+- id: social_steam_desc
+  translation: "Our community group on Steam"
+- id: footer_social_label
+  translation: "Social channels"
+- id: image_open_full
+  translation: "(open full size)"
+- id: gallery_viewer_aria
+  translation: "Image viewer"
+- id: gallery_viewer_close
+  translation: "Close"
+- id: gallery_viewer_prev
+  translation: "Previous image"
+- id: gallery_viewer_next
+  translation: "Next image"
+- id: venue_address_label
+  translation: "Address:"
+- id: venue_map_aria
+  translation: "Interactive map of the venue"
+- id: not_found_title
+  translation: "Page not found"
+- id: not_found_text
+  translation: "The address may have a typo, or the page has moved since."
+- id: not_found_home
+  translation: "Go to the English homepage"

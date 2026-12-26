@@ -1,30 +1,30 @@
 {{- $page := . -}}
 {{- partial "footer/deferred.html" "js/cag-a11y-toggle.js" }}
-{{- if or ($page.Param "cag.countdown.enabled") ($page.HasShortcode "countdown") }}
-  {{- partial "footer/deferred.html" "js/cag-countdown.js" }}
+{{- if $page.Param "cag.countdown.enabled" }}
+  {{- partial "footer/deferred.html" "js/cag-countdown-bar.js" }}
 {{- end }}
-{{- if $page.HasShortcode "cag/email" }}
-  {{- partial "footer/deferred.html" "js/cag-email.js" }}
+{{- if $page.Store.Get "cag-shortcode-gallery-script" }}
+  {{- partial "footer/deferred.html" "js/cag-gallery.js" }}
 {{- end }}
-{{- if or ($page.HasShortcode "cag/gallery") ($page.HasShortcode "cag/polaroid") }}
-  {{- $pswpCore := resources.Get "js/photoswipe-core.js" | js.Build (dict "format" "esm" "minify" (not hugo.IsDevelopment)) -}}
-  {{- if not hugo.IsDevelopment }}{{ $pswpCore = $pswpCore | fingerprint }}{{ end -}}
-  {{- $lightbox := resources.Get "js/cag-lightbox.js" | js.Build (dict "format" "esm" "minify" (not hugo.IsDevelopment) "params" (dict "pswpUrl" $pswpCore.RelPermalink)) -}}
-  {{- if hugo.IsDevelopment }}
-    <script type="module" src="{{ $lightbox.RelPermalink }}"></script>
-  {{- else }}
-    {{- with $lightbox | fingerprint }}
-      <script type="module" src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous"></script>
-    {{- end }}
-  {{- end }}
-{{- end }}
+
 {{ partial "schema.html" $page }}
 
-{{- if eq $page.Section "location" }}
-  {{- range resources.Match "vendor/maplibre-gl-6.7.0/*" }}{{ .Publish }}{{ end -}}
-  {{- $mapModule := resources.Get "vendor/maplibre-gl-6.7.0/maplibre-gl.mjs" -}}
+{{- if $page.Store.Get "cag-shortcode-polaroid-script" }}
+  {{- partial "footer/deferred.html" "js/cag-polaroid.js" }}
+{{- end }}
+
+{{- /*
+  Venue map. MapLibre itself is served verbatim from /vendor/maplibre-gl/ (see
+  the module mount in hugo.yaml) and pulled in with a dynamic import only once
+  the map scrolls into view, so pages that use the shortcode still ship no
+  map code up front.
+*/ -}}
+{{- if $page.Store.Get "cag-shortcode-venue-map-script" }}
+  <link rel="stylesheet" href="{{ "vendor/maplibre-gl/maplibre-gl.css" | relURL }}">
+  {{- /* OpenFreeMap's `dark` style labels streets at ~2.2:1 contrast, so the
+         light basemap is used in both themes. */ -}}
   {{- $mapParams := dict
-        "moduleUrl" $mapModule.RelPermalink
+        "moduleUrl" ("vendor/maplibre-gl/maplibre-gl.mjs" | relURL)
         "style" "https://tiles.openfreemap.org/styles/positron"
         "markerColor" "#dd2525"
         "locale" (dict
@@ -38,6 +38,7 @@
         )
   }}
   {{- with resources.Get "js/cag-venue-map.js" }}
+    {{- /* The locale strings are baked in, so each language needs its own build. */ -}}
     {{- $target := printf "js/cag-venue-map.%s.js" site.Language.Name }}
     {{- if hugo.IsDevelopment }}
       {{- with . | js.Build (dict "format" "esm" "params" $mapParams "targetPath" $target) }}
@@ -51,3 +52,5 @@
     {{- end }}
   {{- end }}
 {{- end }}
+
+<noscript>{{ i18n "javascript_is_required" }}</noscript>

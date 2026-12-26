@@ -1,5 +1,0 @@
-{{- /* Azure can match a directory prefix but not the hash in a filename.
-       Key includes the fingerprint without publishing the old URL. Publish
-       the copy explicitly so page bundles can keep publishResources off. */ -}}
-{{- $hashed := . | fingerprint -}}
-{{- return (resources.Copy (path.Join "images" $hashed.Key) $hashed | resources.Publish) -}}

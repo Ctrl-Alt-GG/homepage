@@ -4,7 +4,3 @@ public/
 _gen/
 resources/
 node_modules/
-test-results/
-playwright-report/
-hugo_stats.json
-.claude/settings.local.json

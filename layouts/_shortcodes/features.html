@@ -1,13 +1,37 @@
 {{- /*
-  Section of card shortcodes. Optional heading renders an h2, with a permalink when id is set.
-  Usage: {{< features heading="Why you should come" >}} ... {{< /features >}}
+  Renders a section of "feature" cards (cag/card shortcodes) under a centred,
+  underlined heading. Used on landing pages to surface child content.
+
+  Params (named):
+    heading (string, required): section heading rendered above the card grid.
+    variant (string, optional): when set to "split", widens the grid and
+                                  arranges exactly three child cards as a
+                                  two-column layout: the first two stacked in
+                                  the left column, the third spanning both rows
+                                  on the right.
+
+  Inner: one or more cag/card shortcodes (Markdown is not rendered; the inner
+         content is emitted verbatim and the nested shortcodes do their own
+         rendering).
+
+  Usage:
+    {{< features heading="Az előző részek tartalmából" >}}
+      {{< card href="/recap/first-episode/" title="Első epizód" >}}...{{< /card >}}
+    {{< /features >}}
+
+    {{< features heading="Megközelítés" variant="split" >}}
+      {{< card title="Térkép" >}}...{{< /card >}}
+      {{< card title="Parkolás" >}}...{{< /card >}}
+      {{< card title="Tömegközlekedés" >}}...{{< /card >}}
+    {{< /features >}}
 */ -}}
-<section class="cag-features not-prose{{ with .Get "class" }} {{ . }}{{ end }}">
-  {{- with .Get "heading" }}
-    {{- $id := $.Get "id" }}
-    <h2{{ with $id }} id="{{ . }}"{{ end }}>
-      {{- if $id }}<a class="cag-heading-link" href="#{{ $id }}">{{ . }}</a>{{ else }}{{ . }}{{ end -}}
-    </h2>
-  {{- end }}
-  <div class="cag-feature-list">{{ .Inner }}</div>
-</section>
+{{ $heading := .Get "heading" }}
+{{ $variant := .Get "variant" }}
+{{- /* Split: three cards stack 2:1 beside a card spanning both rows. */ -}}
+{{ $gridClass := cond (eq $variant "split") "mx-auto grid max-w-full gap-5 md:grid-cols-2 lg:grid-cols-[3fr_2fr] lg:grid-rows-[2fr_1fr] lg:items-stretch *:max-w-none lg:[&:has(>:nth-child(3))>:nth-child(1)]:col-start-1 lg:[&:has(>:nth-child(3))>:nth-child(1)]:row-start-1 lg:[&:has(>:nth-child(3))>:nth-child(2)]:col-start-1 lg:[&:has(>:nth-child(3))>:nth-child(2)]:row-start-2 md:[&:has(>:nth-child(3))>:nth-child(3)]:col-span-2 lg:[&:has(>:nth-child(3))>:nth-child(3)]:col-span-1 lg:[&:has(>:nth-child(3))>:nth-child(3)]:col-start-2 lg:[&:has(>:nth-child(3))>:nth-child(3)]:row-span-2 lg:[&:has(>:nth-child(3))>:nth-child(3)]:row-start-1" "mx-auto flex max-w-[900px] flex-wrap justify-center gap-5 *:max-w-full *:shrink *:grow *:basis-[15rem] sm:*:max-w-[21.25rem]" }}
+<div class="cag-features mt-10 mb-4">
+  <h2 class="mt-0 text-center text-[1.45rem] after:left-1/2 after:h-[3px] after:w-12 after:-translate-x-1/2 after:rounded-xs">{{ $heading }}</h2>
+  <div class="{{ $gridClass }}">
+    {{ .Inner }}
+  </div>
+</div>

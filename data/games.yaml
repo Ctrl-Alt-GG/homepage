@@ -1,7 +1,45 @@
-# Games catalogue (/program/) and cover art source for /schedule/.
-# Validated against schemas/games.schema.json; Hugo downloads and fingerprints local WebP copies.
+# The games on the Recommended games page and the covers of the schedule timeline,
+# keyed by slug. Both languages render the page from this file through
+# {{< game-cards group="free" >}} and group="paid"; a schedule row names a slug for
+# its cover, as in game="factorio".
+#
+# A game is listed on the page when it has a group. A listed game also has:
+#   name         the title on its card, the same in every language.
+#   group        the list it sits in: free or paid.
+#   order        its place in that list, smallest first. Steps of 10 leave room to
+#                slot a game in between; two games in a group cannot share one.
+#   url          the game's Steam store page (https://store.steampowered.com/app/<id>/...).
+#                For games outside Steam, use GOG or the official download site.
+#   tournament   whether we run a tournament for it at the next LAN, and
+#   lan_server   whether we host a server for it at the next LAN.
+#                Set each field to "planned" or "not_planned"; a planned one shows
+#                as a tag under the game's name.
+#   description  one or two short sentences per site language, the way you would tell a
+#                friend: what the game is like, who it suits, or what you need to join
+#                in (an edition, a mod). It has to stay true after the next LAN, so no
+#                stories from past events, and nothing the tags or other pages say.
+# layouts/_partials/func/games.html fails the build on a listed game with no name,
+# order or description, a url that does not fit the rules above,
+# or a group or status it does not know.
+#
+# Every game also has its cover:
+#   image   where the artwork comes from. The build fetches it every time and fails
+#           if it cannot, so a dead or blocked URL stops the deploy instead of
+#           shipping a broken card. Covers are not kept in the repository; pages
+#           only reference the processed copy on this site.
+#   alt     what the artwork actually shows, one description per site language. It
+#           lives here rather than in i18n/ so it stays attached to the image it
+#           describes. Every game MUST carry a non-empty alt for every language:
+#           layouts/_partials/game-image.html fails the build otherwise, which is what
+#           keeps the site free of undescribed images.
+#   anchor  optional: where the cover is cropped from (Top, Bottom, Left, Right,
+#           Center, and the corners). Defaults to Smart; set it when a logo near
+#           the edge would be cut off.
+#
+# Prefer permanent URLs on the publisher's own CDN. A source has to answer plain
+# HTTP clients: some sites reset anything that is not a browser.
 
-# Steam store headers (460x215)
+# Steam store headers: the publisher's own 460x215 store art
 cs2:
   name: "Counter-Strike 2"
   group: "free"
@@ -227,21 +265,6 @@ openttd:
     hu: "Pixeles, felülnézeti városkép utakkal és piros szerelvényekkel, középen narancssárga rombuszban nagy dollárjel, két oldalán az OpenTTD felirat"
     en: "Pixel art top down town of roads and long red trains, with a big white dollar sign in an orange diamond labelled OpenTTD"
 
-wz2100:
-  name: "Warzone 2100"
-  group: "free"
-  order: 100
-  url: "https://store.steampowered.com/app/1241950/Warzone_2100/"
-  tournament: "not_planned"
-  lan_server: "not_planned"
-  description:
-    hu: "Régi stratégia, ahol a harcjárműveidet te tervezed: alváz, lánctalp vagy kerék, aztán fegyver a tetejére."
-    en: "An old strategy game where you design your own vehicles: a body, tracks or wheels, then a gun on top."
-  image: "https://cdn.cloudflare.steamstatic.com/steam/apps/1241950/header.jpg"
-  alt:
-    hu: "A Warzone 2100 fémes logója balra fent, mögötte egy katonai bázis épületei"
-    en: "Metallic Warzone 2100 logo in the top left above the buildings of a military base"
-
 # Official publisher stores and project sites
 # Minecraft: Microsoft Store title art for "Minecraft: Java & Bedrock Edition for PC"
 # (product 9NXP44L49SHJ), at 920 px wide. minecraft.net's own CDN resets non-browser
@@ -293,7 +316,9 @@ beyond-all-reason:
     hu: "Sivatagos csatatéren tömbszerű piros-fekete harci robotok lila lézersugarat lőnek, körülöttük narancssárga gépek raja, lent a BAR logó"
     en: "Blocky red and black battle mechs on desert sand firing a violet laser beam amid swarms of small orange robots, with the BAR logo below"
 
-# League of Legends: the share image on Riot's League of Legends homepage
+# Copies on third-party sites. These break without notice (Minecraft's did), so move
+# an entry to an official source when one turns up, and rewrite its alt to match.
+# League of Legends: copy on earlygamecdn.com, an esports news site
 lol:
   name: "League of Legends"
   group: "free"
@@ -304,26 +329,28 @@ lol:
   description:
     hu: "Ez a Riot szerverein fut, nem a mi hálózatunkon. Ha még sosem játszottál vele, előbb nézz végig egy meccset valaki válla fölött, mert elsőre elég sok."
     en: "This one runs on Riot's servers, not on our network. If you've never played, watch a match over someone's shoulder first, because there's a lot to take in."
-  image: "https://cmsassets.rgpub.io/sanity/images/dsfx7636/news/565197caf987af4e4da307df6e2b235a28714736-837x469.jpg"
+  image: "https://prod.assets.earlygamecdn.com/images/League-of-Legends-Logo.jpg?x=0.5&y=0.5"
   alt:
-    hu: "A League of Legends arany L betűje kéken örvénylő kör előtt, sötét háttéren"
-    en: "The gold L of League of Legends against a swirling blue disc on a dark background"
-# OpenArena: game screenshot from the project's official backup site
+    hu: "A League of Legends aranyszínű logója sötét, ködös hegyvidék előtt, körülötte kéken izzó energiacsíkok kavarognak"
+    en: "The golden League of Legends logo over a dark misty mountain valley swirling with glowing blue energy trails"
+# OpenArena: copy of the logo on a personal blog. The blog serves it from
+# 4.bp.blogspot.com, which Hugo's default policy refuses because the host
+# starts like an IP address, so this is the same file from Google's image host.
 openarena:
   name: "OpenArena"
   group: "free"
   order: 70
-  url: "https://lei-lei.neocities.org/openarena/"
+  url: "https://openarena.ws/"
   tournament: "not_planned"
   lan_server: "planned"
   description:
     hu: "A Quake III nyílt forrású klónja. Aki régen Quake-ezett, annak itt semmit nem kell újratanulnia."
     en: "An open-source clone of Quake III. If you played Quake back in the day, there's nothing to relearn."
-  image: "https://lei-lei.neocities.org/openarena/088_67.jpg"
+  image: "https://lh3.googleusercontent.com/_X56mregoBL4/TIMjeiFkHXI/AAAAAAAAB60/pEG6r8j24To/s1600/openarenalogo.png"
   alt:
-    hu: "Piros mellvért lebeg egy kéken világító emelvény fölött az OpenArena szürke csarnokában"
-    en: "Red body armour floating above a glowing blue platform in a grey OpenArena hall"
-# SuperTuxKart: race screenshot from the project's gallery
+    hu: "Az OpenArena fehér felirata és karcsú, A alakú emblémája mélyvörös háttéren, tükröződve, alatta az ingyenes játékot hirdető apró sorral"
+    en: "The OpenArena wordmark and slim A shaped emblem on a deep red background, mirrored below, with a small tagline calling it a free game"
+# SuperTuxKart: article image on omgubuntu.co.uk
 supertuxkart:
   name: "SuperTuxKart"
   group: "free"
@@ -334,11 +361,26 @@ supertuxkart:
   description:
     hu: "Gokart Tuxszal, a Linux pingvinnel. Ezt annak is a kezébe nyomhatod, aki még soha semmivel nem játszott."
     en: "Kart racing with Tux, the Linux penguin. You can hand this one to someone who has never played a game in their life."
-  image: "https://supertuxkart.net/assets/gallery/STK1.3_1.jpg"
+  image: "https://www.omgubuntu.co.uk/wp-content/uploads/2024/05/supertuxkart-logo-CARRINO.jpg"
   alt:
-    hu: "A SuperTuxKart kalapos versenyzője erdei földúton száguld a narancssárga lombú fák felé"
-    en: "A racer in a wide-brimmed hat speeds down a dirt track towards orange autumn trees in SuperTuxKart"
-# SWAT 4: Gold Edition artwork from GOG's product page
+    hu: "A SuperTuxKart vaskos, narancssárga rajzfilmes felirata egy hullámzó, fekete-fehér kockás célzászló előtt"
+    en: "The chunky orange cartoon SuperTuxKart logo set against a rippling black and white chequered racing flag"
+# Warzone 2100: itch.io upload whose uploader is not verified as the project
+wz2100:
+  name: "Warzone 2100"
+  group: "free"
+  order: 100
+  url: "https://store.steampowered.com/app/1241950/Warzone_2100/"
+  tournament: "not_planned"
+  lan_server: "not_planned"
+  description:
+    hu: "Régi stratégia, ahol a harcjárműveidet te tervezed: alváz, lánctalp vagy kerék, aztán fegyver a tetejére."
+    en: "An old strategy game where you design your own vehicles: a body, tracks or wheels, then a gun on top."
+  image: "https://img.itch.zone/aW1nLzM5NTM0MTIucG5n/original/6SwHkl.png"
+  alt:
+    hu: "Narancsszínű sivatagi dűnék között szétszórt bunkerek és ágyútornyok, jobbra magas radartorony, középen a Warzone 2100 logója"
+    en: "Bunkers and gun turrets dotted across orange desert dunes with a tall radar tower at right and the Warzone 2100 logo in the centre"
+# SWAT 4: YouTube video thumbnail
 swat4:
   name: "SWAT 4"
   group: "paid"
@@ -349,7 +391,7 @@ swat4:
   description:
     hu: "Rendőrös taktikai lövölde 2005-ből, co-opban. Több pontot ér, ha élve viszed be a gyanúsítottat, úgyhogy a lövés mindig az utolsó lehetőség."
     en: "A tactical police shooter from 2005, played co-op. Bringing suspects in alive scores more, so pulling the trigger is always the last resort."
-  image: "https://images.gog-statics.com/8aedca783fb59e220e652474143af83b4eb537bb0f77da5a8de8c5d52285db90.jpg"
+  image: "https://img.youtube.com/vi/ckoTyKG2ka0/hqdefault.jpg"
   alt:
-    hu: "A SWAT 4 Gold Edition kék felirata mögött három rendőr tartja célra a fegyverét, a sisakjukon POLICE felirat"
-    en: "Three officers in helmets marked POLICE aim their weapons behind the blue SWAT 4 Gold Edition logo"
+    hu: "SWAT 4 Gold Edition borító: POLICE feliratú páncélt és sisakot viselő kommandósok nyomulnak előre vállhoz emelt fegyverrel, kékes füstben"
+    en: "SWAT 4 Gold Edition art showing helmeted officers in POLICE body armour pressing forward with weapons raised through blue haze"

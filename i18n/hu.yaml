@@ -1,114 +1,204 @@
-skip_to_content: "Ugrás a tartalomra"
-home: "Főoldal"
-menu: "Menü"
-opens_new_tab: "új lapon nyílik"
-
-# Header accessibility & theme controls
-a11y_toolbar_label: "Kisegítő lehetőségek"
-contrast_toggle_label: "Nagy kontrasztú nézet"
-contrast_toggle_on_announce: "Nagy kontrasztú nézet bekapcsolva"
-contrast_toggle_off_announce: "Nagy kontrasztú nézet kikapcsolva"
-text_size_label: "Szövegméret"
-text_size_decrease: "Kisebb szöveg"
-text_size_reset: "Alapértelmezett szövegméret"
-text_size_increase: "Nagyobb szöveg"
-theme_auto_label: "Téma: a rendszer beállítása szerint"
-theme_light_label: "Téma: világos"
-theme_dark_label: "Téma: sötét"
-theme_auto_announce: "A téma a rendszer beállítását követi"
-theme_light_announce: "Világos téma bekapcsolva"
-theme_dark_announce: "Sötét téma bekapcsolva"
-language_switch_to: "Váltás erre a nyelvre: {{ .Language }}"
-
-# Games catalogue (/program/)
-games_free_heading: "Ingyenes játékok"
-games_paid_heading: "Fizetős játékok"
-game_tournament_planned: "Lesz verseny"
-game_lan_server_planned: "Lesz hozzá szerver"
-game_view_on_steam: "Megnézem a Steamen"
-game_view_on_gog: "Megnézem a GOG-on"
-game_view_on_site: "A játék honlapja"
-
-# Schedule (/schedule/)
-schedule_heading: "Játékok és szünetek"
-
-# Venue & transit (/location/)
-venue_map_card_title: "{{ .Name }} térképen"
-venue_parking_card_title: "Ingyenes parkolás"
-venue_transit_card_title: "Közeli tömegközlekedés"
-venue_address_label: "Cím:"
-venue_map_aria: "Interaktív térkép a helyszínnel"
-venue_map_noscript: "Az interaktív térképhez JavaScript szükséges, de a cím és a térkép-hivatkozások enélkül is működnek."
-venue_map_failed: "Az interaktív térképet nem sikerült betölteni ebben a böngészőben. A cím és az alábbi térkép-hivatkozások ettől még működnek."
-map_zoom_in: "Nagyítás"
-map_zoom_out: "Kicsinyítés"
-map_toggle_attribution: "Forrásmegjelölés"
-map_gesture_windows: "A nagyításhoz tartsd lenyomva a Ctrl billentyűt és görgess"
-map_gesture_mac: "A nagyításhoz tartsd lenyomva a ⌘ billentyűt és görgess"
-map_gesture_mobile: "A térkép mozgatásához használj két ujjat"
-map_link_action: "Útvonaltervezés"
-parking_always_free: "Mindig ingyenes"
-parking_weekend_free: "Hétvégén ingyenes"
-transit_mode_bus: "Busz"
-transit_mode_night_bus: "Busz (éjszakai)"
-transit_mode_tram: "Villamos"
-transit_mode_hev: "HÉV"
-transit_mode_volan: "Volán busz"
-transit_mode_bubi: "MOL Bubi"
-transit_approx: "kb."
-transit_lines_aria_suffix: "járatok"
-
-# QA (/qa/)
-qa_toc_heading: "Kérdések ezen az oldalon"
-qa_more_title: "Maradt még kérdésed?"
-qa_more_desc: "Keresd azt, aki meghívott, vagy írj közvetlenül a szervezőknek."
-qa_more_link: "Kapcsolat és szervezők"
-
-# Recaps & lightbox (/recap/)
-recap_newer_episode: "Újabb alkalom"
-recap_older_episode: "Korábbi alkalom"
-recap_episodes_heading: "Epizódok"
-recap_photos:
-  one: "{{ .Count }} kép"
-  other: "{{ .Count }} kép"
-image_open_full: "(megnyitás teljes méretben)"
-gallery_viewer_aria: "Képnézegető"
-gallery_viewer_close: "Bezárás"
-gallery_viewer_prev: "Előző kép"
-gallery_viewer_next: "Következő kép"
-gallery_viewer_zoom: "Nagyítás vagy kicsinyítés"
-gallery_viewer_error: "Nem sikerült betölteni a képet."
-polaroid_viewer_aria: "Fényképnézegető"
-polaroid_viewer_close: "Bezárás"
-
-# Countdown
-countdown_unit_day: "nap"
-countdown_unit_days: "nap"
-countdown_unit_hour: "óra"
-countdown_unit_hours: "óra"
-countdown_unit_minute: "perc"
-countdown_unit_minutes: "perc"
-countdown_unit_second: "másodperc"
-countdown_unit_seconds: "másodperc"
-countdown_prefix: "Már csak "
-countdown_suffix: " van hátra!"
-countdown_fallback: "Az esemény időpontja:"
-countdown_complete: "Elkezdődött!"
-
-# Footer, Care CTA, social & contact
-footer_family_label: "A Ctrl-Alt-GG család további oldalai"
-family_care: "Care"
-family_spawn: "Spawn"
-family_lobby: "Lobby"
-care_cta_title: "Segítségre van szükséged?"
-care_cta_desc: "Technikai támogatás, hálózati hibakeresés és részletes útmutatók a Ctrl-Alt-GG Care oldalon."
-care_cta_button: "Irány a Care →"
-social_channels_heading: "Kövess minket"
-email_reveal: "E-mail-cím megjelenítése"
-email_noscript: "Az e-mail-cím megjelenítéséhez engedélyezd a JavaScriptet."
-
-# 404
-not_found_title: "Ez az oldal nem található"
-not_found_text: "Lehet, hogy elírás van a címben, vagy az oldal azóta máshová került."
-not_found_home: "Tovább a magyar főoldalra"
-not_found_photo_alt: "Késő éjjel egy sötét teremben: egy résztvevő a kezére támasztott fejjel nézi a monitorát, mögötte vörös és borostyánszínű fény esik a falra"
+- id: skip_to_content
+  translation: "Ugrás a tartalomra"
+- id: a11y_toolbar_label
+  translation: "Kisegítő lehetőségek"
+- id: appearance_group_label
+  translation: "Megjelenés"
+- id: contrast_toggle_label
+  translation: "Nagy kontrasztú nézet"
+- id: contrast_toggle_on_announce
+  translation: "Nagy kontrasztú nézet bekapcsolva"
+- id: contrast_toggle_off_announce
+  translation: "Nagy kontrasztú nézet kikapcsolva"
+- id: text_size_label
+  translation: "Szövegméret"
+- id: text_size_decrease
+  translation: "Kisebb szöveg"
+- id: text_size_reset
+  translation: "Alapértelmezett szövegméret"
+- id: text_size_increase
+  translation: "Nagyobb szöveg"
+- id: theme_auto_label
+  translation: "Téma: a rendszer beállítása szerint"
+- id: theme_light_label
+  translation: "Téma: világos"
+- id: theme_dark_label
+  translation: "Téma: sötét"
+- id: theme_auto_announce
+  translation: "A téma a rendszer beállítását követi"
+- id: theme_light_announce
+  translation: "Világos téma bekapcsolva"
+- id: theme_dark_announce
+  translation: "Sötét téma bekapcsolva"
+- id: language_switch_to
+  translation: "Váltás erre a nyelvre: {{ .Language }}"
+- id: game_tournament_planned
+  translation: "Lesz verseny"
+- id: game_lan_server_planned
+  translation: "Lesz hozzá szerver"
+- id: game_view_on_steam
+  translation: "Megnézem a Steamen"
+- id: game_view_on_gog
+  translation: "Megnézem a GOG-on"
+- id: game_view_on_site
+  translation: "A játék honlapja"
+- id: home
+  translation: "Főoldal"
+- id: menu
+  translation: "Menü"
+- id: figure
+  translation: "Ábra"
+- id: javascript_is_required
+  translation: "A JavaScript használata szükséges"
+- id: polaroid_viewer_aria
+  translation: "Fényképnézegető"
+- id: polaroid_viewer_close
+  translation: "Bezárás"
+- id: countdown_unit_day
+  translation: "nap"
+- id: countdown_unit_days
+  translation: "nap"
+- id: countdown_unit_hour
+  translation: "óra"
+- id: countdown_unit_hours
+  translation: "óra"
+- id: countdown_unit_minute
+  translation: "perc"
+- id: countdown_unit_minutes
+  translation: "perc"
+- id: countdown_unit_second
+  translation: "másodperc"
+- id: countdown_unit_seconds
+  translation: "másodperc"
+- id: countdown_prefix
+  translation: "Már csak "
+- id: countdown_suffix
+  translation: " van hátra!"
+- id: countdown_fallback
+  translation: "Az esemény időpontja:"
+- id: countdown_complete
+  translation: "Elkezdődött!"
+- id: countdown_invalid
+  translation: "Érvénytelen visszaszámlálási dátum."
+- id: footer_family_label
+  translation: "A Ctrl-Alt-GG család további oldalai"
+- id: family_care
+  translation: "Care"
+- id: family_spawn
+  translation: "Spawn"
+- id: family_lobby
+  translation: "Lobby"
+- id: care_cta_title
+  translation: "Segítségre van szükséged?"
+- id: care_cta_desc
+  translation: "Technikai támogatás, hálózati hibakeresés és részletes útmutatók a Ctrl-Alt-GG Care oldalon."
+- id: care_cta_button
+  translation: "Irány a Care →"
+- id: care_cta_aria
+  translation: "Tovább a Ctrl-Alt-GG Care oldalra (új lapon nyílik)"
+- id: opens_new_tab
+  translation: "új lapon nyílik"
+- id: social_channels_heading
+  translation: "Kövess minket"
+- id: transit_mode_bus
+  translation: "Busz"
+- id: transit_mode_night_bus
+  translation: "Busz (éjszakai)"
+- id: transit_mode_tram
+  translation: "Villamos"
+- id: transit_mode_hev
+  translation: "HÉV"
+- id: transit_mode_volan
+  translation: "Volán busz"
+- id: transit_mode_bubi
+  translation: "MOL Bubi"
+- id: transit_approx
+  translation: "kb."
+- id: transit_lines_aria_suffix
+  translation: "járatok"
+- id: venue_map_noscript
+  translation: "Az interaktív térképhez JavaScript szükséges, de a cím és a térkép-hivatkozások enélkül is működnek."
+- id: venue_map_failed
+  translation: "Az interaktív térképet nem sikerült betölteni ebben a böngészőben. A cím és az oldal alján lévő térkép-hivatkozások ettől még működnek."
+- id: map_zoom_in
+  translation: "Nagyítás"
+- id: map_zoom_out
+  translation: "Kicsinyítés"
+- id: map_toggle_attribution
+  translation: "Forrásmegjelölés"
+- id: map_gesture_windows
+  translation: "A nagyításhoz tartsd lenyomva a Ctrl billentyűt és görgess"
+- id: map_gesture_mac
+  translation: "A nagyításhoz tartsd lenyomva a ⌘ billentyűt és görgess"
+- id: map_gesture_mobile
+  translation: "A térkép mozgatásához használj két ujjat"
+- id: map_link_action
+  translation: "Útvonaltervezés"
+- id: parking_always_free
+  translation: "Mindig ingyenes"
+- id: parking_weekend_free
+  translation: "Hétvégén ingyenes"
+- id: social_youtube_label
+  translation: "YouTube csatorna"
+- id: social_youtube_handle
+  translation: "@Ctrl-Alt-GG"
+- id: social_youtube_desc
+  translation: "Visszajátszások és összefoglalók"
+- id: social_twitch_label
+  translation: "Twitch csatorna"
+- id: social_twitch_handle
+  translation: "ctrl_alt_gg"
+- id: social_twitch_desc
+  translation: "Élő közvetítések az eseményről"
+- id: social_kick_label
+  translation: "Kick csatorna"
+- id: social_kick_handle
+  translation: "ctrl_alt_gg"
+- id: social_kick_desc
+  translation: "Élő közvetítések az eseményről"
+- id: social_facebook_label
+  translation: "Facebook oldal"
+- id: social_facebook_handle
+  translation: "Ctrl-Alt-GG"
+- id: social_facebook_desc
+  translation: "Hírek és közösségi tartalmak"
+- id: social_discord_label
+  translation: "Discord szerver"
+- id: social_discord_handle
+  translation: "Ctrl-Alt-GG"
+- id: social_discord_desc
+  translation: "Csatlakozz a közösséghez"
+- id: social_x_label
+  translation: "X (Twitter) profil"
+- id: social_x_handle
+  translation: "@ctrl_alt_gg"
+- id: social_x_desc
+  translation: "Friss hírek és frissítések"
+- id: social_steam_label
+  translation: "Steam csoport"
+- id: social_steam_handle
+  translation: "Ctrl-Alt-GG"
+- id: social_steam_desc
+  translation: "Közösségi csoportunk a Steamen"
+- id: footer_social_label
+  translation: "Közösségi oldalak"
+- id: image_open_full
+  translation: "(megnyitás teljes méretben)"
+- id: gallery_viewer_aria
+  translation: "Képnézegető"
+- id: gallery_viewer_close
+  translation: "Bezárás"
+- id: gallery_viewer_prev
+  translation: "Előző kép"
+- id: gallery_viewer_next
+  translation: "Következő kép"
+- id: venue_address_label
+  translation: "Cím:"
+- id: venue_map_aria
+  translation: "Interaktív térkép a helyszínnel"
+- id: not_found_title
+  translation: "Ez az oldal nem található"
+- id: not_found_text
+  translation: "Lehet, hogy elírás van a címben, vagy az oldal azóta máshová került."
+- id: not_found_home
+  translation: "Tovább a magyar főoldalra"

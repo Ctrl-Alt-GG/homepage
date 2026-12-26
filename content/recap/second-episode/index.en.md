@@ -2,9 +2,6 @@
 title: "Second episode"
 summary: "Nearly 50 of us came to Biatorbágy, where one group finished Factorio and we ran our first full CS2 tournament."
 weight: 20
-date: 2026-04-29
-eventDate: 2026-02-07
-teaser: "Nearly 50 of us in Biatorbágy: one group finished Factorio and we ran our first full CS2 tournament."
 images:
   - "2026-10.jpg"
 resources:

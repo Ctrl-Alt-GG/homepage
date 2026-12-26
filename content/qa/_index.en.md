@@ -1,13 +1,9 @@
 ---
 title: "FAQ"
-weight: 50
-linkTitle: "FAQ"
 summary: "Will there be internet at the LAN, what food should you bring and can you sleep at the venue?"
-resources:
-  - src: round-table.webp
-    params:
-      alt: "A group around a round table: some play on their PCs, one sits back with a drink, and there are smiles at the table behind them too"
 ---
+
+{{< faq >}}
 
 ## Will there be internet access?
 
@@ -38,3 +34,5 @@ Unfortunately, we organisers might not be able to help directly. But if this is 
 No, there's nowhere to sleep on site for the next LAN. If you're staying late, plan ahead. Check the night buses, arrange a lift home or book somewhere to stay nearby.
 
 If the arrangements for food or overnight stays change, we'll update this page and let you know on Discord.
+
+{{< /faq >}}

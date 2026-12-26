@@ -1,26 +1,27 @@
 #!/usr/bin/env node
-// Source checks for Markdown, data schemas (games, schedule, venue), and typography rules.
+// Checks the source for the rules that hold in every file and need no build:
+//   - raw HTML (a tag or a comment) in any Markdown file under content/,
+//     drafts included;
+//   - the characters .github/instructions/prose-style.instructions.md bans:
+//     em and en dashes, ellipsis characters, curly quotes, non-breaking
+//     spaces and arrows, in any text file except that one;
+//   - styling outside Tailwind (.github/instructions/tailwind-css.instructions.md):
+//     CSS that is not Tailwind setup, and style attributes or <style>
+//     elements in templates.
+//
+// `npm run check` runs it over every file git tracks or would add. Given
+// paths, it checks only those, which is how the edit hook calls it:
+//   node scripts/check-source.mjs content/about.md i18n/hu.yaml
 
-import Ajv from 'ajv';
-import addFormats from 'ajv-formats';
-import matter from 'gray-matter';
-import MarkdownIt from 'markdown-it';
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, readFileSync } from 'node:fs';
+import { lstatSync, readFileSync } from 'node:fs';
 import { relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse as parseYaml } from 'yaml';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-const ajv = new Ajv({ allErrors: true, strict: false });
-addFormats(ajv);
-
-const loadSchema = (name) => ajv.compile(JSON.parse(readFileSync(resolve(ROOT, `schemas/${name}`), 'utf8')));
-const validateGamesSchema = loadSchema('games.schema.json');
-const validateScheduleSchema = loadSchema('schedule.schema.json');
-const validateVenueSchema = loadSchema('venue.schema.json');
-
+// Committed, changed and new files; ignored ones (build output) are left out,
+// and so are symlinks, whose targets are listed in their own right.
 export function repositoryFiles() {
   const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
     cwd: ROOT,
@@ -29,101 +30,58 @@ export function repositoryFiles() {
   return listed.split('\0').filter((file) => file && lstatSync(resolve(ROOT, file), { throwIfNoEntry: false })?.isFile());
 }
 
-const parser = new MarkdownIt('commonmark', { html: true });
+// ── Raw HTML in Markdown-only pages ────────────────────────────────────────
 
-export function checkMarkdown(file, source) {
-  const blank = (text) => text.replace(/[^\n]/g, '');
-  let body = source;
-  if (/^---\r?\n/.test(source)) {
-    const parsed = matter(source);
-    const prefixLength = source.length - parsed.content.length;
-    body = blank(source.slice(0, prefixLength)) + parsed.content;
-  }
-  body = body.replace(/\{\{<[\s\S]*?>\}\}|\{\{%[\s\S]*?%\}\}/g, (call) => 'shortcode' + blank(call));
-  const findings = [];
-  for (const token of parser.parse(body, {})) {
-    if (token.type !== 'html_block' && !token.children?.some((child) => child.type === 'html_inline')) continue;
-    findings.push({
-      message: 'raw HTML in Markdown. Use Markdown or a shortcode.',
-      where: { file, line: token.map[0] + 1 },
-    });
-  }
-  return findings;
-}
+// Spaces out a match but keeps its line breaks, so what is left keeps its line.
+const blank = (text) => text.replace(/[^\n]/g, ' ');
 
-function collectSchemaErrors(validate, data, file) {
-  if (validate(data)) return [];
-  return (validate.errors ?? []).map((err) => ({
-    message: `schema error at ${err.instancePath || '/'}: ${err.message}`,
-    where: { file, line: 1 },
-  }));
-}
-
-export function checkGamesData(file, source) {
-  let data;
-  try {
-    data = parseYaml(source);
-  } catch (error) {
-    return [{ message: `invalid YAML: ${error.message}`, where: { file, line: 1 } }];
-  }
-  const findings = collectSchemaErrors(validateGamesSchema, data, file);
-  if (data && typeof data === 'object') {
-    const ordersByGroup = new Map();
-    const steamStore = /^https:\/\/store\.steampowered\.com\/app\/[0-9]+\//;
-    for (const [slug, game] of Object.entries(data)) {
-      if (!game || typeof game !== 'object') continue;
-      if (typeof game.url === 'string' && /(steampowered|steamcommunity)\.com/.test(game.url) && !steamStore.test(game.url)) {
-        findings.push({
-          message: `${slug}: Steam URL must point to a store app page (https://store.steampowered.com/app/<id>/...)`,
-          where: { file, line: 1 },
-        });
-      }
-      if (game.group && Number.isInteger(game.order)) {
-        const key = `${game.group}:${game.order}`;
-        if (ordersByGroup.has(key)) {
-          findings.push({
-            message: `${slug}: duplicate order ${game.order} in group "${game.group}" (already used by ${ordersByGroup.get(key)})`,
-            where: { file, line: 1 },
-          });
-        } else {
-          ordersByGroup.set(key, slug);
-        }
-      }
+function blankFencedCode(text) {
+  let fence = null; // the opening marker, while inside a fenced block
+  return text.split('\n').map((line) => {
+    const marker = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    if (fence === null) {
+      if (!marker) return line;
+      fence = marker[1];
+    } else if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length && !marker[2].trim()) {
+      fence = null;
     }
-  }
-  return findings;
+    return blank(line);
+  }).join('\n');
 }
 
-export function checkScheduleData(file, source, knownGames) {
-  let data;
-  try {
-    data = parseYaml(source);
-  } catch (error) {
-    return [{ message: `invalid YAML: ${error.message}`, where: { file, line: 1 } }];
+// Finds the lines where CommonMark would pass HTML through: tags, including
+// the start of a block whose attributes run onto the next lines, comments,
+// processing instructions and declarations. Front matter, shortcode calls
+// (Hugo expands them before Markdown is parsed), code, autolinks and escaped
+// `<` are not HTML.
+function rawHtml(source) {
+  let text = source.replace(/^(---|\+\+\+)\r?\n[\s\S]*?\r?\n\1[ \t]*(?=\r?\n|$)/, blank);
+  text = blankFencedCode(text);
+  text = text.replace(/\{\{<[\s\S]*?>\}\}|\{\{%[\s\S]*?%\}\}/g, blank);
+  text = text.replace(/(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n)[\s\S])*?(?<!`)\1(?!`)/g, blank);
+  text = text.replace(/\\</g, '  ');
+  text = text.replace(/<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>|<[^\s<>@]+@[^\s<>@]+>/g, blank);
+  const lines = source.split('\n');
+  const found = new Set();
+  for (const match of text.matchAll(/<!--|<\?|<![A-Za-z[]|<\/?[A-Za-z][A-Za-z0-9-]*(?=[\s/>]|$)/gm)) {
+    found.add(text.slice(0, match.index).split('\n').length);
   }
-  const findings = collectSchemaErrors(validateScheduleSchema, data, file);
-  if (knownGames && Array.isArray(data?.entries)) {
-    for (const entry of data.entries) {
-      if (entry?.game && !(entry.game in knownGames)) {
-        findings.push({
-          message: `schedule entry at ${entry.time} references unknown game slug "${entry.game}"`,
-          where: { file, line: 1 },
-        });
-      }
-    }
-  }
-  return findings;
+  return [...found].map((line) => ({ line, excerpt: lines[line - 1].trim() }));
 }
 
-export function checkVenueData(file, source) {
-  let data;
-  try {
-    data = parseYaml(source);
-  } catch (error) {
-    return [{ message: `invalid YAML: ${error.message}`, where: { file, line: 1 } }];
-  }
-  return collectSchemaErrors(validateVenueSchema, data, file);
+// Content is Markdown and shortcode calls only. Markup belongs in a template
+// (a shortcode or a render hook), where it can be reviewed once and reused.
+function markdown(file, source) {
+  return rawHtml(source).map(({ line, excerpt }) => {
+    const shown = excerpt.length > 80 ? `${excerpt.slice(0, 77)}...` : excerpt;
+    return {
+      message: `raw HTML in Markdown; use Markdown, or a shortcode that renders the markup from a template: \`${shown}\``,
+      where: { file, line },
+    };
+  });
 }
+
+// ── Banned characters ──────────────────────────────────────────────────────
 
 const ARROW = 'arrow; write "to", "becomes" or "leads to"';
 const CURLY = 'curly quote; use a straight quote';
@@ -141,11 +99,15 @@ const GLYPHS = {
 };
 const GLYPH = new RegExp(`[${Object.keys(GLYPHS).join('')}]`, 'g');
 
-const UNCHECKED = new Set(['package-lock.json']);
+// The prose rules name the glyphs, and the lock file is generated.
+const UNCHECKED = new Set(['.github/instructions/prose-style.instructions.md', 'package-lock.json']);
 const BINARY = /\.(avif|eot|gif|gz|ico|jpe?g|mp[34]|otf|pdf|png|ttf|webm|webp|woff2?|zip)$/i;
 
+// The exceptions the prose rules allow. A proper noun or a BKK stop name that
+// carries one of the glyphs gets an entry here, scoped to its file and line.
 const ALLOWED = [
-  { file: /^i18n\/\w+\.yaml$/, glyph: '\u2192', line: (lines, i) => /^care_cta_button:\s/.test(lines[i] ?? '') },
+  // The arrow on the Care call-to-action button is a visual affordance.
+  { file: /^i18n\/\w+\.yaml$/, glyph: '\u2192', line: (lines, i) => /^- id: care_cta_button\s*$/.test(lines[i - 1] ?? '') },
 ];
 
 function typography(file, source) {
@@ -162,25 +124,80 @@ function typography(file, source) {
   return findings;
 }
 
+// ── Tailwind only ──────────────────────────────────────────────────────────
+
+const lineAt = (text, index) => text.slice(0, index).split('\n').length;
+
+// Top-level statements must be Tailwind setup; anything else is a stylesheet
+// rule that belongs in a template as utility classes.
+function stylesheet(file, source) {
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, blank);
+  const findings = [];
+  const flag = (index, message) => findings.push({ message, where: { file, line: lineAt(code, index) } });
+  let depth = 0;
+  let start = 0;
+  let quote = null;
+  for (let i = 0; i < code.length; i++) {
+    const c = code[i];
+    if (quote) {
+      if (c === '\\') i++;
+      else if (c === quote) quote = null;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+    } else if (c === '{' || c === ';') {
+      const prelude = code.slice(start, i);
+      const statement = prelude.trim();
+      if (depth === 0 && statement && !/^@(import|custom-variant|font-face|theme)\b/.test(statement)) {
+        const shown = statement.split('\n')[0].slice(0, 60);
+        flag(start + prelude.length - prelude.trimStart().length,
+          `CSS outside Tailwind setup: \`${shown}\`; main.css holds only @import, @custom-variant, @font-face and @theme, and styling is utility classes in the templates`);
+      }
+      if (c === '{') depth++;
+      start = i + 1;
+    } else if (c === '}') {
+      depth = Math.max(0, depth - 1);
+      start = i + 1;
+    }
+  }
+  // Nested ones, which the loop above does not see.
+  for (const match of code.matchAll(/@(apply|utility|layer)\b/g)) {
+    if (findings.some(({ where }) => where.line === lineAt(code, match.index))) continue;
+    flag(match.index, `@${match[1]} is not allowed; put utility classes on the element in its template`);
+  }
+  return findings;
+}
+
+function template(file, source) {
+  const findings = [];
+  source.split('\n').forEach((text, i) => {
+    const where = { file, line: i + 1 };
+    if (/<style[\s>]/i.test(text)) findings.push({ message: 'a <style> element; style with utility classes instead', where });
+    if (/(^|\s)style\s*=/i.test(text)) {
+      findings.push({ message: 'a style attribute; use utility classes, with an arbitrary value such as w-[37%] if needed', where });
+    }
+  });
+  return findings;
+}
+
+// ── Entry points ───────────────────────────────────────────────────────────
+
+// `files` are paths relative to the repository root, with forward slashes.
 export function checkSource(files = repositoryFiles()) {
   const findings = [];
-  const gamesPath = resolve(ROOT, 'data/games.yaml');
-  const knownGames = existsSync(gamesPath) ? parseYaml(readFileSync(gamesPath, 'utf8')) : null;
-
   for (const file of [...files].sort()) {
     if (BINARY.test(file)) continue;
     const buffer = readFileSync(resolve(ROOT, file));
     if (buffer.subarray(0, 8000).includes(0)) continue;
     const source = buffer.toString('utf8');
-    if (/^content\/.*\.md$/.test(file)) findings.push(...checkMarkdown(file, source));
-    if (file === 'data/games.yaml') findings.push(...checkGamesData(file, source));
-    if (file === 'data/schedule.yaml') findings.push(...checkScheduleData(file, source, knownGames));
-    if (file === 'data/venue.yaml') findings.push(...checkVenueData(file, source));
+    if (/^content\/.*\.md$/.test(file)) findings.push(...markdown(file, source));
     if (!UNCHECKED.has(file)) findings.push(...typography(file, source));
+    if (/^assets\/css\/.*\.css$/.test(file)) findings.push(...stylesheet(file, source));
+    if (/^layouts\/.*\.html$/.test(file)) findings.push(...template(file, source));
   }
   return findings.sort((a, b) => a.where.file.localeCompare(b.where.file) || a.where.line - b.where.line);
 }
 
+// Keeps the given paths that are inside the repository and not ignored.
 export function sourceFiles(paths) {
   const known = new Set(repositoryFiles());
   return paths

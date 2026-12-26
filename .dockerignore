@@ -4,4 +4,3 @@
 !nginx/**
 !public/
 !public/**
-public/staticwebapp.config.json

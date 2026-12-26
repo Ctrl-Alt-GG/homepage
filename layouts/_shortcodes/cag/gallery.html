@@ -1,50 +1,65 @@
-{{- /* Responsive two-column mobile / flush justified desktop photo gallery. */ -}}
+{{- /*
+  Lay out photos in two mobile columns and proportional rows on larger screens.
+  Every photo links to the full-size file, even without the modal viewer.
+
+  Params: none.
+  Inner: one or more direct cag/image children. Each adds its photo to this
+  gallery's store, so the layout is independent of the image markup.
+
+  Usage:
+    {{< cag/gallery >}}
+      {{< cag/image src="photo.jpg" >}}
+    {{< /cag/gallery >}}
+*/ -}}
 {{- $_ := .InnerDeindent -}}
 {{- $photos := .Store.Get "photos" -}}
 {{- if not $photos -}}
-  {{- errorf "cag/gallery requires at least one cag/image (page %s)" .Page.File.Path -}}
+    {{- errorf "cag/gallery requires at least one cag/image (page %s)" .Page.File.Path -}}
 {{- end -}}
-{{- $target := 2.75 -}}
-{{- $rows := slice -}}
-{{- $current := slice -}}
+{{- .Page.Store.Set "cag-shortcode-gallery-script" true -}}
+{{- $spanClass := dict "3" "md:col-span-3" "4" "md:col-span-4" "5" "md:col-span-5" "6" "md:col-span-6" "7" "md:col-span-7" "8" "md:col-span-8" "9" "md:col-span-9" "10" "md:col-span-10" "11" "md:col-span-11" "12" "md:col-span-12" -}}
+{{- $target := 2.6 -}}
+{{- $spans := newScratch -}}
+{{- $row := slice -}}
 {{- $total := 0.0 -}}
 {{- range $i, $photo := $photos -}}
-  {{- $ratio := 1.5 -}}
-  {{- if and $photo.width $photo.height -}}
-    {{- $ratio = div (float $photo.width) (float $photo.height) -}}
-  {{- end -}}
-  {{- $last := eq (add $i 1) (len $photos) -}}
-  {{- $mobileWide := and $last (eq (mod (len $photos) 2) 1) -}}
-  {{- $current = $current | append (dict "photo" $photo "ratio" $ratio "mobileWide" $mobileWide) -}}
-  {{- $total = add $total $ratio -}}
-  {{- if or (ge $total $target) $last -}}
-    {{- $rows = $rows | append (dict "items" $current "total" $total) -}}
-    {{- $current = slice -}}
-    {{- $total = 0.0 -}}
-  {{- end -}}
-{{- end -}}
-{{- /* On phones the row wrappers use display: contents so every photo joins the same grid. */ -}}
-<div data-cag-gallery class="cag-gallery not-prose grid grid-cols-2 gap-3 md:grid-cols-1"
-     data-label="{{ i18n "gallery_viewer_aria" }}" data-close="{{ i18n "gallery_viewer_close" }}"
-     data-prev="{{ i18n "gallery_viewer_prev" }}" data-next="{{ i18n "gallery_viewer_next" }}"
-     data-zoom="{{ i18n "gallery_viewer_zoom" }}" data-error="{{ i18n "gallery_viewer_error" }}">
-  {{- range $rows }}
-    {{- $rowTotal := .total -}}
-    {{- $pad := 0.0 -}}
-    {{- if lt $rowTotal (mul $target 0.72) -}}
-      {{- $pad = sub $target $rowTotal -}}
+    {{- /* Keep the original index. A static image or SVG has no measured ratio. */ -}}
+    {{- if and $photo.width $photo.height -}}
+        {{- $ratio := div (float $photo.width) (float $photo.height) -}}
+        {{- $row = $row | append (dict "key" (string $i) "ratio" $ratio) -}}
+        {{- $total = add $total $ratio -}}
     {{- end -}}
-    {{- $effectiveTotal := add $rowTotal $pad -}}
-    <div class="cag-gallery-row contents gap-3 md:flex">
-      {{- range .items }}
-        {{- $share := div .ratio $effectiveTotal -}}
-        {{- $desktopPx := int (math.Round (mul 1160.0 $share)) -}}
-        {{- $vw := int (math.Round (mul 90.0 $share)) -}}
-        {{ partial "image.html" (dict "photo" .photo "galleryItem" true "ratio" .ratio "desktopPx" $desktopPx "vw" $vw "mobileWide" .mobileWide) }}
-      {{- end }}
-      {{- if gt $pad 0.0 }}
-        <div class="cag-gallery-spacer hidden md:block" style="--cag-ratio: {{ printf "%.4f" $pad }}" aria-hidden="true"></div>
-      {{- end }}
-    </div>
-  {{- end }}
+    {{- if or (not $row) (and (lt $total $target) (lt (add $i 1) (len $photos))) -}}
+        {{- continue -}}
+    {{- end -}}
+
+    {{- /* A short last row leaves space instead of stretching to full width. */ -}}
+    {{- $short := lt $total (mul $target 0.7) -}}
+    {{- $remaining := 12 -}}
+    {{- $widest := "" -}}
+    {{- $max := 0 -}}
+    {{- range $row -}}
+        {{- $width := cond $short (mul .ratio 4.0) (mul (div .ratio $total) 12.0) -}}
+        {{- $span := int (math.Min 12 (math.Max 3 (math.Round $width))) -}}
+        {{- $spans.Set .key $span -}}
+        {{- $remaining = sub $remaining $span -}}
+        {{- if gt $span $max -}}
+            {{- $widest = .key -}}
+            {{- $max = $span -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if and (not $short) $remaining -}}
+        {{- /* The widest photo absorbs the rounding error. */ -}}
+        {{- $spans.Set $widest (int (math.Min 12 (math.Max 3 (add $max $remaining)))) -}}
+    {{- end -}}
+    {{- $row = slice -}}
+    {{- $total = 0.0 -}}
+{{- end -}}
+<div data-cag-gallery data-cag-gallery-label="{{ i18n "gallery_viewer_aria" }}" data-cag-gallery-close="{{ i18n "gallery_viewer_close" }}" data-cag-gallery-prev="{{ i18n "gallery_viewer_prev" }}" data-cag-gallery-next="{{ i18n "gallery_viewer_next" }}">
+<div class="columns-2 gap-3 md:grid md:columns-auto md:grid-cols-12 md:items-start">
+{{- range $i, $photo := $photos }}
+    {{- $span := $spans.Get (string $i) | default 6 }}
+    {{ partial "image.html" (dict "photo" $photo "span" $span "spanClass" (index $spanClass (string $span))) }}
+{{- end }}
+</div>
 </div>
