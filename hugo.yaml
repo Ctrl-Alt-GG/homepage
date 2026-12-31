@@ -25,7 +25,7 @@ languages:
     params:
       description: "Ctrl-Alt-GG is a LAN party among friends: you bring your PC, we bring the network."
 
-copyright: "2025-2026 Ctrl-Alt-GG"
+copyright: "2025-2027 Ctrl-Alt-GG"
 
 # MapLibre's dist files are published verbatim (no fingerprinting) so that the
 # library's relative imports of its shared chunk and web worker keep resolving.
