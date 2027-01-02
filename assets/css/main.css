@@ -1,6 +1,9 @@
 @import "tailwindcss" source(none);
-@source "../../layouts";
-@source "../js";
+/* Hugo pipes this stylesheet to Tailwind from the project root. */
+@source "./layouts";
+@source "./assets/js";
+@source "./assets/img/*.svg";
+@source "./content/**/*.md";
 
 @custom-variant dark {
   &:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *) { @slot; }

@@ -66,7 +66,10 @@
     {{- end -}}
   {{- end -}}
 {{- else if $resource -}}
-  {{- $published := partial "func/publish-image.html" $resource -}}
+  {{- /* Hugo appends a cache identifier after the extension in unprocessed
+         resource keys. Keep the original filename so SVG gets its MIME type. */ -}}
+  {{- $target := path.Join "images" (path.Dir $resource.Key) (path.Base $src) -}}
+  {{- $published := resources.Copy $target $resource | fingerprint | resources.Publish -}}
   {{- $url = $published.RelPermalink -}}
   {{- if and (not $gallery) (eq $resource.MediaType.SubType "svg") -}}
     {{- $vb := findRE `viewBox=["'][\s0-9.eE+-]+["']` $resource.Content 1 -}}
