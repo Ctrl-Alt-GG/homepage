@@ -1,8 +1,3 @@
-{{- /*
-  Loads the stylesheet, which the Tailwind CLI builds from assets/css/main.css:
-  a plain <link> in development, minified, fingerprinted and with subresource
-  integrity in production.
-*/ -}}
 {{- with resources.Get "css/main.css" | css.TailwindCSS -}}
   {{- if hugo.IsDevelopment -}}
     <link rel="stylesheet" href="{{ .RelPermalink }}">
@@ -12,3 +7,13 @@
     {{- end -}}
   {{- end -}}
 {{- end -}}
+{{- if or (.HasShortcode "cag/gallery") (.HasShortcode "cag/polaroid") }}
+  {{- with resources.Get "css/photoswipe.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+  {{- end }}
+{{- end }}
+{{- if eq .Section "location" }}
+  {{- with resources.Get "css/maplibre-gl.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" crossorigin="anonymous">
+  {{- end }}
+{{- end }}

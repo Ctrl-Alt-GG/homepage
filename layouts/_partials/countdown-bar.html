@@ -1,96 +1,10 @@
-{{- /*
-  countdown-bar.html: the site wide countdown, pinned under the header.
-
-  Renders nothing at all unless `params.cag.countdown.enabled` is true in
-  hugo.yaml, so turning it off costs no markup, no script and no layout space.
-  The target comes from `params.cag.countdown.target` and is emitted as an
-  RFC 3339 timestamp, which is what assets/js/cag-countdown-bar.js parses.
-
-  The wording comes from `heading`, `complete` and `dateLabel` in the same
-  config block, one string per language. It is not in i18n/ on purpose: these
-  strings describe whatever the target happens to be (a registration deadline,
-  the event start, a ticket release), so they have to change together with it.
-  The unit names below stay in i18n/, because "nap" and "days" mean the same
-  thing no matter what is being counted down to.
-
-  Accessibility notes:
-    - The digits tick once a second, so they are aria-hidden. A screen reader
-      announcing "44 seconds, 43 seconds, 42 seconds" forever would make the
-      site unusable. The same information is available as a single static
-      sentence carrying the full date, which is what assistive tech reads.
-    - Without JavaScript the digits never appear and that static sentence is
-      the whole bar, so the deadline is still legible.
-
-  The unit label attributes must not start with "on" after the data- prefix
-  (data-one, data-once...). html/template treats those as event handlers and
-  JS-escapes the value, so the label would render wrapped in quotes.
-*/ -}}
-{{- $page := . -}}
-{{- if $page.Param "cag.countdown.enabled" -}}
-  {{- $target := $page.Param "cag.countdown.target" -}}
-  {{- if not $target -}}
-    {{- errorf "countdown-bar: cag.countdown.enabled is true but cag.countdown.target is empty. Set a target in hugo.yaml or disable the countdown." -}}
+{{- if .Param "cag.countdown.enabled" -}}
+  {{- $page := . -}}
+  {{- $labels := dict -}}
+  {{- range slice "heading" "complete" "dateLabel" -}}
+    {{- $label := index ($page.Param (printf "cag.countdown.%s" .)) $page.Language.Name -}}
+    {{- if not $label }}{{ errorf "Missing %s countdown label for %s" . $page.Language.Name }}{{ end -}}
+    {{- $labels = merge $labels (dict . $label) -}}
   {{- end -}}
-  {{- /* time.AsTime fails the build on its own for a bad value, but with a bare
-         "unable to parse date". Catching it lets the message say what to do. */ -}}
-  {{- $targetDate := "" -}}
-  {{- with try (time.AsTime $target) -}}
-    {{- with .Err -}}
-      {{- errorf "countdown-bar: cag.countdown.target %q is not a date Hugo can parse (%s). Use an RFC 3339 value such as 2026-09-18T12:00:00+02:00." $target . -}}
-    {{- else -}}
-      {{- $targetDate = .Value -}}
-    {{- end -}}
-  {{- end -}}
-
-  {{- $lang := $page.Language.Name -}}
-
-  {{- /* Every language needs every string. A half translated countdown would
-         otherwise ship as a blank label that nobody notices until launch. */ -}}
-  {{- $text := dict -}}
-  {{- range $field := slice "heading" "complete" "dateLabel" -}}
-    {{- $value := index ($page.Param (printf "cag.countdown.%s" $field)) $lang -}}
-    {{- if not $value -}}
-      {{- errorf "countdown-bar: cag.countdown.%s has no %q text in hugo.yaml. Every enabled language needs its own wording for the countdown." $field $lang -}}
-    {{- end -}}
-    {{- $text = merge $text (dict $field $value) -}}
-  {{- end -}}
-
-  {{- $stamp := $targetDate.Format "2006-01-02T15:04:05Z07:00" -}}
-  {{- $readable := cond (eq $lang "hu") ($targetDate | time.Format "2006. 01. 02. 15:04") ($targetDate | time.Format "January 2, 2006, 15:04") -}}
-
-  {{- $units := slice
-        (dict "key" "days"    "one" (i18n "countdown_unit_day")    "many" (i18n "countdown_unit_days"))
-        (dict "key" "hours"   "one" (i18n "countdown_unit_hour")   "many" (i18n "countdown_unit_hours"))
-        (dict "key" "minutes" "one" (i18n "countdown_unit_minute") "many" (i18n "countdown_unit_minutes"))
-        (dict "key" "seconds" "one" (i18n "countdown_unit_second") "many" (i18n "countdown_unit_seconds"))
-  -}}
-
-<section
-  id="cag-countdown-bar"
-  class="cag-countdown-bar group sticky top-0 z-10 border-y border-border bg-accent-alt text-on-accent"
-  aria-labelledby="cag-countdown-heading"
-  data-cag-countdown
-  data-countdown-target="{{ $stamp }}"
->
-  <div class="mx-auto w-full px-4 sm:px-6 lg:px-8 xl:max-w-7xl xl:px-12 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-2 text-center sm:gap-x-6">
-    <p class="m-0 text-xs font-bold tracking-[0.18em] text-on-accent-muted uppercase sm:text-sm" id="cag-countdown-heading">{{ $text.heading }}</p>
-
-    <p class="m-0 flex items-end justify-center gap-3 sm:gap-5 group-data-[cag-countdown=complete]:hidden group-data-[cag-countdown=invalid]:hidden" aria-hidden="true">
-      {{- range $units }}
-      <span class="flex min-w-[2.75rem] flex-col items-center leading-none sm:min-w-[3.5rem]">
-        <span class="text-2xl font-black tabular-nums sm:text-3xl" data-countdown-value="{{ .key }}">--</span>
-        <span class="mt-1 text-[0.65rem] tracking-wider text-on-accent-muted uppercase sm:text-xs" data-countdown-label="{{ .key }}" data-singular="{{ .one }}" data-plural="{{ .many }}">{{ .many }}</span>
-      </span>
-      {{- end }}
-    </p>
-
-    <p class="m-0 hidden text-lg font-black tracking-wide sm:text-xl group-data-[cag-countdown=complete]:block" aria-hidden="true">{{ $text.complete }}</p>
-
-    {{- /* The accessible, non-ticking version of the same fact. */ -}}
-    <p class="m-0 sr-only text-sm font-semibold group-data-[cag-countdown=invalid]:not-sr-only">
-      {{ $text.dateLabel }}
-      <time datetime="{{ $stamp }}">{{ $readable }}</time>
-    </p>
-  </div>
-</section>
+  {{ partial "countdown.html" (merge $labels (dict "target" ($page.Param "cag.countdown.target") "bar" true)) }}
 {{- end -}}

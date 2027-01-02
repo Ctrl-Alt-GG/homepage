@@ -2,6 +2,9 @@
 title: "Harmadik epizód"
 summary: "Kábelbogozástól az üres pizzásdobozokig: képek és történetek a harmadik Ctrl-Alt-GG-ről az óbudai DISTR3CT Event Cube-ból."
 weight: 30
+date: 2026-10-08
+eventDate: 2026-10-03
+teaser: "Egy egykori óbudai diszkó, ahol a Prop Hunt hajnalig ment."
 images:
   - "2026-12.jpg"
 resources:

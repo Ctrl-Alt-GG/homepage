@@ -1,0 +1,5 @@
+{{- with .Store.Get "iconSymbols" -}}
+<svg hidden aria-hidden="true" focusable="false">
+  {{- range $_, $symbol := . }}{{ $symbol | safeHTML }}{{ end -}}
+</svg>
+{{- end -}}

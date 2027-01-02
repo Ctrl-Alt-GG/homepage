@@ -12,8 +12,8 @@
     breakpoints   (bool, optional): emit a srcset of downscaled candidates.
     process       (string, optional): Hugo processing spec such as
                                        "fill 800x400 q80 Center".
-    sizes, srcset (string, optional): explicit values; skip the computed ones.
-    loading       (string, optional, default "eager", or "lazy" in a gallery).
+    sizes, srcset (string, optional): override the generated hints or candidates.
+    loading       (string, optional, default "lazy").
     fetchpriority (string, optional): e.g. "high" for the hero image.
     title         (string, optional).
 
@@ -27,177 +27,15 @@
   Usage:
     {{< cag/image src="gamingroom.webp" alt="..." breakpoints=true loading="eager" fetchpriority="high" >}}
 */ -}}
-{{ $alt := .Get "alt" }}
-{{ $breakpoints := .Get "breakpoints" }}
-{{ $class := .Get "class" }}
-{{ $inGallery := and .Parent (eq .Parent.Name "cag/gallery") }}
-{{ $loading := .Get "loading" | default (cond $inGallery "lazy" "eager") }}
-{{ $priority := .Get "fetchpriority" }}
-{{ $process := .Get "process" }}
-{{ $sizes := .Get "sizes" }}
-{{ $src := .Get 0 | default (.Get "src") }}
-{{ if not $src }}
-    {{ errorf "layouts/_shortcodes/cag/image.html: no src" }}
-{{ end }}
-{{ $srcset := .Get "srcset" }}
-{{ $title := .Get "title" }}
-{{ $page := .Page }}
-
-{{/* Resolve resource */}}
-{{ $resource := false }}
-{{ with $page.Resources.GetMatch $src }}
-    {{ $resource = . }}
-{{ else with $page.Resources.Get $src }}
-    {{ $resource = . }}
-{{ else with resources.GetMatch $src }}
-    {{ $resource = . }}
-{{ else with resources.Get $src }}
-    {{ $resource = . }}
-{{ end }}
-
-{{/* Alt text. An explicit alt= wins; otherwise it comes from the image's own
-     `params.alt` in the page bundle front matter, which is where gallery photos
-     carry their description in the page's language. An image with neither fails
-     the build: a picture nobody has described is a bug, not a default. */}}
-{{ if and (not $alt) $resource }}
-    {{ with $resource.Params.alt }}
-        {{ $alt = . }}
-    {{ end }}
-{{ end }}
-
-{{ if not $alt }}
-    {{ errorf "layouts/_shortcodes/cag/image.html: %q has no alt text. Pass alt=\"...\" or give the resource a params.alt in the page front matter, describing what the image shows." $src }}
-{{ end }}
-
-{{ $imgSrc := "" }}
-{{ $fullSrc := "" }}
-{{ $intrinsicWidth := "" }}
-{{ $intrinsicHeight := "" }}
-{{ $computedSrcset := "" }}
-{{ $computedSizes := "" }}
-{{ $slotHint := false }}
-
-{{ if and $resource (ne $resource.MediaType.SubType "svg") }}
-    {{/* Raster image processing */}}
-    {{ $method := "" }}
-    {{ $options := slice }}
-    {{ $quality := "" }}
-    {{ $size := "" }}
-
-    {{ if $process }}
-        {{ range split (lower (cond (eq $process "default") "" $process)) " " }}
-            {{ if or (eq . "crop") (eq . "fill") (eq . "fit") (eq . "resize") }}
-                {{ $method = . }}
-            {{ else }}
-                {{ with findRE `q\d+` . 1 }}
-                    {{ $quality = index . 0 }}
-                {{ else with findRE `\d+x\d+|\d+x|x\d+` . 1 }}
-                    {{ $size = index . 0 }}
-                {{ else }}
-                    {{ $options = $options | append . }}
-                {{ end }}
-            {{ end }}
-        {{ end }}
-    {{ end }}
-    {{ $options = delimit $options " " }}
-
-    {{/* WebP compresses better; animated GIFs would lose their animation, and
-         WebP sources have nothing to gain. Each output below is encoded once,
-         straight from the source, at `quality` (Hugo's default when unset). */}}
-    {{ $format := cond (in (slice "gif" "webp") $resource.MediaType.SubType) "" "webp" }}
-
-    {{ $full := $resource }}
-    {{ if $process }}
-        {{ if not $method }}{{ $method = "resize" }}{{ end }}
-        {{ if not $size }}{{ $size = print $resource.Width "x" $resource.Height }}{{ end }}
-        {{ $spec := print $size " " $format " " $quality " " $options }}
-        {{ if eq $method "crop" }}
-            {{ $full = $resource.Crop $spec }}
-        {{ else if eq $method "fill" }}
-            {{ $full = $resource.Fill $spec }}
-        {{ else if eq $method "fit" }}
-            {{ $full = $resource.Fit $spec }}
-        {{ else }}
-            {{ $full = $resource.Resize $spec }}
-        {{ end }}
-    {{ else if $format }}
-        {{ $full = $resource.Process (print $format " " $quality) }}
-    {{ end }}
-
-    {{ $full = fingerprint $full }}
-    {{ $intrinsicHeight = $full.Height }}
-    {{ $intrinsicWidth = $full.Width }}
-    {{ $imgSrc = $full.RelPermalink }}
-    {{ $fullSrc = $full.RelPermalink }}
-
-    {{ if and (not $sizes) (not $srcset) (or $breakpoints $inGallery) }}
-        {{/* Candidates come from the untouched source, or from the processed
-             image when `process` changed its geometry. Each pair is an image
-             width and the widest viewport that default `sizes` assigns it to;
-             gallery slots get their widths from the row layout. */}}
-        {{ $candidateSource := cond $process $full $resource }}
-        {{ $steps := slice (slice 550 576) (slice 696 768) (slice 936 992) (slice 1116 1200) (slice 1296 1400) }}
-        {{ if $inGallery }}
-            {{ $steps = slice (slice 320 0) (slice 480 0) (slice 640 0) (slice 800 0) (slice 1024 0) (slice 1296 0) }}
-        {{ end }}
-
-        {{ $bpSizes := slice }}
-        {{ $bpSrcset := slice }}
-        {{ $maxW := 0 }}
-        {{ range $steps }}
-            {{ $imageWidth := index . 0 }}
-            {{ $viewWidth := index . 1 }}
-            {{ if gt $imageWidth $full.Width }}
-                {{ continue }}
-            {{ end }}
-            {{ $resized := $candidateSource.Resize (print $imageWidth "x " $format " " $quality) | fingerprint }}
-            {{ $maxW = $imageWidth }}
-            {{ $bpSrcset = $bpSrcset | append (printf "%s %dw" $resized.RelPermalink $imageWidth) }}
-            {{ if not $inGallery }}
-                {{ $bpSizes = $bpSizes | append (printf "(max-width: %dpx) %dpx" $viewWidth $imageWidth) }}
-            {{ end }}
-            {{/* In a gallery, `src` is a mid-sized candidate: the full-size file
-                 is what the link and the viewer are for. */}}
-            {{ if and $inGallery (le $imageWidth 800) }}
-                {{ $imgSrc = $resized.RelPermalink }}
-            {{ end }}
-        {{ end }}
-
-        {{ if $bpSrcset }}
-            {{ $computedSrcset = delimit $bpSrcset ", " }}
-            {{ if $inGallery }}
-                {{ $slotHint = true }}
-            {{ else }}
-                {{ $bpSizes = $bpSizes | append (print $maxW "px") }}
-                {{ $computedSizes = delimit $bpSizes ", " }}
-            {{ end }}
-        {{ end }}
-    {{ else }}
-        {{ if and $inGallery $sizes }}{{ $slotHint = true }}{{ end }}
-        {{ $computedSizes = $sizes }}
-        {{ $computedSrcset = $srcset }}
-    {{ end }}
-{{ else if $resource }}
-    {{ $imgSrc = $resource.RelPermalink }}
-    {{ $fullSrc = $imgSrc }}
-{{ else }}
-    {{/* A file under static/ is published once, at the site root, for every
-         language, so this must not get a language prefix. */}}
-    {{ $imgSrc = relURL $src }}
-    {{ $fullSrc = $imgSrc }}
-{{ end }}
-
-{{ $imgClass := printf "max-w-full %s %s" (cond (findRE `(^|\s)h-` $class | len | lt 0) "" "h-auto") $class }}
-{{ if $inGallery }}
-    {{ $imgClass = printf "%s relative block w-full cursor-zoom-in transition-[transform,box-shadow] duration-250 ease-brand hover:z-[1] hover:scale-[1.04] hover:shadow-gallery-hover group-focus-visible:shadow-gallery-hover" $imgClass }}
-{{ end }}
-{{- $photo := dict
-    "src" $imgSrc "full" $fullSrc "width" $intrinsicWidth "height" $intrinsicHeight
-    "alt" $alt "title" $title "class" (strings.TrimSpace $imgClass)
-    "loading" $loading "priority" $priority
-    "srcset" $computedSrcset "sizes" $computedSizes "slotHint" $slotHint
--}}
-{{- if $inGallery -}}
+{{- $gallery := and .Parent (eq .Parent.Name "cag/gallery") -}}
+{{- $class := .Get "class" | default "" -}}
+{{- if $gallery }}{{ $class = printf "block w-full cursor-zoom-in %s" $class }}{{ end -}}
+{{- $photo := partial "func/image.html" (dict
+    "page" .Page "src" (.Get 0 | default (.Get "src")) "alt" (.Get "alt") "resourceAlt" true
+    "title" (.Get "title") "class" (printf "max-w-full %s" $class) "gallery" $gallery
+    "loading" (.Get "loading") "priority" (.Get "fetchpriority") "process" (.Get "process")
+    "srcset" (.Get "srcset") "sizes" (.Get "sizes") "breakpoints" (.Get "breakpoints")) -}}
+{{- if $gallery -}}
     {{- .Parent.Store.Add "photos" (slice $photo) -}}
 {{- else -}}
     {{- partial "image.html" (dict "photo" $photo) -}}

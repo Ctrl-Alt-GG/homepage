@@ -2,6 +2,9 @@
 title: "Első epizód"
 summary: "Az első Ctrl-Alt-GG LAN összefoglalója Counter-Strike-kal, Minecrafttal, Prop Hunttal és közös pizzával."
 weight: 10
+date: 2025-09-20
+eventDate: 2025-05-24
+teaser: "Az első belvárosi összejövetelünk Counter-Strike-kal, Minecrafttal, Prop Hunttal és közös pizzával."
 images:
   - "2025-01.jpg"
 resources:

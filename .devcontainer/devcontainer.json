@@ -2,14 +2,12 @@
   "name": "Ctrl-Alt-GG Homepage",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
   "features": {
-    // Keep the Hugo version in sync with the "Install Hugo" step of
-    // .github/workflows/azure-static-web-apps-*.yml, which builds the live site.
     "ghcr.io/devcontainers/features/hugo:1": {
       "version": "0.172.3"
     },
     "ghcr.io/devcontainers/features/git:1": {}
   },
-  "postCreateCommand": "npm ci",
+  "postCreateCommand": "npm ci && npx playwright install --with-deps --only-shell chromium",
   "forwardPorts": [1313],
   "portsAttributes": {
     "1313": {
@@ -28,7 +26,12 @@
         "EditorConfig.EditorConfig"
       ],
       "settings": {
-        "files.eol": "\n"
+        "files.eol": "\n",
+        "yaml.schemas": {
+          "./schemas/games.schema.json": "data/games.yaml",
+          "./schemas/schedule.schema.json": "data/schedule.yaml",
+          "./schemas/venue.schema.json": "data/venue.yaml"
+        }
       }
     }
   },
